@@ -14,7 +14,9 @@
     const W = screen.clientWidth, H = screen.clientHeight;
     const sb = screen.querySelector('.statusbar'), tb = screen.querySelector('.tabbar');
     const top = (sb && sb.offsetHeight ? sb.offsetTop + sb.offsetHeight : 0) + 12;
-    const bottom = (tb && tb.offsetHeight ? tb.offsetTop : H) - SIZE - 12;
+    /* a sticky action bar (mock-buy) sits above the tab bar: keep the owl clear of it */
+    const bar = screen.querySelector('.buybar'), barH = bar && bar.offsetHeight ? bar.offsetHeight : 0;
+    const bottom = (tb && tb.offsetHeight ? tb.offsetTop : H) - barH - SIZE - 12;
     return {W, top, bottom: Math.max(bottom, top)};
   }
   function setXY(x, y){ fab.style.setProperty('--fx', x + 'px'); fab.style.setProperty('--fy', y + 'px'); }

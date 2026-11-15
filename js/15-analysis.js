@@ -87,7 +87,7 @@ function anaUI(id, on, k){
   const el = anaEl(id); if (!el) return;
   const btn = el.querySelector('[data-ana]');
   btn.setAttribute('aria-pressed', String(on));
-  btn.querySelector('span').textContent = on ? 'หยุดฟัง' : (k === 'end' ? 'ฟังอีกครั้ง' : 'ฟังบทวิเคราะห์');
+  btn.querySelector('span').textContent = on ? 'หยุด' : (k === 'end' ? 'ฟังอีกครั้ง' : 'ฟัง');
   btn.querySelector('.pl').hidden = on; btn.querySelector('.ps').hidden = !on;
   el.querySelectorAll('.analines li').forEach((li, n) => { li.classList.toggle('on', on && n === k); li.classList.toggle('done', on && n < k); if (!on) li.classList.remove('on', 'done'); });
   const w = el.querySelector('.anaowl'); if (w && !on) w.classList.remove('talking');
@@ -102,6 +102,7 @@ function anaPlay(id, k){
   if (player.running) anchorStop();
   const token = ++ana.token; ana.id = id; ana.running = true;
   anaUI(id, true, k);
+  const more = el.querySelector('.anamore'); if (more && k === 0) more.open = true;
   const li = el.querySelectorAll('.analines li')[k];
   if (li) li.scrollIntoView({block:'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
   const text = L[k], est = Math.max(2200, text.length * 85), note = el.querySelector('.anan'), w = el.querySelector('.anaowl');
@@ -115,10 +116,9 @@ function anaPlay(id, k){
 function anaCard(ipo){
   const L = anaLines(ipo); if (!L.length) return '';
   return `<div class="card ana" id="ana-${ipo.id}">
-    <div class="anahd"><div class="anaowl mood-neutral" aria-hidden="true">${owlSVG()}</div><div><b>บทวิเคราะห์โดยน้องฮูก</b><small>เขียนโดย AI จากข้อมูลในการ์ดนี้ ไม่ใช่คำแนะนำการลงทุน</small></div></div>
-    <button class="btn anaplay" type="button" data-ana="${ipo.id}" aria-pressed="false"><svg class="pl" width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2v12l11-6z" fill="currentColor"/></svg><svg class="ps" width="14" height="14" viewBox="0 0 16 16" aria-hidden="true" hidden><path d="M3 2h4v12H3zM9 2h4v12H9z" fill="currentColor"/></svg><span>ฟังบทวิเคราะห์</span></button>
+    <div class="anahd"><div class="anaowl mood-neutral" aria-hidden="true">${owlSVG()}</div><div class="anatt"><b>น้องฮูกสรุปให้ฟัง</b><small>เขียนโดย AI จากข้อมูลในการ์ดนี้</small></div><button class="btn anaplay" type="button" data-ana="${ipo.id}" aria-pressed="false"><svg class="pl" width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2v12l11-6z" fill="currentColor"/></svg><svg class="ps" width="14" height="14" viewBox="0 0 16 16" aria-hidden="true" hidden><path d="M3 2h4v12H3zM9 2h4v12H9z" fill="currentColor"/></svg><span>ฟัง</span></button></div>
     <p class="anan" role="status" hidden></p>
-    <ol class="analines">${L.map(t => `<li>${esc(t)}</li>`).join('')}</ol>
+    <details class="anamore"><summary>อ่านบท ${L.length} ย่อหน้า</summary><ol class="analines">${L.map(t => `<li>${esc(t)}</li>`).join('')}</ol></details>
   </div>`;
 }
 

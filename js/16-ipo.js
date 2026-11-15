@@ -6,11 +6,14 @@ function ipoScreen(ipo){
       <div class="m">${esc(ipo.brand)} · ${ipo.ticker} · ${ipo.market} · หมวด${esc(ipo.sector)}</div>
       <h2>${esc(ipo.name)}</h2>
       <div class="m">${ipo.when}</div>
+      ${(q => q ? `<div class="pxrow"><b class="num">${nf(q.l)}</b><span class="u">บาท</span><span class="chg num ${q.p < 0 ? 'dn' : q.p > 0 ? 'up' : ''}">${q.p > 0 ? '+' : ''}${nf(q.p)}%</span><small>ราคา ณ ${LIVE.asof} ไม่ใช่เรียลไทม์</small></div>` : '')(LIVE.th[ipo.ticker])}
       <div class="kv">${ipo.kv.map(([l, v, u]) => `<div><span>${l}</span><b class="num">${v} <small>${u}</small></b></div>`).join('')}</div>
     </div>
+    <p class="srcline">ที่มาของตัวเลขงบ: ${esc(ipo.fin.src)}</p>
     <div class="seg"><div class="track" role="tablist" aria-label="หัวข้อในการ์ด">${tabs.map(([k, l]) => `<button role="tab" type="button" data-tab="${k}" aria-selected="${state.tab === k}">${l}</button>`).join('')}</div></div>
     <div class="tab">${({summary, fin, news, ai})[state.tab](ipo)}</div>
-    <p class="disclaimer">การ์ดนี้ให้ข้อมูลประกอบการตัดสินใจ ไม่ใช่คำแนะนำให้ซื้อหรือไม่ซื้อ</p>`;
+    <p class="disclaimer">การ์ดนี้ให้ข้อมูลประกอบการตัดสินใจ ไม่ใช่คำแนะนำให้ซื้อหรือไม่ซื้อ</p>
+    ${state.tab === 'ai' ? '' : `<div class="buybar"><div class="tusum"><span>เงินจำลอง ไม่ใช่การซื้อขายจริง</span><b class="num">${nf(ipo.simPrice)} <small>บาท/หุ้น</small></b></div><button class="btn tubtn" type="button" data-buycard="${ipo.id}">ซื้อจำลอง</button></div>`}`;
 }
 
 const SIG_ICON = {
@@ -22,8 +25,6 @@ function summary(ipo){
   const n = foundCount(ipo), v = Object.values(ipo.checks), nc = v.filter(x => x === 'crit').length, na = v.filter(x => x === 'na').length;
   return `
     ${anaCard(ipo)}
-    <div class="card about"><span class="chip c-info brandtag">บริษัทนี้ทำอะไร</span><p>${esc(ipo.what)}</p>
-      <ul class="money">${ipo.how.map(([a, b]) => `<li><i></i><b>${esc(a)}</b><span>${esc(b)}</span></li>`).join('')}</ul></div>
     <div class="card">
       <div class="verdict">${ring(ipo, 112)}<div><div class="label">เรื่องที่ควรรู้ จาก 6 เรื่องที่ตรวจ</div><div class="count">${n ? `รุนแรง <b class="num">${nc}</b> · ควรระวัง <b class="num">${n - nc}</b>` : 'ยังไม่พบ'}</div><p>${na ? `อีก ${na} เรื่องยังไม่มีข้อมูล` : 'ตรวจครบทั้ง 6 เรื่อง'}</p></div></div>
       <ul class="legend">${CHECKS.map(k => { const st = ipo.checks[k.key]; return `<li class="${st === 'na' ? 's-na' : ''}"><i class="i-${st}"></i>${k.label}${st === 'na' ? ' (ยังไม่มีข้อมูล)' : ''}</li>`; }).join('')}</ul>
@@ -33,12 +34,15 @@ function summary(ipo){
     <h3>เรื่องที่ต้องระวัง</h3>
     ${ipo.signals.length ? '' : `<div class="group"><div class="calm"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="9.2" fill="var(--good-soft)" stroke="var(--good)" stroke-width="1.6"/><path d="M7 11.3l2.7 2.7L15.2 8.4" fill="none" stroke="var(--good)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>ยังไม่พบเรื่องที่ต้องระวังจากข้อมูลที่มี แต่ยังมี ${na} เรื่องที่การ์ดนี้ยังไม่ได้ตรวจ ดูที่วงแหวนสีเทา</span></div></div>`}
     <div class="group"${ipo.signals.length ? '' : ' hidden'}>${ipo.signals.map((sg, i) => `<div class="sig ${sg.level}">${SIG_ICON[sg.level] || SIG_ICON.warn}<div><span class="lvl">${sg.level === 'crit' ? 'รุนแรง' : 'ควรระวัง'}</span><b>${esc(sg.title)}</b><p>${esc(sg.text)}</p><button class="textbtn" type="button" aria-expanded="false" aria-controls="src-${i}" data-src>${SMALL_CHEV}ดูที่มาของตัวเลข</button><div class="srcnote" id="src-${i}" hidden>${esc(sg.src)}</div></div></div>`).join('')}</div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="ghostbtn" type="button" data-buycard="${ipo.id}"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M2.5 3.5h2.2l1.9 9h8.6l1.6-6.3H6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="8" cy="16" r="1.4" fill="currentColor"/><circle cx="14.2" cy="16" r="1.4" fill="currentColor"/></svg>ซื้อจำลอง</button><button class="ghostbtn" type="button" data-reelof="${ipo.id}"><svg width="18" height="18" viewBox="0 0 22 22" aria-hidden="true"><rect x="4" y="2.5" width="14" height="17" rx="3.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 8l5 3-5 3z" fill="currentColor"/></svg>ดูการ์ดนี้เป็นคลิปสั้น</button></div>
     <h3>จุดแข็ง</h3>
     <div class="card"><ul class="list">${ipo.strengths.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>
+    <h3>บริษัทนี้ทำอะไร</h3>
+    <div class="card about"><p>${esc(ipo.what)}</p>
+      <ul class="money">${ipo.how.map(([a, b]) => `<li><i></i><b>${esc(a)}</b><span>${esc(b)}</span></li>`).join('')}</ul></div>
     <h3>คำถามที่ควรถามก่อนตัดสินใจ</h3>
     <div class="card"><ol class="list">${ipo.questions.map(x => `<li>${esc(x)}</li>`).join('')}</ol></div>
-    ${fundsOfStockHTML(ipo)}`;
+    ${fundsOfStockHTML(ipo)}
+    <div class="reellink"><button class="ghostbtn" type="button" data-reelof="${ipo.id}"><svg width="18" height="18" viewBox="0 0 22 22" aria-hidden="true"><rect x="4" y="2.5" width="14" height="17" rx="3.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 8l5 3-5 3z" fill="currentColor"/></svg>ดูการ์ดนี้เป็นคลิปสั้น</button></div>`;
 }
 
 function profitBars(ipo){
