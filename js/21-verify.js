@@ -101,7 +101,8 @@ function bubbleHTML(m){
   const order = c.cites.map(x => x.id);
   const body = esc(m.content).replace(CITE_RE, (mm, list) => list.split(/[,，]/).map(s => s.trim()).map(id => order.includes(id) ? `<sup class="cn">${order.indexOf(id) + 1}</sup>` : '').join('')).replace(/[ \t]+(<sup)/g, '$1').trim();
   const src = c.cites.length ? `<details class="vsrc"><summary>ที่มา ${c.cites.length} รายการ</summary><ol>${c.cites.map(x => `<li>${esc(x.text)}<span>${esc(x.src)}</span></li>`).join('')}</ol></details>` : '';
-  const badge = c.rule ? 'ตอบจากกฎของแอป ไม่ได้ส่งให้ AI' : 'ตรวจแล้ว: ตัวเลขตรงกับข้อมูลในแอป';
+  const hasNum = numbersIn(m.content.replace(CITE_RE, ' ')).some(({n}) => n > 10);
+  const badge = c.rule ? 'ตอบจากกฎของแอป ไม่ได้ส่งให้ AI' : hasNum ? 'ตรวจแล้ว: ตัวเลขตรงกับข้อมูลในแอป' : 'ตรวจแล้ว: ไม่มีถ้อยคำชี้ซื้อขาย';
   return `<div class="bubble ai">${body}<span class="vchk ok">${CHECK_SVG}${badge}</span>${src}</div>`;
 }
 
@@ -149,7 +150,7 @@ function askConsent(container, provider){
 }
 
 /* ---------- questions that ask for a buy/sell call are answered by rule, never by the AI ---------- */
-const ADVICE_Q = /น่า(?:ซื้อ|ลงทุน|สะสม|เก็บ)|ควร(?:จะ)?(?:ซื้อ|ขาย|ถือ|ลงทุน|เข้า)|แนะนำ(?:หุ้น|กอง|ตัว|ให้ซื้อ|ให้ขาย)|ซื้อ(?:ดี|ตัวไหน|ตอนไหน|ตอนนี้|เลยไหม|เลยมั้ย)|ขาย(?:ดี|ตอนไหน|ตอนนี้)|ตัวไหนดี|ดีกว่ากัน|(?:จะ|น่าจะ)\s?(?:ขึ้น|ลง)(?:ไหม|มั้ย|มั๊ย|หรือเปล่า|อีก)|ขึ้นไหม|ขึ้นมั้ย|เป้าราคา|ราคาเป้า|เข้าซื้อ|ช้อน|ทำกำไร.{0,6}(?:ไหม|มั้ย)|รวย(?:ไหม|มั้ย)|all\s?in|ทุ่มหมด/i;
+const ADVICE_Q = /น่า(?:ซื้อ|ลงทุน|สะสม|เก็บ)|ควร(?:จะ)?(?:ซื้อ|ขาย|ถือ|ลงทุน|เข้า)|แนะนำ(?:หุ้น|กอง(?:ทุน)?)(?!\s?(?:ตัว)?นี้)|แนะนำ(?:ตัวไหน|ให้ซื้อ|ให้ขาย)|ซื้อ(?:ดี|ตัวไหน|ตอนไหน|ตอนนี้|เลยไหม|เลยมั้ย)|ขาย(?:ดี|ตอนไหน|ตอนนี้)|ตัวไหนดี|ดีกว่ากัน|(?:จะ|น่าจะ)\s?(?:ขึ้น|ลง)(?:ไหม|มั้ย|มั๊ย|หรือเปล่า|อีก)|ขึ้นไหม|ขึ้นมั้ย|เป้าราคา|ราคาเป้า|เข้าซื้อ|ช้อน|ทำกำไร.{0,6}(?:ไหม|มั้ย)|รวย(?:ไหม|มั้ย)|all\s?in|ทุ่มหมด/i;
 const isAdviceQ = q => ADVICE_Q.test(q);
 function adviceAnswer(ipo){
   const head = 'น้องฮูกบอกไม่ได้ว่าควรซื้อหรือขาย เพราะเป็นการตัดสินใจของคุณ และแอปนี้ไม่ใช่ผู้แนะนำการลงทุน';
