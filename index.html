@@ -5,24 +5,25 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Trinity 2.0 · อ่านหุ้นให้เข้าใจใน 1 นาที</title>
 <meta name="description" content="Trinity 2.0 เริ่มจากแบรนด์ที่คุณใช้ทุกวัน แล้วแปลงบหุ้นเป็นภาษาคน ตรวจ 6 เรื่องก่อนตัดสินใจ ไม่ใช่คำแนะนำการลงทุน">
-<meta name="theme-color" content="#1A1527" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#15101F" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/brand/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bai+Jamjuree:wght@500;600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/tokens.css?v=20261128f">
-<link rel="stylesheet" href="css/stage.css?v=20261128f">
-<link rel="stylesheet" href="css/shared.css?v=20261128f">
-<link rel="stylesheet" href="css/home.css?v=20261128f">
-<link rel="stylesheet" href="css/ipo.css?v=20261128f">
-<link rel="stylesheet" href="css/reels.css?v=20261128f">
-<link rel="stylesheet" href="css/market-profile.css?v=20261128f">
-<link rel="stylesheet" href="css/polish.css?v=20261128f">
-<link rel="stylesheet" href="css/fab.css?v=20261128f">
-<link rel="stylesheet" href="css/verify.css?v=20261128f">
+<link rel="stylesheet" href="css/tokens.css?v=20261128b1">
+<link rel="stylesheet" href="css/stage.css?v=20261128b1">
+<link rel="stylesheet" href="css/shared.css?v=20261128b1">
+<link rel="stylesheet" href="css/home.css?v=20261128b1">
+<link rel="stylesheet" href="css/ipo.css?v=20261128b1">
+<link rel="stylesheet" href="css/reels.css?v=20261128b1">
+<link rel="stylesheet" href="css/market-profile.css?v=20261128b1">
+<link rel="stylesheet" href="css/polish.css?v=20261128b1">
+<link rel="stylesheet" href="css/fab.css?v=20261128b1">
+<link rel="stylesheet" href="css/verify.css?v=20261128b1">
+<link rel="stylesheet" href="css/theme-b.css?v=20261128b1">
 </head>
 <body>
 <div class="stage">
@@ -45,7 +46,7 @@
       <div id="app"></div>
       <button type="button" class="owlfab" id="aibar" aria-label="คุยกับน้องฮูก AI" title="คุยกับน้องฮูก · ลากไปวางที่ไหนก็ได้"><img data-owl alt="" width="52" height="52"><span class="fabtag" aria-hidden="true">AI</span></button>
       <nav class="tabbar" aria-label="เมนูหลัก">
-        <button type="button" data-nav="home"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle cx="10" cy="10" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15 15l4.5 4.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>หุ้น</button>
+        <button type="button" data-nav="home"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M3.5 10L11 4l7.5 6v8a1 1 0 01-1 1h-13a1 1 0 01-1-1z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>หน้าแรก</button>
         <button type="button" data-nav="market"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M3.5 17.5V4M3.5 17.5h15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M6.5 13.5l3.6-3.8 2.8 2.4 4.6-5.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>ตลาด</span></button>
         <button type="button" data-nav="funds"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M4 9.5L11 4l7 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 10v6.5M9.3 10v6.5M12.7 10v6.5M16 10v6.5M3.5 18.5h15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>กองทุน</button>
         <button type="button" data-nav="reels"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><rect x="4" y="2.5" width="14" height="17" rx="3.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 8l5 3-5 3z" fill="currentColor"/></svg>คลิปสั้น</button>
@@ -62,27 +63,29 @@
   </div>
 </div>
 
-<script src="js/01-brand.js?v=20261128f"></script>
-<script src="js/02-data-stocks.js?v=20261128f"></script>
-<script src="js/03-reels-data.js?v=20261128f"></script>
-<script src="js/04-mascot-voice.js?v=20261128f"></script>
-<script src="js/05-reels.js?v=20261128f"></script>
-<script src="js/06-buy.js?v=20261128f"></script>
-<script src="js/07-state.js?v=20261128f"></script>
-<script src="js/08-data-market.js?v=20261128f"></script>
-<script src="js/09-data-funds.js?v=20261128f"></script>
-<script src="js/10-pieces.js?v=20261128f"></script>
-<script src="js/11-market.js?v=20261128f"></script>
-<script src="js/12-profile.js?v=20261128f"></script>
-<script src="js/13-home.js?v=20261128f"></script>
-<script src="js/14-funds.js?v=20261128f"></script>
-<script src="js/15-analysis.js?v=20261128f"></script>
-<script src="js/16-ipo.js?v=20261128f"></script>
-<script src="js/17-ai.js?v=20261128f"></script>
-<script src="js/18-chat.js?v=20261128f"></script>
-<script src="js/19-app.js?v=20261128f"></script>
-<script src="js/20-fab.js?v=20261128f"></script>
-<script src="js/21-verify.js?v=20261128f"></script>
-<script src="js/22-audit.js?v=20261128f"></script>
+<script src="js/01-brand.js?v=20261128b1"></script>
+<script src="js/02-data-stocks.js?v=20261128b1"></script>
+<script src="js/03-reels-data.js?v=20261128b1"></script>
+<script src="js/04-mascot-voice.js?v=20261128b1"></script>
+<script src="js/05-reels.js?v=20261128b1"></script>
+<script src="js/06-buy.js?v=20261128b1"></script>
+<script src="js/07-state.js?v=20261128b1"></script>
+<script src="js/08-data-market.js?v=20261128b1"></script>
+<script src="js/09-data-funds.js?v=20261128b1"></script>
+<script src="js/10-pieces.js?v=20261128b1"></script>
+<script src="js/11-market.js?v=20261128b1"></script>
+<script src="js/12-profile.js?v=20261128b1"></script>
+<script src="js/13-home.js?v=20261128b1"></script>
+<script src="js/14-funds.js?v=20261128b1"></script>
+<script src="js/15-analysis.js?v=20261128b1"></script>
+<script src="js/16-ipo.js?v=20261128b1"></script>
+<script src="js/17-ai.js?v=20261128b1"></script>
+<script src="js/18-chat.js?v=20261128b1"></script>
+<script src="js/23-holders.js?v=20261128b1"></script>
+<script src="js/24-port.js?v=20261128b1"></script>
+<script src="js/19-app.js?v=20261128b1"></script>
+<script src="js/20-fab.js?v=20261128b1"></script>
+<script src="js/21-verify.js?v=20261128b1"></script>
+<script src="js/22-audit.js?v=20261128b1"></script>
 </body>
 </html>

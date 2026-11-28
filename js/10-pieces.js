@@ -91,9 +91,10 @@ function fundRow(id){
 function appbar(){
   const w = walletState();
   return `<header class="appbar">
+    <span class="bbrand"><img src="${MARK}" alt="" width="30" height="30"><b class="wordmark">Trinity 2.0</b></span>
     <button class="profbtn" type="button" data-profile aria-label="เปิดโปรไฟล์ เติมเงิน และตั้งค่า เงินพร้อมลงทุน ${nf(w.bal)} บาท">
       <span class="av" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 22 22"><circle cx="11" cy="7.5" r="3.6" fill="currentColor"/><path d="M3.8 19c.6-4 3.5-6 7.2-6s6.6 2 7.2 6" fill="currentColor"/></svg></span>
-      <span class="who"><small>เงินพร้อมลงทุน</small><b class="num">฿ ${nf(w.bal)}</b></span>${CHEV}
+      <span class="who"><b class="num">฿${nf(w.bal)}</b></span>
     </button>
   </header>`;
 }

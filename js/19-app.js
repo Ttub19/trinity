@@ -4,13 +4,13 @@ function rerender(keepScroll){
   stopPlayer(); anaStop();
   const app = document.getElementById('app'), y = app.scrollTop;
   app.classList.remove('slide-l', 'slide-r');
-  app.innerHTML = state.screen === 'home' ? home() : state.screen === 'reels' ? reelsScreen() : state.screen === 'buy' ? buyScreen(IPOS[state.ipo]) : state.screen === 'funds' ? fundsScreen() : state.screen === 'fund' ? fundScreen(FUNDS[state.fund]) : state.screen === 'market' ? marketScreen() : state.screen === 'profile' ? profileScreen() : ipoScreen(IPOS[state.ipo]);
+  app.innerHTML = PORT_SCREENS[state.screen] ? PORT_SCREENS[state.screen]() : state.screen === 'home' ? home() : state.screen === 'reels' ? reelsScreen() : state.screen === 'buy' ? buyScreen(IPOS[state.ipo]) : state.screen === 'funds' ? fundsScreen() : state.screen === 'fund' ? fundScreen(FUNDS[state.fund]) : state.screen === 'market' ? marketScreen() : state.screen === 'profile' ? profileScreen() : ipoScreen(IPOS[state.ipo]);
   app.scrollTop = keepScroll ? y : 0;
   document.querySelector('.screen').classList.toggle('dark', state.screen === 'reels');
-  const navOf = {reels:'reels', funds:'funds', fund:'funds', market:'market', profile:'none'}[state.screen] || 'home';
+  const navOf = {reels:'reels', funds:'funds', fund:'funds', fundbuy:'funds', market:'market', goldbuy:'market', profile:'none', port:'none', tx:'none', journal:'none', open:'none', quiz:'none'}[state.screen] || 'home';
   document.querySelectorAll('[data-nav]').forEach(b => b.setAttribute('aria-current', b.dataset.nav === navOf ? 'page' : 'false'));
-  const dock = document.getElementById('aibar'); dock.hidden = state.screen === 'reels' || state.screen === 'buy' || (state.screen === 'profile' && state.pf === 'topup') || (state.screen === 'ipo' && state.tab === 'ai');
-  bind(); notes();
+  const dock = document.getElementById('aibar'); dock.hidden = ['reels', 'buy', 'fundbuy', 'goldbuy', 'quiz', 'share'].includes(state.screen) || (state.screen === 'profile' && state.pf === 'topup') || (state.screen === 'ipo' && state.tab === 'ai');
+  bind(); bindPort(app); notes();
   if (state.screen === 'reels') bindReels();
   if (state.screen === 'buy') bindBuy();
 }
@@ -24,8 +24,9 @@ function bind(){
     const filter = () => {
       const q = find.value.trim().toLowerCase().replace('เซเว่น', '7-eleven').replace('เอไอเอส', 'ais').replace('คาเฟ่อเมซอน', 'café amazon').replace('อเมซอน', 'amazon').replace('กาแฟ', 'café').replace('กสิกร', 'k plus').replace('เอ็มเค', 'mk').replace('เซ็นทรัล', 'central').replace('ทรู', 'true').replace('ดีแทค', 'dtac').replace('พิซซ่า', 'pizza').replace('บานาน่า', 'banana').replace('เมเจอร์', 'major');
       let shown = 0;
-      app.querySelectorAll('#stocklist .srow').forEach(t => { const hit = (!q || t.dataset.find.includes(q)) && (cat === 'all' || t.dataset.cat === cat); t.hidden = !hit; if (hit) shown++; });
-      document.getElementById('noresult').hidden = shown > 0;
+      app.querySelectorAll('#stocklist .srow').forEach(t => { const hit = (!q || t.dataset.find.includes(q)) && (cat === 'all' || t.dataset.cat === cat || (cat === 'watch' && state.watchS.includes(t.dataset.open))); t.hidden = !hit; if (hit) shown++; });
+      const nr = document.getElementById('noresult'); nr.hidden = shown > 0;
+      nr.innerHTML = cat === 'watch' && !q ? 'ยังไม่ได้ติดตามหุ้นตัวไหน<br><small>เปิดการ์ดหุ้นแล้วกดรูปดาวมุมขวาบน หุ้นจะมาอยู่ที่นี่</small>' : 'ยังไม่มีหุ้นนี้ในเดโม ลองพิมพ์ชื่อแบรนด์อื่น';
       /* show matches right under the box, so typing gives an answer without scrolling */
       const box = document.getElementById('findres');
       if (box){
@@ -104,8 +105,8 @@ function bindMore(app){
   });
   on('[data-reset]', () => {
     if (!state.resetAt || Date.now() - state.resetAt > 5000){ state.resetAt = Date.now(); const t = document.querySelector('[data-reset] .mtx b'); if (t){ t.textContent = 'แตะอีกครั้งเพื่อยืนยันรีเซ็ต'; setTimeout(() => { if (t.isConnected) t.textContent = 'รีเซ็ตข้อมูลเดโม'; }, 5000); } toast('แตะอีกครั้งภายใน 5 วินาทีเพื่อยืนยัน'); return; }
-    state.resetAt = 0; ['owly.wallet', 'owly.watch', 'owly.prefs', 'owly.theme'].forEach(k => { try { localStorage.removeItem(k); } catch(e){} });
-    state.wallet = null; state.watch = []; setTheme('auto'); rerender(); toast('รีเซ็ตข้อมูลเดโมแล้ว');
+    state.resetAt = 0; ['owly.wallet', 'owly.watch', 'owly.prefs', 'owly.theme', ...PORT_KEYS].forEach(k => { try { localStorage.removeItem(k); } catch(e){} });
+    state.wallet = null; state.watch = []; state.port = null; state.journal = null; state.watchS = []; setTheme('auto'); rerender(); toast('รีเซ็ตข้อมูลเดโมแล้ว');
   });
 }
 bindDock();

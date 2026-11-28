@@ -1,7 +1,7 @@
 function ipoScreen(ipo){
   const tabs = [['summary','สรุป'],['fin','งบ'],['news','ข่าว'],['ai','ถาม AI']];
   return `
-    <div class="topbar"><button class="back" type="button" data-back aria-label="กลับหน้าแรก"><svg width="20" height="20" viewBox="0 0 18 18" aria-hidden="true"><path d="M11 3L5 9l6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="chip c-info">งบจริงปี 2568</span></div>
+    <div class="topbar"><button class="back" type="button" data-back aria-label="กลับหน้าแรก"><svg width="20" height="20" viewBox="0 0 18 18" aria-hidden="true"><path d="M11 3L5 9l6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="tbr"><span class="chip c-info">งบจริงปี 2568</span>${(on => `<button type="button" class="star" data-watchs="${ipo.id}" aria-pressed="${on}" aria-label="${on ? 'เลิกติดตาม ' : 'ติดตาม '}${ipo.ticker}">${starIcon(on)}</button>`)(state.watchS.includes(ipo.id))}</span></div>
     <div class="ipohead">
       <div class="m">${esc(ipo.brand)} · ${ipo.ticker} · ${ipo.market} · หมวด${esc(ipo.sector)}</div>
       <h2>${esc(ipo.name)}</h2>
@@ -31,18 +31,23 @@ function summary(ipo){
       <p class="summary-text">${esc(ipo.summary)}</p>
     </div>
     ${ipo.after ? `<div class="card outcome"><h3>หลังเข้าตลาดจริง</h3><p class="small muted" style="margin:2px 0 0">การ์ดใช้เฉพาะข้อมูลก่อนวันจอง ${ipo.when.replace('จอง ', '')} ส่วนนี้คือสิ่งที่เกิดขึ้นจริง</p><ul class="timeline">${ipo.after.map(a => `<li>${esc(a.text)} <a class="small" href="${SRC[a.src].url}">${SRC[a.src].outlet}</a></li>`).join('')}</ul></div>` : ''}
-    <h3>เรื่องที่ต้องระวัง</h3>
-    ${ipo.signals.length ? '' : `<div class="group"><div class="calm"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="9.2" fill="var(--good-soft)" stroke="var(--good)" stroke-width="1.6"/><path d="M7 11.3l2.7 2.7L15.2 8.4" fill="none" stroke="var(--good)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>ยังไม่พบเรื่องที่ต้องระวังจากข้อมูลที่มี แต่ยังมี ${na} เรื่องที่การ์ดนี้ยังไม่ได้ตรวจ ดูที่วงแหวนสีเทา</span></div></div>`}
-    <div class="group"${ipo.signals.length ? '' : ' hidden'}>${ipo.signals.map((sg, i) => `<div class="sig ${sg.level}">${SIG_ICON[sg.level] || SIG_ICON.warn}<div><span class="lvl">${sg.level === 'crit' ? 'รุนแรง' : 'ควรระวัง'}</span><b>${esc(sg.title)}</b><p>${esc(sg.text)}</p><button class="textbtn" type="button" aria-expanded="false" aria-controls="src-${i}" data-src>${SMALL_CHEV}ดูที่มาของตัวเลข</button><div class="srcnote" id="src-${i}" hidden>${esc(sg.src)}</div></div></div>`).join('')}</div>
-    <h3>จุดแข็ง</h3>
-    <div class="card"><ul class="list">${ipo.strengths.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>
-    <h3>บริษัทนี้ทำอะไร</h3>
+    <nav class="jump" aria-label="ไปที่หัวข้อในการ์ด">${[['sec-what', 'ทำอะไร'], ['sec-good', 'จุดแข็ง'], ['sec-warn', 'ต้องระวัง'], ['sec-hold', 'ผู้ถือหุ้นใหญ่'], ['sec-fund', 'กองทุนที่ถือ']].map(([k, l]) => `<button type="button" data-jump="${k}">${l}</button>`).join('')}</nav>
+    <h3 id="sec-what" class="jh">บริษัทนี้ทำอะไร</h3>
     <div class="card about"><p>${esc(ipo.what)}</p>
       <ul class="money">${ipo.how.map(([a, b]) => `<li><i></i><b>${esc(a)}</b><span>${esc(b)}</span></li>`).join('')}</ul></div>
+    <h3 id="sec-good" class="jh">จุดแข็ง</h3>
+    <div class="card strong"><ul class="list">${ipo.strengths.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>
+    <h3 id="sec-warn" class="jh">เรื่องที่ต้องระวัง</h3>
+    ${ipo.signals.length ? '' : `<div class="group"><div class="calm"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="9.2" fill="var(--good-soft)" stroke="var(--good)" stroke-width="1.6"/><path d="M7 11.3l2.7 2.7L15.2 8.4" fill="none" stroke="var(--good)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>ยังไม่พบเรื่องที่ต้องระวังจากข้อมูลที่มี แต่ยังมี ${na} เรื่องที่การ์ดนี้ยังไม่ได้ตรวจ ดูที่วงแหวนสีเทา</span></div></div>`}
+    <div class="group"${ipo.signals.length ? '' : ' hidden'}>${ipo.signals.map((sg, i) => `<div class="sig ${sg.level}">${SIG_ICON[sg.level] || SIG_ICON.warn}<div><span class="lvl">${sg.level === 'crit' ? 'รุนแรง' : 'ควรระวัง'}</span><b>${esc(sg.title)}</b><p>${esc(sg.text)}</p><button class="textbtn" type="button" aria-expanded="false" aria-controls="src-${i}" data-src>${SMALL_CHEV}ดูที่มาของตัวเลข</button><div class="srcnote" id="src-${i}" hidden>${esc(sg.src)}</div></div></div>`).join('')}</div>
+    <h3 id="sec-hold" class="jh">ผู้ถือหุ้นใหญ่</h3>
+    ${holdersHTML(ipo)}
+    <div id="sec-fund" class="jh"></div>
+    ${fundsOfStockHTML(ipo)}
     <h3>คำถามที่ควรถามก่อนตัดสินใจ</h3>
     <div class="card"><ol class="list">${ipo.questions.map(x => `<li>${esc(x)}</li>`).join('')}</ol></div>
-    ${fundsOfStockHTML(ipo)}
-    <div class="reellink"><button class="ghostbtn" type="button" data-reelof="${ipo.id}"><svg width="18" height="18" viewBox="0 0 22 22" aria-hidden="true"><rect x="4" y="2.5" width="14" height="17" rx="3.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 8l5 3-5 3z" fill="currentColor"/></svg>ดูการ์ดนี้เป็นคลิปสั้น</button></div>`;
+    <div class="cardacts"><button class="ghostbtn" type="button" data-compare="${ipo.id}"><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 7h11l-3-3M16 13H5l3 3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>เทียบกับหุ้นอื่น</button><button class="ghostbtn" type="button" data-share="${ipo.id}"><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 12.5V3M6 7l4-4 4 4M4 11v5h12v-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>แชร์การ์ด</button></div>
+    <div class="reellink"><button class="textbtn" type="button" data-reelof="${ipo.id}"><svg width="18" height="18" viewBox="0 0 22 22" aria-hidden="true"><rect x="4" y="2.5" width="14" height="17" rx="3.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 8l5 3-5 3z" fill="currentColor"/></svg>ดูการ์ดนี้เป็นคลิปสั้น</button></div>`;
 }
 
 function profitBars(ipo){

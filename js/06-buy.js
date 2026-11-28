@@ -2,6 +2,7 @@
 const BUDGET = 2000;          // monthly budget the user set for themselves (simulated)
 const FEE = 0.0017;           // simulated fee rate
 function openBuy(id, from, reel, dir){
+  if (!quizPassed()){ go({screen:'quiz', qi:0, qa:null, quizNext:{buyStock:true, id, from, reel}, back:from === 'reels' ? {screen:'reels', reel} : {screen:'ipo', ipo:id, tab:'summary'}}); return; }
   const p = IPOS[id].simPrice;
   Object.assign(state, {screen:'buy', ipo:id, from, reel: reel ?? state.reel, qty: Math.max(1, Math.floor(1000 / p)), done:false, ack:false});
   rerender();
@@ -25,8 +26,9 @@ function buyScreen(ipo){
       <h3>ส่งคำสั่งซื้อจำลองแล้ว</h3>
       <p class="num">ซื้อ ${ipo.ticker} ${fmt(q)} หุ้น ที่ ${ipo.simPrice.toFixed(2)} บาท รวมประมาณ ${fmt(t.total)} บาท</p>
       <p class="small muted">นี่คือการจำลอง ไม่มีเงินหรือหุ้นเปลี่ยนมือ ในเวอร์ชันจริง ปุ่มนี้จะส่งคำสั่งผ่านบัญชีหุ้นของผู้ใช้กับโบรกเกอร์</p>
-      <button class="btn" type="button" data-buyback>${backLabel}</button>
-      <button class="textbtn" type="button" data-open="${ipo.id}">อ่านการ์ดเต็มของ ${ipo.ticker}</button>
+      <p class="num" style="margin:0">เงินพร้อมลงทุนเหลือ ฿ ${nf(walletState().bal)}</p>
+      <button class="btn" type="button" data-goport="stock">ดูพอร์ตหุ้นของฉัน</button>
+      <button class="textbtn" type="button" data-buyback>${backLabel}</button>
     </div></div>`;
   return head + `
     <div class="buywrap">
@@ -47,6 +49,11 @@ function buyScreen(ipo){
         <div class="budget" id="budget" role="img"><i></i></div>
         <p class="hintline" id="budgetnote"></p>
       </div>
+      <div class="card whatif"><b>ถ้าราคาลง เงินก้อนนี้จะเหลือเท่าไหร่</b>
+        <div class="quick" role="group" aria-label="เลือกว่าราคาลงกี่เปอร์เซ็นต์">${[10, 20, 30].map(p => `<button type="button" data-wi="${p}" aria-pressed="${(state.wi || 20) === p}">ลง ${p}%</button>`).join('')}${ipo.low52 ? `<button type="button" data-wi="low" aria-pressed="${state.wi === 'low'}">ต่ำสุดรอบปี</button>` : ''}</div>
+        <div class="wirow"><span id="wilabel"></span><b class="num" id="wival"></b></div><div class="wiloss num" id="wiloss"></div>
+        <p class="hintline">คิดจากราคา × จำนวนหุ้น ไม่รวมค่าธรรมเนียม${ipo.low52 ? ` · ราคาต่ำสุดรอบปีที่การ์ดอ้างอิงคือ ${nf(ipo.low52)} บาท` : ''} ตัวเลขนี้ไม่ใช่การคาดการณ์ว่าราคาจะลง</p></div>
+      ${whyBox(' ' + ipo.ticker)}
       <label class="ack"><input type="checkbox" id="ack" ${state.ack ? 'checked' : ''}><span>ฉันอ่านเรื่องที่ควรรู้ของ ${ipo.ticker} แล้ว และเข้าใจว่าราคาหุ้นขึ้นลงได้ อาจขาดทุนได้</span></label>
       <button class="btn confirm" type="button" id="confirmbuy" disabled>ส่งคำสั่งซื้อจำลอง</button>
       <p class="disclaimer" style="padding:0;margin:0">หน้านี้เป็นไอเดียสำหรับนำเสนอ ราคาและค่าธรรมเนียมเป็นตัวเลขจำลอง ไม่ใช่คำแนะนำการลงทุน</p>
@@ -68,7 +75,13 @@ function bindBuy(){
     bar.setAttribute('aria-label', 'ใช้งบไป ' + Math.round(t.total / BUDGET * 100) + '% ของงบเดือนนี้');
     document.getElementById('budgetnote').textContent = t.total > BUDGET ? 'เกินงบที่ตั้งไว้ ' + fmt(t.total - BUDGET) + ' บาท ลองลดจำนวนหุ้นดูก่อน' : 'ยังอยู่ในงบ เหลืออีก ' + fmt(BUDGET - t.total) + ' บาท';
     document.getElementById('oddlot').textContent = q < 100 ? 'ซื้อต่ำกว่า 100 หุ้นจะเป็นหุ้นเศษ (odd lot) ซึ่งซื้อขายแยกกระดาน' : 'ครบ 100 หุ้นขึ้นไป ซื้อขายในกระดานปกติ';
-    btn.disabled = !(ack.checked && q >= 1);
+    const short = !balanceOK(t.total);
+    if (short) document.getElementById('budgetnote').textContent = shortMsg(t.total) + ' เติมเงินได้ที่หน้าโปรไฟล์';
+    const wi = state.wi || 20, after = wi === 'low' ? q * ipo.low52 : t.gross * (1 - wi / 100);
+    document.getElementById('wilabel').textContent = wi === 'low' ? `ถ้าลงไปเท่าราคาต่ำสุดรอบปี (${nf(ipo.low52)}) เหลือ` : `ถ้าราคาลง ${wi}% เหลือ`;
+    document.getElementById('wival').textContent = nf(after) + ' บาท';
+    document.getElementById('wiloss').textContent = 'หายไป ' + nf(t.gross - after) + ' บาท';
+    btn.disabled = !(ack.checked && q >= 1) || short;
   };
   const setQ = n => { state.qty = Math.max(1, Math.min(100000, Math.floor(n) || 1)); input.value = state.qty; paintTotals(); };
   input.addEventListener('input', () => { const n = parseInt(input.value, 10); if (n >= 1){ state.qty = Math.min(100000, n); paintTotals(); } });
@@ -76,7 +89,12 @@ function bindBuy(){
   app.querySelectorAll('[data-step]').forEach(b => b.addEventListener('click', () => setQ(state.qty + +b.dataset.step)));
   app.querySelectorAll('[data-setq]').forEach(b => b.addEventListener('click', () => setQ(+b.dataset.setq)));
   ack.addEventListener('change', () => { state.ack = ack.checked; paintTotals(); });
-  btn.addEventListener('click', () => { state.done = true; rerender(); });
+  btn.addEventListener('click', () => {
+    const t = buyTotals(ipo, state.qty); if (!balanceOK(t.total)){ toast(shortMsg(t.total)); return; }
+    recordBuy({t:'stock', id:ipo.id, name:ipo.ticker, q:state.qty, unitLabel:'หุ้น', amt:Math.round(t.total * 100) / 100, why:document.getElementById('why').value});
+    state.done = true; rerender(); });
+  bindWhy(app);
+  app.querySelectorAll('[data-wi]').forEach(b => b.addEventListener('click', () => { state.wi = b.dataset.wi === 'low' ? 'low' : +b.dataset.wi; app.querySelectorAll('[data-wi]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); paintTotals(); }));
   paintTotals();
 }
 

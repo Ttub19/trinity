@@ -12,6 +12,9 @@ const IC = {
   chat:'<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5.5A2.5 2.5 0 015.5 3h9A2.5 2.5 0 0117 5.5v6a2.5 2.5 0 01-2.5 2.5H9l-4 3v-3a2.5 2.5 0 01-2-2.4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>',
   info:'<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 9v5M10 6.2v.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
   audit:'<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.5l6 2.3v4.6c0 3.9-2.6 6.9-6 8.1-3.4-1.2-6-4.2-6-8.1V4.8z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M7.2 10.2l2 2 3.8-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  pie:'<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3a7 7 0 107 7h-7z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12.5 2.6A7 7 0 0117.4 7.5H12.5z" fill="currentColor"/></svg>',
+  note:'<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3h7l3 3v11H5z M8 9h4M8 12h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  quiz:'<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 8a2 2 0 113 1.7c-.7.4-1 .9-1 1.6M10 14v.1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
   reset:'<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10a6 6 0 101.8-4.3M4 3.5v3.2h3.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'
 };
 const TOPUP_AMTS = [500, 1000, 2000, 5000];
@@ -51,15 +54,20 @@ function profileScreen(){
   }
   const th = getTheme(), thN = {auto:'ตามเครื่อง', light:'สว่าง', dark:'มืด'}[th];
   return back + `<div class="pfwrap">
-    <div class="pfhead"><span class="av big" aria-hidden="true"><svg width="34" height="34" viewBox="0 0 22 22"><circle cx="11" cy="7.5" r="3.6" fill="currentColor"/><path d="M3.8 19c.6-4 3.5-6 7.2-6s6.6 2 7.2 6" fill="currentColor"/></svg></span><div><h2>ผู้ใช้เดโม</h2><div class="m">บัญชีทดลองสำหรับนำเสนอ Trinity 2.0</div></div></div>
+    <div class="pfhead"><span class="av big" aria-hidden="true"><svg width="34" height="34" viewBox="0 0 22 22"><circle cx="11" cy="7.5" r="3.6" fill="currentColor"/><path d="M3.8 19c.6-4 3.5-6 7.2-6s6.6 2 7.2 6" fill="currentColor"/></svg></span><div><h2>ผู้ใช้เดโม</h2><div class="m">บัญชีทดลองสำหรับนำเสนอ Trinity 2.0</div>${quizPassed() ? '<span class="chip c-good" style="display:inline-block;margin-top:4px">ผ่านด่านมือใหม่</span>' : ''}</div></div>
     <div class="wallet"><div class="m">เงินพร้อมลงทุน</div><div class="bal num">฿ ${nf(w.bal)}</div>
-      <div class="wbtns"><button type="button" class="btn" data-pfgo="topup">${IC.plus}เติมเงิน</button><button type="button" class="ghost" data-todo="ถอนเงิน">${IC.out}ถอนเงิน</button><button type="button" class="ghost" data-pfgo="history">${IC.clock}ประวัติ</button></div></div>
-    <div class="pfstats"><button type="button" data-gofunds="watch"><b class="num">${state.watch.length}</b><span>กองที่ติดตาม</span></button><button type="button" data-pfgo="history"><b class="num">${w.tx.length}</b><span>ธุรกรรม</span></button><div><b class="num">${Object.keys(IPOS).length}</b><span>หุ้นในแอป</span></div></div>
+      <div class="wbtns"><button type="button" class="btn" data-pfgo="topup">${IC.plus}เติมเงิน</button><button type="button" class="ghost" data-todo="ถอนเงิน">${IC.out}ถอนเงิน</button><button type="button" class="ghost" data-gotx>${IC.clock}ธุรกรรม</button></div></div>
+    ${(() => { const n = Math.min(3, buyCount()), q = quizPassed(), ok = n >= 3 && q; return `<button type="button" class="opencard ${ok ? 'ok' : ''}" data-goopen><span class="oc-t"><b>${ok ? 'ฝึกครบแล้ว ดูวิธีเปิดบัญชีจริง' : 'ฝึกครบ ปลดล็อกบัญชีหุ้นจริง'}</b><small class="num">${n}/3</small></span><span class="oc-bar" aria-hidden="true"><i style="width:${Math.round(n / 3 * 100)}%"></i></span><small>${ok ? 'แตะเพื่อดูสิ่งที่ต้องเตรียม' : [n < 3 ? `ซื้อจำลองอีก ${3 - n} ครั้ง` : '', q ? '' : 'ผ่านด่านมือใหม่'].filter(Boolean).join(' และ ')}</small></button>`; })()}
+    <div class="pfstats"><button type="button" data-goport="all"><b class="num">${(t => t.st.n + t.fd.n + t.gd.n)(portTotals())}</b><span>สินทรัพย์ในพอร์ต</span></button><button type="button" data-gotx><b class="num">${w.tx.length}</b><span>ธุรกรรม</span></button><button type="button" data-gofunds="watch"><b class="num">${state.watch.length + state.watchS.length}</b><span>ที่ติดตาม</span></button></div>
     <div class="mgroup"><h3>การเงิน</h3>
-      ${mrow('clock', 'ประวัติธุรกรรม', w.tx.length + ' รายการ', '', 'data-pfgo="history"')}
+      ${mrow('pie', 'พอร์ตของฉัน', 'หุ้น · กองทุน · ทองคำ แยกหน้าละประเภท', '', 'data-goport="all"')}
+      ${mrow('clock', 'ธุรกรรม', w.tx.length + ' รายการ · ซื้อและเติมเงิน', '', 'data-gotx')}
       ${mrow('bank', 'บัญชีธนาคารที่ผูกไว้', 'ใช้ถอนเงินและรับปันผล', '', 'data-todo="การผูกบัญชีธนาคาร"')}
       ${mrow('target', 'งบลงทุนต่อเดือน', 'เตือนเมื่อซื้อเกินงบ', `<span class="mval num">฿ ${nf(BUDGET, 0)}</span>`, 'data-todo="การแก้งบลงทุน"')}</div>
     <div class="mgroup"><h3>การลงทุน</h3>
+      ${mrow('note', 'เหตุผลที่ซื้อ', journal().length ? journal().length + ' รายการ · กลับมาทบทวนทุก 30 วัน' : 'เขียนไว้ตอนซื้อ แล้วกลับมาเช็ก', '', 'data-gojournal')}
+      ${mrow('quiz', 'ด่านมือใหม่ 3 ข้อ', quizPassed() ? 'ผ่านแล้ว' : 'ต้องผ่านก่อนซื้อจำลองครั้งแรก', quizPassed() ? '<span class="chip c-good">ผ่านแล้ว</span>' : '', quizPassed() ? 'data-todo="ด่านมือใหม่ผ่านแล้ว ทำซ้ำ"' : 'data-goquiz')}
+      ${mrow('star', 'หุ้นที่ติดตาม', state.watchS.length ? state.watchS.map(i => IPOS[i].ticker).slice(0, 4).join(', ') : 'กดดาวในการ์ดหุ้นเพื่อเก็บไว้', '', 'data-goto="home"')}
       ${mrow('star', 'กองทุนที่ติดตาม', state.watch.length ? state.watch.map(i => FUNDS[i].code).slice(0, 3).join(', ') + (state.watch.length > 3 ? ' +' + (state.watch.length - 3) : '') : 'ยังไม่ได้ติดตามกองไหน', '', 'data-gofunds="watch"')}</div>
     <div class="mgroup"><h3>ตั้งค่า</h3>
       <div class="mrow static"><span class="mic">${IC.moon}</span><span class="mtx"><b>ธีมหน้าจอ</b><small>ตอนนี้: ${thN}</small></span></div>
@@ -71,7 +79,7 @@ function profileScreen(){
       ${mrow('audit', 'บันทึกการตอบของ AI', auditRead().rows.length + ' รายการ · ตรวจสอบย้อนหลังได้', '', 'data-pfgo="ailog"')}
       ${mrow('info', 'เกี่ยวกับ Trinity 2.0 และข้อจำกัด', '', '', 'data-about')}
       <div class="about-box" id="aboutbox" hidden><p>Trinity 2.0 เป็นต้นแบบสำหรับ Trinity Securities Future Finance Innovation Hackathon 2026 การซื้อ การเติมเงิน และยอดเงินทั้งหมดเป็นการจำลอง ข้อมูลตลาดเป็น snapshot ที่ดึงมาตามเวลาที่ระบุในแต่ละหน้า และไม่ใช่คำแนะนำการลงทุน</p></div>
-      ${mrow('reset', 'รีเซ็ตข้อมูลเดโม', 'ล้างยอดเงิน ประวัติ และกองทุนที่ติดตาม', '', 'data-reset')}</div>
+      ${mrow('reset', 'รีเซ็ตข้อมูลเดโม', 'ล้างยอดเงิน พอร์ต ประวัติ และรายการที่ติดตาม', '', 'data-reset')}</div>
     <p class="disclaimer" style="padding:0;margin:14px 0 0">ข้อมูลโปรไฟล์ทั้งหมดเก็บในเบราว์เซอร์เครื่องนี้ ไม่ได้ส่งไปที่ใด</p></div>`;
 }
 

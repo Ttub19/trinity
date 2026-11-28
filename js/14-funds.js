@@ -98,7 +98,8 @@ function fundScreen(f){
       <ul class="money">${riskLi}${howLi}</ul></div>
     ${stocks}
     <div class="card"><ul class="fsrc">${f.srcs.map(([u, n]) => `<li><a href="${u}">${esc(n)}</a></li>`).join('')}${ix ? `<li><a href="${ix.url}">รายชื่อหุ้นในดัชนี ${ix.name} (ตลาดหลักทรัพย์ฯ)</a></li>` : ''}</ul></div>
-    <p class="disclaimer">Trinity 2.0 แสดงข้อมูลเพื่อให้เข้าใจกองทุน ไม่ใช่คำแนะนำให้ซื้อหรือขาย อ่านหนังสือชี้ชวนก่อนลงทุน</p>`;
+    <p class="disclaimer">Trinity 2.0 แสดงข้อมูลเพื่อให้เข้าใจกองทุน ไม่ใช่คำแนะนำให้ซื้อหรือขาย อ่านหนังสือชี้ชวนก่อนลงทุน</p>
+    ${(() => { const st = fundStatus(f), shut = st && st.s !== 'open'; return `<div class="buybar"><div class="tusum"><span>เงินจำลอง ไม่ใช่การซื้อขายจริง</span><b class="num">${f.min ? 'ขั้นต่ำ ' + f.min.toLocaleString('en-US') + ' บาท' : 'ซื้อเป็นจำนวนเงิน'}</b></div><button class="btn tubtn" type="button" data-buyfund="${f.id}" ${shut ? 'disabled' : ''}>${shut ? st.label : 'ซื้อจำลอง'}</button></div>`; })()}`;
 }
 function fundsOfStockHTML(ipo){
   const ids = fundsHolding(ipo.id);

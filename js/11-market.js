@@ -58,6 +58,7 @@ function marketScreen(){
         <div class="gprice"><div><span>สมาคมรับซื้อ</span><b class="num">${nf(g.barBuy)}</b></div><div><span>สมาคมขายออก</span><b class="num">${nf(g.barSell)}</b></div></div>
         <div class="vc">${chgHTML(g.barChgDay / g.barSell * 100)}<span class="num down">${g.barChgDay} บาท เทียบกับวันก่อนหน้า</span></div>
         <div class="m" style="margin-top:8px">ประกาศครั้งที่ ${g.no} · ${g.t}</div></div>
+      <div class="goldbuy"><button class="btn" type="button" data-buygold>ออมทองจำลอง</button><button class="ghostbtn" type="button" data-goport="gold">ทองในพอร์ต</button></div>
       <div class="slist kvlist">
         <div class="srow static"><span class="sr-id"><b>ทองรูปพรรณ 96.5%</b><span class="sub"><em>ราคาขายออก</em></span></span><span></span><span class="sr-px"><b class="num">${nf(g.ornSell)}</b> <small>THB</small></span><span></span></div>
         <div class="srow static"><span class="sr-id"><b>ฐานภาษีทองรูปพรรณ</b><span class="sub"><em>ใช้คิดภาษีมูลค่าเพิ่ม</em></span></span><span></span><span class="sr-px"><b class="num">${nf(g.ornTax)}</b> <small>THB</small></span><span></span></div>
