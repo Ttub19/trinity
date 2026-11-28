@@ -56,10 +56,11 @@ async function gask(q){
   if (gBusy) return;
   const status = document.getElementById('gstatus'), logEl = document.getElementById('gchatlog');
   const pii = piiIn(q);
-  if (pii.length){ status.textContent = PII_MSG(pii); document.getElementById('ginput').focus(); return; }
+  if (pii.length){ status.textContent = PII_MSG(pii); document.getElementById('ginput').focus(); auditLog({kind:'pii', where:'แชทน้องฮูก · ' + gContextLabel(), q:'[ไม่บันทึกข้อความ เพราะดูเหมือนมี' + pii.join(' ') + ']'}); return; }
   if (isAdviceQ(q)){
-    gchat.push({role:'user', content:q}, adviceAnswer(state.screen === 'ipo' ? IPOS[state.ipo] : null));
-    gRender(); status.textContent = ''; return;
+    const m = adviceAnswer(state.screen === 'ipo' ? IPOS[state.ipo] : null);
+    gchat.push({role:'user', content:q}, m);
+    gRender(); status.textContent = ''; auditLog({kind:'rule', where:'แชทน้องฮูก · ' + gContextLabel(), q, a:m.content, cites:m.checked.cites}); return;
   }
   gBusy = true;
   const pre = await getSampler();
@@ -67,6 +68,7 @@ async function gask(q){
     gBusy = false; const a = gLocal(q);
     if (a){ gchat.push({role:'user', content:q}, {role:'assistant', content:a}); gRender(); }
     status.textContent = 'ไม่ได้ส่งคำถามไปที่ AI ' + (a ? 'แสดงคำตอบจากข้อมูลในแอปแทน' : 'ลองกดคำถามแนะนำ');
+    auditLog({kind:'declined', where:'แชทน้องฮูก · ' + gContextLabel(), q, a:a || ''});
     return;
   }
   gchat.push({role:'user', content:q}); gRender(); document.getElementById('ginput').focus();
@@ -75,7 +77,7 @@ async function gask(q){
   const done = (text, note) => { bubble.textContent = text; gchat.push({role:'assistant', content:text}); status.textContent = note || ''; logEl.scrollTop = logEl.scrollHeight; gBusy = false; };
   try {
     const sample = await getSampler();
-    if (!sample){ const a = gLocal(q); if (a) return done(a, 'คำตอบจากข้อมูลในแอป (โหมดออฟไลน์)'); return done('โหมดออฟไลน์ตอบได้เฉพาะเรื่องกองทุนที่เปิดขาย Term Fund หรือชื่อหุ้นและกองทุน เช่น KBANK', ''); }
+    if (!sample){ const a = gLocal(q); auditLog({kind:'offline', where:'แชทน้องฮูก · ' + gContextLabel(), q, a:a || ''}); if (a) return done(a, 'คำตอบจากข้อมูลในแอป (โหมดออฟไลน์)'); return done('โหมดออฟไลน์ตอบได้เฉพาะเรื่องกองทุนที่เปิดขาย Term Fund หรือชื่อหุ้นและกองทุน เช่น KBANK', ''); }
     const msgs = [{role:'user', content:gsys() + '\n\nคำถามแรก: ' + gchat[0].content}];
     for (let i = 1; i < gchat.length; i++) msgs.push({role:gchat[i].role, content:gchat[i].content});
     const sys = msgs[0].content;
@@ -84,11 +86,13 @@ async function gask(q){
     const facts = state.screen === 'ipo' && IPOS[state.ipo] ? factsOf(IPOS[state.ipo]) : [];
     const v = verifyAnswer(res.text, {data:sys, question:q, facts, needCite:false});
     const m = checkedMessage(res.text, v); gchat.push(m);
+    auditLog({kind:v.ok ? 'ai' : 'blocked', where:'แชทน้องฮูก · ' + gContextLabel(), q, a:res.text, problems:v.problems, cites:v.cited, model:res.model || sample.provider || '', prompt:sys});
     bubble.outerHTML = bubbleHTML(m); logEl.scrollTop = logEl.scrollHeight;
     status.textContent = (v.ok ? '' : 'คำตอบถูกระบบตรวจปัดตก ') + (sample.provider ? 'AI จาก ' + sample.provider + ' อย่าพิมพ์ข้อมูลส่วนตัว' : '');
     gBusy = false;
   } catch(e){
     const a = gLocal(q);
+    auditLog({kind:'error', where:'แชทน้องฮูก · ' + gContextLabel(), q, a:a || '', problems:[(e && (e.code || e.message)) || 'error']});
     if (a) done(a, e && e.code === 'rate_limited' ? 'AI ฟรีจำกัดจำนวนครั้ง จึงตอบจากข้อมูลในแอปแทน' : 'แสดงคำตอบจากข้อมูลในแอปแทน');
     else { bubble.remove(); gchat.pop(); status.textContent = e && e.code === 'rate_limited' ? 'AI ฟรีจำกัดจำนวนครั้ง รอราว 15 วินาทีแล้วลองใหม่' : 'ตอนนี้ AI ตอบไม่ได้ ลองกดคำถามแนะนำ'; gBusy = false; gRender(); }
   }

@@ -56,7 +56,7 @@ function workerSampler(endpoint){
     const data = await res.json();
     const text = data.text || '';
     if (opts.onText) opts.onText({text, delta:text});
-    return {text, truncated:false};
+    return {text, truncated:false, model:data.model || ''};
   };
   const fn = (input, opts) => call(input, opts);
   fn.json = async (input, opts = {}) => {
@@ -132,14 +132,16 @@ async function ask(ipo, q){
   if (pii.length){
     const st = document.getElementById('aistatus'); if (st) st.textContent = PII_MSG(pii);
     const inp = document.getElementById('askinput'); if (inp) inp.focus();
+    auditLog({kind:'pii', where:'การ์ด ' + ipo.ticker + ' · ถาม AI', q:'[ไม่บันทึกข้อความ เพราะดูเหมือนมี' + pii.join(' ') + ']'});
     return;
   }
   /* buy/sell questions never reach the AI: the app answers them by rule */
-  if (isAdviceQ(q)){ log.push({role:'user', content:q}, adviceAnswer(ipo)); rerender(); scrollBottom(); return; }
+  if (isAdviceQ(q)){ const m = adviceAnswer(ipo); log.push({role:'user', content:q}, m); rerender(); scrollBottom(); auditLog({kind:'rule', where:'การ์ด ' + ipo.ticker + ' · ถาม AI', q, a:m.content, cites:m.checked.cites}); return; }
   const pre = await getSampler();
   if (pre && pre.provider && !aiConsented() && !(await askConsent(document.getElementById('chatlog'), pre.provider))){
     const st = document.getElementById('aistatus'); if (st) st.textContent = 'ไม่ได้ส่งคำถามไปที่ AI กดคำถามแนะนำเพื่อดูคำตอบจากข้อมูลในการ์ดได้';
     const a = cannedFor(ipo, q); if (a){ log.push({role:'user', content:q}, {role:'assistant', content:a}); rerender(); }
+    auditLog({kind:'declined', where:'การ์ด ' + ipo.ticker + ' · ถาม AI', q, a:a || ''});
     return;
   }
   log.push({role:'user', content:q});
@@ -152,7 +154,7 @@ async function ask(ipo, q){
   if (!sample){
     const a = cannedFor(ipo, q) || 'โหมดออฟไลน์ตอบได้เฉพาะคำถามแนะนำด้านบน เชื่อม AI ผ่าน AI_ENDPOINT หรือเปิดหน้านี้ใน claude.ai เพื่อถามคำถามอื่น';
     bubble.textContent = a; log.push({role:'assistant', content:a});
-    status.textContent = 'คำตอบตัวอย่าง (โหมดออฟไลน์)'; return;
+    status.textContent = 'คำตอบตัวอย่าง (โหมดออฟไลน์)'; auditLog({kind:'offline', where:'การ์ด ' + ipo.ticker + ' · ถาม AI', q, a}); return;
   }
   const facts = factsOf(ipo);
   const sys = 'คุณคือผู้ช่วยในแอป Trinity 2.0 ตอบเป็นภาษาไทย สั้น ไม่เกิน 5 บรรทัด ใช้เฉพาะรายการข้อเท็จจริงด้านล่าง ห้ามเดาหรือใช้ความรู้ภายนอก ห้ามทักทายหรือแนะนำตัว ตอบคำถามเลย ถ้าถามกว้างๆ เช่น เป็นไง หรือ แนะนำหุ้นตัวนี้ หรือ เล่าให้ฟังหน่อย ให้สรุป 2 ถึง 3 ประโยคจากข้อเท็จจริงสำคัญ ได้แก่ ธุรกิจ ยอดขายหรือกำไร และเรื่องที่ต้องระวัง ถ้าไม่มีข้อเท็จจริงข้อไหนตอบคำถามได้ ให้ตอบด้วยประโยคนี้ประโยคเดียว: ' + NOFACT_CARD + ' ห้ามแนะนำให้ซื้อหรือขาย ห้ามคาดการณ์ราคา ' + CITE_RULE + ' ไม่ต้องเขียนบรรทัดที่มาเอง ห้ามใช้ markdown\n\nข้อเท็จจริงของการ์ด:\n' + factsText(facts);
@@ -165,11 +167,13 @@ async function ask(ipo, q){
     const v = verifyAnswer(res.text, {data:factsText(facts), question:q, facts, needCite:true});
     const m = checkedMessage(res.text, v); log.push(m);
     bubble.outerHTML = bubbleHTML(m); scrollBottom();
+    auditLog({kind:v.ok ? 'ai' : 'blocked', where:'การ์ด ' + ipo.ticker + ' · ถาม AI', q, a:res.text, problems:v.problems, cites:v.cited, model:res.model || sample.provider || '', prompt:sys});
     status.textContent = (v.ok ? '' : 'คำตอบถูกระบบตรวจปัดตก ') + (sample.provider ? 'AI จาก ' + sample.provider + ' อย่าพิมพ์ข้อมูลส่วนตัว' : '');
   } catch(e){
     const a = cannedFor(ipo, q);
     if (a){ bubble.textContent = a; log.push({role:'assistant', content:a}); }
     else { bubble.textContent = 'ตอนนี้ AI ตอบไม่ได้ ลองกดคำถามแนะนำด้านบน'; log.pop(); }
+    auditLog({kind:'error', where:'การ์ด ' + ipo.ticker + ' · ถาม AI', q, a:a || '', problems:[(e && (e.code || e.message)) || 'error']});
     status.textContent = e && e.code === 'rate_limited' ? 'AI ฟรีจำกัดจำนวนครั้ง รอราว 15 วินาทีแล้วลองใหม่' : e && e.code === 'not_granted' ? 'ยังไม่ได้อนุญาตให้หน้านี้ใช้ AI จึงแสดงคำตอบตัวอย่าง' : 'แสดงคำตอบตัวอย่างแทน';
   }
 }
@@ -177,7 +181,7 @@ async function checkPasted(){
   const text = document.getElementById('pasted').value.trim();
   const out = document.getElementById('newsresult'), st = document.getElementById('newsstatus');
   if (!text){ out.textContent = 'วางข้อความข่าวก่อน แล้วกดตรวจอีกครั้ง'; return; }
-  const pii = piiIn(text); if (pii.length){ out.textContent = PII_MSG(pii); return; }
+  const pii = piiIn(text); if (pii.length){ out.textContent = PII_MSG(pii); auditLog({kind:'pii', where:'การ์ด ' + IPOS[state.ipo].ticker + ' · ตรวจข่าว', q:'[ไม่บันทึกข้อความ เพราะดูเหมือนมี' + pii.join(' ') + ']'}); return; }
   const btn = document.getElementById('checknews'); btn.disabled = true; st.textContent = 'กำลังเทียบกับข่าวที่รวบรวมไว้...';
   const mine = CLAIMS.filter(c => c.stock === state.ipo);
   const claims = mine.map(c => ({id:c.id, ข้อความ:c.text, ผลตรวจ:scoreClaim(c).verdict, หมายเหตุ:c.why || ''}));
@@ -196,7 +200,8 @@ async function checkPasted(){
     const cls = v.match === 'ตรงกัน' ? 'c-good' : v.match === 'ขัดกัน' ? 'c-crit' : 'c-warn';
     out.innerHTML = `<span class="chip ${cls}">${esc(v.match || 'ไม่พบ')}</span> ${c ? 'เทียบกับ: <b>' + esc(c.text) + '</b> ' : ''}<div style="margin-top:4px">${esc(v.reason || '')}</div>`;
     st.textContent = '';
-  } catch(e){ fallback(); }
+    auditLog({kind:'ai', where:'การ์ด ' + IPOS[state.ipo].ticker + ' · ตรวจข่าว', q:text.slice(0, 300), a:(v.match || 'ไม่พบ') + (c ? ' · เทียบกับ: ' + c.text : '') + (v.reason ? ' · ' + v.reason : ''), model:sample.provider || ''});
+  } catch(e){ fallback(); auditLog({kind:'error', where:'การ์ด ' + IPOS[state.ipo].ticker + ' · ตรวจข่าว', q:text.slice(0, 300), problems:[(e && (e.code || e.message)) || 'error']}); }
   btn.disabled = false;
 }
 

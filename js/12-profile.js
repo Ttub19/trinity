@@ -11,6 +11,7 @@ const IC = {
   lock:'<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><rect x="4" y="9" width="12" height="8" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M7 9V6.5a3 3 0 016 0V9" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>',
   chat:'<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5.5A2.5 2.5 0 015.5 3h9A2.5 2.5 0 0117 5.5v6a2.5 2.5 0 01-2.5 2.5H9l-4 3v-3a2.5 2.5 0 01-2-2.4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>',
   info:'<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 9v5M10 6.2v.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+  audit:'<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.5l6 2.3v4.6c0 3.9-2.6 6.9-6 8.1-3.4-1.2-6-4.2-6-8.1V4.8z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M7.2 10.2l2 2 3.8-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   reset:'<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10a6 6 0 101.8-4.3M4 3.5v3.2h3.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'
 };
 const TOPUP_AMTS = [500, 1000, 2000, 5000];
@@ -24,7 +25,7 @@ const topupLabel = v => v ? `เติม ฿${v.toLocaleString('en-US')}` : '�
 const amtMsg = v => !(v >= 20) ? 'เติมอย่างน้อย 20 บาท' : v > 50000 ? 'เติมได้ไม่เกิน 50,000 บาทต่อครั้ง' : 'เติมได้ครั้งละ 20 ถึง 50,000 บาท';
 function profileScreen(){
   const w = walletState(), pf = state.pf || 'main', prefs = getPrefs();
-  const back = `<div class="topbar"><button class="back" type="button" data-pfback aria-label="${pf === 'main' ? 'ปิดโปรไฟล์' : 'กลับไปโปรไฟล์'}"><svg width="20" height="20" viewBox="0 0 18 18" aria-hidden="true"><path d="M11 3L5 9l6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><b class="pftitle">${{main:'โปรไฟล์', topup:'เติมเงิน', done:'เติมเงินแล้ว', history:'ประวัติธุรกรรม'}[pf]}</b><span class="chip sim">บัญชีทดลอง</span></div>`;
+  const back = `<div class="topbar"><button class="back" type="button" data-pfback aria-label="${pf === 'main' ? 'ปิดโปรไฟล์' : 'กลับไปโปรไฟล์'}"><svg width="20" height="20" viewBox="0 0 18 18" aria-hidden="true"><path d="M11 3L5 9l6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><b class="pftitle">${{main:'โปรไฟล์', topup:'เติมเงิน', done:'เติมเงินแล้ว', history:'ประวัติธุรกรรม', ailog:'บันทึกการตอบของ AI'}[pf]}</b><span class="chip sim">บัญชีทดลอง</span></div>`;
   if (pf === 'topup'){
     const amt = state.amt || 1000, way = state.way ?? 0, bad = !(amt >= 20 && amt <= 50000);
     return back + `<div class="pfwrap tuwrap">
@@ -43,6 +44,7 @@ function profileScreen(){
       <h3>เติมเงินจำลองสำเร็จ</h3><p class="num">+ ฿ ${nf(t.a)} · ${esc(t.m)}</p><p class="num" style="margin:0">เงินพร้อมลงทุนตอนนี้ ฿ ${nf(w.bal)}</p>
       ${state.pfDirect && state.from && state.from !== 'profile' ? `<button class="btn" type="button" data-pfback>กลับไปหน้าเดิม</button><button class="textbtn" type="button" data-pfgo="main">ดูโปรไฟล์</button>` : `<button class="btn" type="button" data-pfgo="main">กลับไปโปรไฟล์</button>`}<button class="textbtn" type="button" data-pfgo="topup">เติมอีกครั้ง</button></div></div>`;
   }
+  if (pf === 'ailog') return back + auditPage();
   if (pf === 'history'){
     return back + `<div class="pfwrap">${w.tx.length ? `<div class="slist">${w.tx.map(t => `<div class="srow static txrow"><span class="sr-id"><b>${esc(t.m)}</b><span class="sub"><em>${fmtD(t.d)}</em></span></span><span></span><span class="sr-px"><b class="num ${t.k === 'in' ? 'up' : 'down'}">${t.k === 'in' ? '+' : '−'}${nf(t.a)}</b> <small>THB</small></span><span></span></div>`).join('')}</div>` : '<div class="card"><p class="small" style="margin:0">ยังไม่มีธุรกรรม</p></div>'}
       <p class="disclaimer" style="padding:0;margin:0">รายการทั้งหมดเป็นการจำลอง เก็บไว้ในเครื่องนี้เท่านั้น</p></div>`;
@@ -66,6 +68,7 @@ function profileScreen(){
       ${mrow('lock', 'ความปลอดภัยและ PIN', 'ล็อกแอปด้วย PIN หรือสแกนนิ้ว', '', 'data-todo="การตั้ง PIN"')}</div>
     <div class="mgroup"><h3>ช่วยเหลือ</h3>
       ${mrow('chat', 'ถามน้องฮูก (AI)', 'ถามเรื่องหุ้น กองทุน และศัพท์การเงิน', '', 'data-askai')}
+      ${mrow('audit', 'บันทึกการตอบของ AI', auditRead().rows.length + ' รายการ · ตรวจสอบย้อนหลังได้', '', 'data-pfgo="ailog"')}
       ${mrow('info', 'เกี่ยวกับ Trinity 2.0 และข้อจำกัด', '', '', 'data-about')}
       <div class="about-box" id="aboutbox" hidden><p>Trinity 2.0 เป็นต้นแบบสำหรับ Trinity Securities Future Finance Innovation Hackathon 2026 การซื้อ การเติมเงิน และยอดเงินทั้งหมดเป็นการจำลอง ข้อมูลตลาดเป็น snapshot ที่ดึงมาตามเวลาที่ระบุในแต่ละหน้า และไม่ใช่คำแนะนำการลงทุน</p></div>
       ${mrow('reset', 'รีเซ็ตข้อมูลเดโม', 'ล้างยอดเงิน ประวัติ และกองทุนที่ติดตาม', '', 'data-reset')}</div>

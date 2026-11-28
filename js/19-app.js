@@ -73,6 +73,7 @@ function bindMore(app){
   on('[data-profile]', () => go({screen:'profile', pf:'main', pfDirect:false, from:state.screen}));
   on('[data-pfback]', () => { if ((state.pf || 'main') !== 'main' && !state.pfDirect) go({pf:'main'}); else go({screen:state.from && state.from !== 'profile' ? state.from : 'home'}); });
   on('[data-pfgo]', b => go({pf:b.dataset.pfgo}));
+  if (state.screen === 'profile' && state.pf === 'ailog') bindAudit();
   on('[data-mt]', b => { state.mt = b.dataset.mt; rerender(); const hd = app.querySelector('.fseg'); if (hd && app.scrollTop > hd.offsetTop) app.scrollTop = hd.offsetTop; });
   on('[data-sf]', b => { state.sf = b.dataset.sf; rerender(true); });
   on('[data-gofunds]', b => { const v = b.dataset.gofunds; go(v === 'watch' ? {screen:'funds', ft:'watch'} : {screen:'funds', ft:'ipo', fv:v}); });

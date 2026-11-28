@@ -128,7 +128,7 @@ const PII_MSG = kinds => `ข้อความนี้ดูเหมือน
 
 /* one-time notice before the first question goes to an AI outside the device.
    Kept in this browser only. Returns true when the user agrees. */
-const AI_OK_KEY = 'trinity.aiok.v1';
+const AI_OK_KEY = 'trinity.aiok.v2';   // bump when the notice changes, so everyone reads the new one
 function aiConsented(){ try { return localStorage.getItem(AI_OK_KEY) === '1'; } catch(e){ return false; } }
 function askConsent(container, provider){
   return new Promise(resolve => {
@@ -137,7 +137,7 @@ function askConsent(container, provider){
     box.innerHTML = `<b>ก่อนถามน้องฮูกครั้งแรก</b>
 <ul><li>สิ่งที่ส่งออกไป: คำถามของคุณ และข้อมูลหุ้นหรือกองทุนที่อยู่ในแอป ไม่ส่งชื่อ บัญชี หรือยอดเงินของคุณ</li>
 <li>ส่งไปที่: ${esc(provider)} เพื่อเรียบเรียงคำตอบ แล้วระบบของแอปตรวจตัวเลขซ้ำก่อนแสดง</li>
-<li>แอปไม่เก็บประวัติแชท ปิดหน้าเว็บแล้วหายไป</li>
+<li>แอปบันทึกคำถาม คำตอบ และผลตรวจไว้ในเบราว์เซอร์เครื่องนี้ เพื่อตรวจสอบย้อนหลังได้ ดูหรือล้างได้ที่ โปรไฟล์ → บันทึกการตอบของ AI ข้อความที่ดูเหมือนมีข้อมูลส่วนตัวจะไม่ถูกบันทึก</li>
 <li>เดโมนี้ใช้ AI แบบไม่เสียเงิน ผู้ให้บริการอาจนำคำถามไปปรับปรุงบริการ จึงห้ามพิมพ์ข้อมูลส่วนตัว และระบบจะไม่ส่งข้อความที่ดูเหมือนมีเลขบัตร เบอร์โทร หรือเลขบัญชี</li></ul>
 <div class="cbtns"><button type="button" class="btn" data-c="1">เข้าใจแล้ว ถามต่อ</button><button type="button" class="textbtn" data-c="0">ไม่ใช้ AI</button></div>`.replace(/\n/g, '');
     container.appendChild(box); box.scrollIntoView({block:'center'});
