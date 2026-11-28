@@ -34,12 +34,21 @@ function ai(ipo){
 const AI_ENDPOINT = 'https://trinity-ai.txrxpxn190.workers.dev'; // Cloudflare Worker ของทีม (worker/worker.js) ไม่มี API key อยู่ในหน้าเว็บ
 function workerSampler(endpoint){
   const call = async (input, opts = {}) => {
-    const messages = typeof input === 'string' ? [{role:'user', content:input}] : input;
+    let messages = typeof input === 'string' ? [{role:'user', content:input}] : input.slice();
+    /* the chats put their instructions in front of the first question ("...คำถามแรก: q").
+       Send them to Gemini as the system instruction instead, so the model doesn't read them back as part of the chat. */
+    let system = '';
+    const MARK = '\n\nคำถามแรก: ';
+    if (messages.length && messages[0].role === 'user' && messages[0].content.includes(MARK)){
+      const i = messages[0].content.lastIndexOf(MARK);
+      system = messages[0].content.slice(0, i);
+      messages[0] = {role:'user', content:messages[0].content.slice(i + MARK.length)};
+    }
     /* give up after 30 s so the chat falls back to the app's own answers instead of waiting forever */
     const ac = new AbortController(), timer = setTimeout(() => ac.abort(), 30000);
     if (opts.signal) opts.signal.addEventListener('abort', () => ac.abort());
     let res;
-    try { res = await fetch(endpoint, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({messages, json:!!opts.json}), signal:ac.signal}); }
+    try { res = await fetch(endpoint, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({system, messages, json:!!opts.json}), signal:ac.signal}); }
     catch(e){ throw {code: ac.signal.aborted ? 'timeout' : 'error', message:String(e)}; }
     finally { clearTimeout(timer); }
     if (res.status === 429) throw {code:'rate_limited', message:'rate limited'};
@@ -144,7 +153,7 @@ async function ask(ipo, q){
     status.textContent = 'คำตอบตัวอย่าง (โหมดออฟไลน์)'; return;
   }
   const facts = factsOf(ipo);
-  const sys = 'คุณคือผู้ช่วยในแอป Trinity 2.0 ตอบเป็นภาษาไทย สั้น ไม่เกิน 5 บรรทัด ใช้เฉพาะรายการข้อเท็จจริงด้านล่าง ห้ามเดาหรือใช้ความรู้ภายนอก ถ้าข้อมูลไม่มีให้บอกตรงๆ ว่าการ์ดไม่มีข้อมูลนี้ และแนะนำให้ถามบริษัทหรือผู้แนะนำการลงทุน ห้ามแนะนำให้ซื้อหรือขาย ห้ามคาดการณ์ราคา ' + CITE_RULE + ' ไม่ต้องเขียนบรรทัดที่มาเอง ห้ามใช้ markdown\n\nข้อเท็จจริงของการ์ด:\n' + factsText(facts);
+  const sys = 'คุณคือผู้ช่วยในแอป Trinity 2.0 ตอบเป็นภาษาไทย สั้น ไม่เกิน 5 บรรทัด ใช้เฉพาะรายการข้อเท็จจริงด้านล่าง ห้ามเดาหรือใช้ความรู้ภายนอก ห้ามทักทายหรือแนะนำตัว ตอบคำถามเลย ถ้ามีข้อเท็จจริงที่ตอบได้ให้ตอบจากข้อเท็จจริงนั้นและห้ามเขียนว่าการ์ดไม่มีข้อมูล บอกว่าการ์ดไม่มีข้อมูลนี้เฉพาะเมื่อไม่มีข้อเท็จจริงข้อไหนตอบคำถามได้เลย แล้วแนะนำให้ถามบริษัทหรือผู้แนะนำการลงทุน ห้ามแนะนำให้ซื้อหรือขาย ห้ามคาดการณ์ราคา ' + CITE_RULE + ' ไม่ต้องเขียนบรรทัดที่มาเอง ห้ามใช้ markdown\n\nข้อเท็จจริงของการ์ด:\n' + factsText(facts);
   const msgs = [{role:'user', content:sys + '\n\nคำถามแรก: ' + log[0].content}];
   for (let i = 1; i < log.length; i++) msgs.push({role:log[i].role, content:log[i].content});
   try {

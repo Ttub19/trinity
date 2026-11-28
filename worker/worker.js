@@ -47,6 +47,9 @@ export default {
       parts: [{ text: String(m.content || '') }]
     }));
     // thinking tokens count toward maxOutputTokens, so leave room or the answer gets cut off mid-sentence
+    // instructions and card data travel separately from the chat, as Gemini's system instruction
+    const system = String(body.system || '').slice(0, MAX_CHARS);
+    if (total + system.length > MAX_CHARS * 1.5) return json({ error: 'input too long' }, 413, cors);
     const generationConfig = { temperature: 0.4, maxOutputTokens: 2048 };
     if (env.THINKING_LEVEL) generationConfig.thinkingConfig = { thinkingLevel: env.THINKING_LEVEL };
     if (body.json) generationConfig.responseMimeType = 'application/json';
@@ -56,7 +59,7 @@ export default {
     const res = await fetch(url, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'x-goog-api-key': env.GEMINI_API_KEY },
-      body: JSON.stringify({ contents, generationConfig })
+      body: JSON.stringify(system ? { systemInstruction: { parts: [{ text: system }] }, contents, generationConfig } : { contents, generationConfig })
     });
     if (res.status === 429) return json({ error: 'rate limited' }, 429, cors);
     if (!res.ok) return json({ error: 'upstream ' + res.status, detail: (await res.text()).slice(0, 300) }, 502, cors);
