@@ -67,9 +67,10 @@ function verifyAnswer(answer, {data, question, facts, needCite}){
   if (needCite && !cited.length && numbersIn(plain).some(({n}) => n > 10)) problems.push('ใช้ตัวเลขโดยไม่บอกที่มา');
   /* each tag must actually hold the numbers written just before it: "กำไรลดลง 18.4% [F8]" fails if F8 has no 18.4 */
   if (!bad.length){
-    const re = new RegExp(CITE_RE.source, 'g'); let last = 0, m;
+    /* tags written side by side, like [F3][F4], cover the sentence together */
+    const re = new RegExp('(?:' + CITE_RE.source + '\\s*)+', 'g'); let last = 0, m;
     while ((m = re.exec(answer))){
-      const seg = answer.slice(last, m.index).split(/\n|\]/).pop(), tags = m[1].split(/[,，]/).map(s => s.trim()).filter(id => ids.has(id));
+      const seg = answer.slice(last, m.index).split(/\n|\]/).pop(), tags = (m[0].match(/F\d+/g) || []).filter(id => ids.has(id));
       last = re.lastIndex;
       if (!tags.length) continue;
       const own = allowedNumbers(...tags.map(id => ids.get(id).text));
