@@ -15,7 +15,7 @@ function home(){
     <header class="bhead"><span class="bbrand"><img src="${MARK}" alt="" width="34" height="34"><b class="wordmark">Trinity 2.0</b></span>
       <button class="bav" type="button" data-profile aria-label="เปิดโปรไฟล์ เติมเงิน และตั้งค่า"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="7.5" r="3.6" fill="currentColor"/><path d="M3.8 19c.6-4 3.5-6 7.2-6s6.6 2 7.2 6" fill="currentColor"/></svg></button></header>
     <section class="bbal" aria-label="เงินและพอร์ตจำลอง">${(T => `<span class="m">เงินพร้อมลงทุน (จำลอง)</span><b class="num big">฿${nf(T.cash)}</b><span class="m num">ลงทุนอยู่ ฿${nf(T.inv)} · รวม ฿${nf(T.inv + T.cash)}</span>`)(portTotals())}
-      <div class="bbtns"><button class="btn" type="button" data-goport="all">พอร์ตของฉัน</button><button class="ghostbtn" type="button" data-gotx>ธุรกรรม</button></div></section>
+      <div class="bbtns"><button class="btn" type="button" data-goport="all">ทรัพย์สินของฉัน</button><button class="ghostbtn" type="button" data-gotx>ธุรกรรม</button></div></section>
     <section class="hero bsearch" aria-label="ค้นหาหุ้นจากแบรนด์">
       <h1>หุ้นของแบรนด์ที่คุณใช้ทุกวัน</h1>
       <div class="search"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="8" cy="8" r="5.6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12.3 12.3L16 16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input id="find" type="search" aria-label="ค้นหาด้วยชื่อแบรนด์หรือชื่อหุ้น" placeholder="ลองพิมพ์ เซเว่น, AIS, คาเฟ่อเมซอน" autocomplete="off" aria-controls="findres"></div><div class="findres" id="findres" aria-live="polite" hidden></div>

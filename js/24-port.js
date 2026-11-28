@@ -62,7 +62,7 @@ function bindWhy(app){ app.querySelectorAll('[data-why]').forEach(b => b.addEven
 const emptyCard = (title, body, btn, attr) => `<div class="card bempty"><img src="${OWL}" alt="" width="56" height="56"><b>${title}</b><p>${body}</p>${btn ? `<button class="btn" type="button" ${attr}>${btn}</button>` : ''}</div>`;
 
 /* ---------- portfolio: overview + one page per type ---------- */
-const PT = [['all', 'ภาพรวม'], ['stock', 'หุ้น'], ['fund', 'กองทุน'], ['gold', 'ทองคำ']];
+const PT = [['all', 'ภาพรวม'], ['cash', 'เงินสด'], ['stock', 'หุ้น'], ['fund', 'กองทุน'], ['gold', 'ทองคำ']];
 function portTotals(){
   const p = port(), g = LIVE.gold;
   const st = Object.entries(p.stocks).reduce((a, [id, h]) => ({v:a.v + h.q * pxOf(id), c:a.c + h.cost, n:a.n + 1}), {v:0, c:0, n:0});
@@ -71,15 +71,57 @@ function portTotals(){
   return {st, fd, gd, inv:st.v + fd.v + gd.v, cash:walletState().bal};
 }
 const plHTML = (v, c) => { const d = v - c, pc = c ? d / c * 100 : 0; const k = d > 0.004 ? 'up' : d < -0.004 ? 'down' : 'flat'; return `<span class="chg ${k}">${TRI[k]}<span class="num">${d >= 0 ? '+' : '−'}${nf(Math.abs(d))} (${nf(Math.abs(pc))}%)</span></span>`; };
+function txRowHTML(t){
+  const ic = t.k === 'in' ? '+' : {stock:'หุ้น', fund:'กอง', gold:'ทอง'}[t.t] || '−';
+  const open = t.t === 'stock' && IPOS[t.id] ? `data-open="${t.id}"` : t.t === 'fund' && FUNDS[t.id] ? `data-fund="${t.id}"` : '';
+  return `<${open ? 'button type="button"' : 'div'} class="srow txrow ${open ? '' : 'static'}" ${open}><span class="txi ${t.k === 'in' ? 'in' : 'out'}" aria-hidden="true">${ic}</span><span class="sr-id"><b>${esc(t.m)}</b><span class="sub"><em>${fmtD(t.d)} · ${t.k === 'in' ? 'เงินเข้า' : 'เงินออก'}</em></span></span><span class="sr-px"><b class="num ${t.k === 'in' ? 'up' : ''}">${t.k === 'in' ? '+' : '−'}${nf(t.a)}</b> <small>THB</small></span></${open ? 'button' : 'div'}>`;
+}
+const ACT_IC = {
+  topup:'<svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M11 4v14M4 11h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>',
+  stock:'<svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M3.5 16l5-5.5 3.5 3 6.5-7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  fund:'<svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M4 9.5L11 4l7 5.5M6 10v6.5M9.3 10v6.5M12.7 10v6.5M16 10v6.5M3.5 18.5h15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  gold:'<svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M3 16h7l-1.5-5h-4zM12 16h7l-1.5-5h-4zM7.5 10h7L13 5H9z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>',
+  tx:'<svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M5 7h12l-3-3M17 15H5l3 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+};
 function portScreen(){
-  const pt = state.pt || 'all', T = portTotals(), p = port(), g = LIVE.gold;
-  const tabs = `<div class="seg"><div class="track" role="tablist" aria-label="ประเภทสินทรัพย์">${PT.map(([k, l]) => `<button role="tab" type="button" data-pt="${k}" aria-selected="${pt === k}">${l}</button>`).join('')}</div></div>`;
+  const pt = state.pt || 'all', T = portTotals(), p = port(), g = LIVE.gold, w = walletState(), total = T.inv + T.cash;
+  const head = state.back ? pageTop('ทรัพย์สินของฉัน', 'จำลอง') : `<div class="ashead"><h1>ทรัพย์สินของฉัน</h1><span class="chip sim">เงินจำลอง</span></div>`;
+  const tabs = `<div class="seg"><div class="track" role="tablist" aria-label="ประเภททรัพย์สิน" style="grid-template-columns:repeat(${PT.length},1fr)">${PT.map(([k, l]) => `<button role="tab" type="button" data-pt="${k}" aria-selected="${pt === k}">${l}</button>`).join('')}</div></div>`;
   let body = '';
   if (pt === 'all'){
-    const row = (k, l, o, sub) => `<button type="button" class="ptcard" data-pt="${k}"><span class="pti pti-${k}" aria-hidden="true">${{stock:'หุ้น', fund:'กอง', gold:'ทอง'}[k]}</span><span class="ptx"><b>${l}</b><small>${sub}</small></span><span class="ptv"><b class="num">฿ ${nf(o.v)}</b>${o.n && k !== 'fund' ? plHTML(o.v, o.c) : `<small>${o.n ? 'ตามเงินที่ลงไป' : 'ยังไม่มี'}</small>`}</span>${CHEV}</button>`;
-    body = `<div class="pthero"><span class="m">มูลค่าที่ลงทุนอยู่ (จำลอง)</span><b class="num">฿ ${nf(T.inv)}</b><span class="m">เงินพร้อมลงทุน ฿ ${nf(T.cash)} · รวม ฿ ${nf(T.inv + T.cash)}</span></div>
-      <div class="ptlist">${row('stock', 'หุ้น', T.st, T.st.n ? T.st.n + ' ตัว' : 'ซื้อจากการ์ดหุ้น')}${row('fund', 'กองทุน', T.fd, T.fd.n ? T.fd.n + ' กอง' : 'ซื้อจากหน้ากองทุน')}${row('gold', 'ทองคำ', T.gd, T.gd.n ? nf(p.gold.w, 4) + ' บาททองคำ' : 'ซื้อจากหน้าตลาด > ทอง')}</div>
+    const parts = [['cash', 'เงินสด', T.cash], ['stock', 'หุ้น', T.st.v], ['fund', 'กองทุน', T.fd.v], ['gold', 'ทองคำ', T.gd.v]];
+    const bar = total > 0 ? parts.filter(x => x[2] > 0).map(([k, , v]) => `<i class="al-${k}" style="flex:${v}"></i>`).join('') : '<i class="al-cash" style="flex:1"></i>';
+    const row = (k, l, o, sub) => `<button type="button" class="ptcard" data-pt="${k}"><span class="pti pti-${k}" aria-hidden="true">${{stock:'หุ้น', fund:'กอง', gold:'ทอง', cash:'฿'}[k]}</span><span class="ptx"><b>${l}</b><small>${sub}</small></span><span class="ptv"><b class="num">฿ ${nf(o.v)}</b>${o.n && k !== 'fund' && k !== 'cash' ? plHTML(o.v, o.c) : `<small>${k === 'cash' ? 'พร้อมใช้ซื้อ' : o.n ? 'ตามเงินที่ลงไป' : 'ยังไม่มี'}</small>`}</span>${CHEV}</button>`;
+    const due = journal().filter(e => !e.ans && addDays(e.d, 30) <= todayISO()).length;
+    const recent = w.tx.slice(0, 4);
+    body = `<div class="pthero"><span class="m">ทรัพย์สินรวม</span><b class="num">฿ ${nf(total)}</b>
+        <span class="m num">ลงทุนอยู่ ฿ ${nf(T.inv)}${T.st.c + T.gd.c ? ' · ' : ''}${T.st.c + T.gd.c ? plHTML(T.st.v + T.gd.v, T.st.c + T.gd.c) : ''}</span>
+        <div class="albar" aria-hidden="true">${bar}</div>
+        <ul class="allegend">${parts.map(([k, l, v]) => `<li><i class="al-${k}"></i>${l} <b class="num">${total ? nf(v / total * 100, 0) : 0}%</b></li>`).join('')}</ul></div>
+      <div class="acts" role="group" aria-label="ทำรายการ">
+        <button type="button" data-pf-topup>${ACT_IC.topup}<span>เติมเงิน</span></button>
+        <button type="button" data-goto="home">${ACT_IC.stock}<span>ซื้อหุ้น</span></button>
+        <button type="button" data-goto="funds">${ACT_IC.fund}<span>ซื้อกองทุน</span></button>
+        <button type="button" data-buygold>${ACT_IC.gold}<span>ออมทอง</span></button>
+        <button type="button" data-gotx>${ACT_IC.tx}<span>ธุรกรรม</span></button></div>
+      ${due ? `<button type="button" class="duecard" data-gojournal><b>มี ${due} เหตุผลที่ถึงเวลาทบทวน</b><small>ซื้อไปครบ 30 วันแล้ว ลองเช็กว่าเหตุผลยังจริงอยู่ไหม</small>${CHEV}</button>` : ''}
+      <h2 class="ash2">แยกตามประเภท</h2>
+      <div class="ptlist">${row('cash', 'เงินสด', {v:T.cash, c:T.cash, n:1}, 'เงินจำลองในบัญชี')}${row('stock', 'หุ้น', T.st, T.st.n ? T.st.n + ' ตัว' : 'ซื้อจากการ์ดหุ้น')}${row('fund', 'กองทุน', T.fd, T.fd.n ? T.fd.n + ' กอง' : 'ซื้อจากหน้ากองทุน')}${row('gold', 'ทองคำ', T.gd, T.gd.n ? nf(p.gold.w, 4) + ' บาททองคำ' : 'ซื้อจากหน้าตลาด > ทอง')}</div>
+      <div class="ash2 row2"><h2>รายการล่าสุด</h2><button class="textbtn" type="button" data-gotx>ดูทั้งหมด ${w.tx.length}</button></div>
+      <div class="slist">${recent.map(txRowHTML).join('')}</div>
+      <div class="ash2 row2"><h2>อื่นๆ</h2></div>
+      <div class="group">
+        ${mrow('note', 'เหตุผลที่ซื้อ', journal().length + ' รายการ · กลับมาทบทวนทุก 30 วัน', '', 'data-gojournal')}
+        ${mrow('quiz', 'เปิดบัญชีหุ้นจริง', `ซื้อจำลอง ${Math.min(3, buyCount())}/3 · ด่านมือใหม่ ${quizPassed() ? 'ผ่านแล้ว' : 'ยังไม่ผ่าน'}`, '', 'data-goopen')}
+      </div>
       <p class="disclaimer" style="padding:0 20px">มูลค่าหุ้นคิดจากราคา ณ ${LIVE.asof} ทองคิดจากราคารับซื้อของสมาคมค้าทองคำ ${g.t} กองทุนแสดงตามเงินที่ลงไปเพราะเดโมยังไม่มีราคา NAV รายวัน ทุกอย่างเป็นการจำลอง</p>`;
+  } else if (pt === 'cash'){
+    const ins = w.tx.filter(t => t.k === 'in');
+    body = `<div class="ptsum"><span>เงินสดพร้อมลงทุน</span><b class="num">฿ ${nf(T.cash)}</b><small>เติมไปทั้งหมด ฿ ${nf(ins.reduce((a, t) => a + t.a, 0))} · ใช้ซื้อไปแล้ว ฿ ${nf(w.tx.filter(t => t.k === 'out').reduce((a, t) => a + t.a, 0))}</small></div>
+      <div class="bbtns" style="margin:0 16px"><button class="btn" type="button" data-pf-topup>เติมเงินจำลอง</button><button class="ghostbtn" type="button" data-gotx>ธุรกรรมทั้งหมด</button></div>
+      <div class="ash2 row2"><h2>เงินเข้า-ออกล่าสุด</h2></div>
+      <div class="slist">${w.tx.slice(0, 8).map(txRowHTML).join('')}</div>
+      <p class="disclaimer" style="padding:0 20px">เงินจำลองเก็บไว้ในเบราว์เซอร์เครื่องนี้เท่านั้น ไม่มีเงินจริงเข้าหรือออก</p>`;
   } else if (pt === 'stock'){
     const ids = Object.keys(p.stocks);
     body = ids.length ? `<div class="ptsum"><span>มูลค่าหุ้นทั้งหมด</span><b class="num">฿ ${nf(T.st.v)}</b>${plHTML(T.st.v, T.st.c)}</div>
@@ -104,9 +146,8 @@ function portScreen(){
       <p class="disclaimer" style="padding:0 20px">ราคาจากสมาคมค้าทองคำ ประกาศครั้งที่ ${g.no} · ${g.t}</p>`
       : emptyCard('ยังไม่มีทองในพอร์ต', 'ทองซื้อเป็นเงินบาทได้ ราคาตามประกาศสมาคมค้าทองคำ', 'ไปดูราคาทอง', 'data-mkt="gold"');
   }
-  return pageTop('พอร์ตของฉัน', 'จำลอง') + tabs + body;
+  return head + tabs + body;
 }
-
 /* ---------- transactions ---------- */
 const TXF = [['all', 'ทั้งหมด'], ['buy', 'ซื้อ'], ['in', 'เติมเงิน']];
 function txScreen(){
@@ -329,7 +370,8 @@ function bindPort(app){
   on('[data-goback]', goBack);
   on('[data-pt]', b => { state.pt = b.dataset.pt; rerender(); });
   on('[data-txf]', b => { state.txf = b.dataset.txf; rerender(true); });
-  on('[data-goport]', b => go({screen:'port', pt:b.dataset.goport, back:{screen:'home'}}));
+  on('[data-goport]', b => go({screen:'port', pt:b.dataset.goport, back:null}));
+  on('[data-pf-topup]', () => go({screen:'profile', pf:'topup'}));
   on('[data-gotx]', () => go({screen:'tx', txf:'all', back:{screen:state.screen, pf:state.pf}}));
   on('[data-mkt]', b => go({screen:'market', mt:b.dataset.mkt}));
   on('[data-watchs]', b => { toggleWatchS(b.dataset.watchs); rerender(true); });

@@ -60,7 +60,7 @@ function profileScreen(){
     ${(() => { const n = Math.min(3, buyCount()), q = quizPassed(), ok = n >= 3 && q; return `<button type="button" class="opencard ${ok ? 'ok' : ''}" data-goopen><span class="oc-t"><b>${ok ? 'ฝึกครบแล้ว ดูวิธีเปิดบัญชีจริง' : 'ฝึกครบ ปลดล็อกบัญชีหุ้นจริง'}</b><small class="num">${n}/3</small></span><span class="oc-bar" aria-hidden="true"><i style="width:${Math.round(n / 3 * 100)}%"></i></span><small>${ok ? 'แตะเพื่อดูสิ่งที่ต้องเตรียม' : [n < 3 ? `ซื้อจำลองอีก ${3 - n} ครั้ง` : '', q ? '' : 'ผ่านด่านมือใหม่'].filter(Boolean).join(' และ ')}</small></button>`; })()}
     <div class="pfstats"><button type="button" data-goport="all"><b class="num">${(t => t.st.n + t.fd.n + t.gd.n)(portTotals())}</b><span>สินทรัพย์ในพอร์ต</span></button><button type="button" data-gotx><b class="num">${w.tx.length}</b><span>ธุรกรรม</span></button><button type="button" data-gofunds="watch"><b class="num">${state.watch.length + state.watchS.length}</b><span>ที่ติดตาม</span></button></div>
     <div class="mgroup"><h3>การเงิน</h3>
-      ${mrow('pie', 'พอร์ตของฉัน', 'หุ้น · กองทุน · ทองคำ แยกหน้าละประเภท', '', 'data-goport="all"')}
+      ${mrow('pie', 'ทรัพย์สินของฉัน', 'เงินสด · หุ้น · กองทุน · ทองคำ', '', 'data-goport="all"')}
       ${mrow('clock', 'ธุรกรรม', w.tx.length + ' รายการ · ซื้อและเติมเงิน', '', 'data-gotx')}
       ${mrow('bank', 'บัญชีธนาคารที่ผูกไว้', 'ใช้ถอนเงินและรับปันผล', '', 'data-todo="การผูกบัญชีธนาคาร"')}
       ${mrow('target', 'งบลงทุนต่อเดือน', 'เตือนเมื่อซื้อเกินงบ', `<span class="mval num">฿ ${nf(BUDGET, 0)}</span>`, 'data-todo="การแก้งบลงทุน"')}</div>

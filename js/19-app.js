@@ -7,7 +7,7 @@ function rerender(keepScroll){
   app.innerHTML = PORT_SCREENS[state.screen] ? PORT_SCREENS[state.screen]() : state.screen === 'home' ? home() : state.screen === 'reels' ? reelsScreen() : state.screen === 'buy' ? buyScreen(IPOS[state.ipo]) : state.screen === 'funds' ? fundsScreen() : state.screen === 'fund' ? fundScreen(FUNDS[state.fund]) : state.screen === 'market' ? marketScreen() : state.screen === 'profile' ? profileScreen() : ipoScreen(IPOS[state.ipo]);
   app.scrollTop = keepScroll ? y : 0;
   document.querySelector('.screen').classList.toggle('dark', state.screen === 'reels');
-  const navOf = {reels:'reels', funds:'funds', fund:'funds', fundbuy:'funds', market:'market', goldbuy:'market', profile:'none', port:'none', tx:'none', journal:'none', open:'none', quiz:'none'}[state.screen] || 'home';
+  const navOf = {reels:'reels', funds:'funds', fund:'funds', fundbuy:'funds', market:'market', goldbuy:'market', profile:'none', port:'port', tx:'port', journal:'port', open:'port', quiz:'none'}[state.screen] || 'home';
   document.querySelectorAll('[data-nav]').forEach(b => b.setAttribute('aria-current', b.dataset.nav === navOf ? 'page' : 'false'));
   const dock = document.getElementById('aibar'); dock.hidden = ['reels', 'buy', 'fundbuy', 'goldbuy', 'quiz', 'share'].includes(state.screen) || (state.screen === 'profile' && state.pf === 'topup') || (state.screen === 'ipo' && state.tab === 'ai');
   bind(); bindPort(app); notes();
@@ -110,7 +110,7 @@ function bindMore(app){
   });
 }
 bindDock();
-document.querySelectorAll('[data-nav]').forEach(b => b.addEventListener('click', () => go(b.dataset.nav === 'reels' ? {screen:'reels', reel:0} : b.dataset.nav === 'funds' ? {screen:'funds'} : b.dataset.nav === 'market' ? {screen:'market'} : {screen:'home'})));
+document.querySelectorAll('[data-nav]').forEach(b => b.addEventListener('click', () => go(b.dataset.nav === 'reels' ? {screen:'reels', reel:0} : b.dataset.nav === 'funds' ? {screen:'funds'} : b.dataset.nav === 'market' ? {screen:'market'} : b.dataset.nav === 'port' ? {screen:'port', pt:'all', back:null} : {screen:'home'})));
 function notes(){
   const i = stepIndex();
   document.getElementById('steps').innerHTML = STEPS.map((s, k) => `<li><button type="button" data-step="${k}" ${k === i ? 'aria-current="step"' : ''}><span class="n">${k + 1}</span><span>${s.label}</span></button></li>`).join('');
