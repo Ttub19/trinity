@@ -384,6 +384,13 @@ function bindPort(app){
   on('[data-goopen]', () => go({screen:'open', back:{screen:state.screen, pf:state.pf}}));
   on('[data-gojournal]', () => go({screen:'journal', jdemo:false, back:{screen:state.screen, pf:state.pf}}));
   on('[data-jump]', b => { const el = document.getElementById(b.dataset.jump); if (el) el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block:'start'}); });
+  on('[data-gocmp]', b => go({screen:'compare', cmpA:b.dataset.gocmp, cmpB:null, back:{screen:'home'}}));
+  const bt = document.getElementById('bntrack');
+  if (bt){
+    const dots = [...app.querySelectorAll('[data-bn]')];
+    dots.forEach(d => d.addEventListener('click', () => bt.scrollTo({left:+d.dataset.bn * bt.clientWidth, behavior:'smooth'})));
+    bt.addEventListener('scroll', () => { const i = Math.round(bt.scrollLeft / bt.clientWidth); dots.forEach((d, k) => d.setAttribute('aria-current', String(k === i))); }, {passive:true});
+  }
   on('[data-goquiz]', () => go({screen:'quiz', qi:0, qa:null, quizNext:null, back:{screen:state.screen, pf:state.pf}}));
   on('[data-jdemo]', () => { state.jdemo = true; rerender(true); });
   on('[data-jans]', b => { const j = journal(); j[+b.dataset.jans].ans = b.dataset.v; saveJournal(); rerender(true); toast(b.dataset.v === 'ยังจริงอยู่' ? 'บันทึกแล้ว ถือต่อด้วยเหตุผลเดิม' : 'บันทึกแล้ว ลองเปิดการ์ดดูว่ามีอะไรเปลี่ยน'); });

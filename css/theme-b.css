@@ -311,3 +311,25 @@ a{color:var(--ink)}
 .ash2.row2 h2{font-size:16px;font-weight:700;margin:0}
 .pti-cash{background:var(--track);color:var(--ink);font-size:16px}
 .seg .track{display:grid}
+/* ---------- home banner ---------- */
+.bhead .profbtn{padding:4px 12px 4px 4px}
+.bhead .profbtn .av{width:34px;height:34px}
+.banner{margin:8px 0 0}
+.bn-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;gap:0}
+.bn-track::-webkit-scrollbar{display:none}
+.bn{flex:0 0 100%;scroll-snap-align:center;padding:0 16px;box-sizing:border-box}
+.bn button{width:100%;min-height:148px;display:grid;grid-template-columns:1fr 84px;gap:10px;align-items:center;padding:18px;border:0;border-radius:22px;text-align:left;cursor:pointer;color:var(--ink);font:inherit}
+.bn-owl button{background:#111111;color:#FFFFFF} .bn-quiz button{background:#E8F5EC} .bn-cmp button{background:#EEF2FF}
+:root[data-theme="dark"] .bn-owl button{background:#2A2A28} :root[data-theme="dark"] .bn-quiz button{background:#123322} :root[data-theme="dark"] .bn-cmp button{background:#23264A}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .bn-owl button{background:#2A2A28} :root:not([data-theme="light"]) .bn-quiz button{background:#123322} :root:not([data-theme="light"]) .bn-cmp button{background:#23264A}}
+.bn-tx{display:grid;gap:4px;min-width:0}
+.bn-tx small{font-size:12px;font-weight:600;opacity:.75}
+.bn-tx b{font-family:var(--display);font-size:18px;line-height:1.35}
+.bn-tx span{font-size:13px;line-height:1.45;opacity:.85}
+.bn-cta{font-style:normal;font-weight:700;font-size:13.5px;margin-top:4px}
+.bn img{width:84px;height:84px;border-radius:50%;background:rgba(255,255,255,.9);padding:6px;box-sizing:border-box}
+.bn-dots{display:flex;justify-content:center;gap:2px;margin-top:6px}
+.bn-dots button{width:24px;height:24px;border:0;background:transparent;cursor:pointer;display:grid;place-items:center;padding:0}
+.bn-dots button::before{content:'';width:7px;height:7px;border-radius:9px;background:var(--line-2);transition:width .2s}
+.bn-dots button[aria-current="true"]::before{width:20px;background:var(--ink)}
+.bsearch{padding-top:12px}
