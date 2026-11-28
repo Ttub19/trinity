@@ -1,7 +1,8 @@
 // Trinity 2.0 AI proxy: a Cloudflare Worker that keeps the Gemini API key off the public web page.
 // Secrets and settings (set in the Cloudflare dashboard or with wrangler):
 //   GEMINI_API_KEY   (secret)  free key from https://aistudio.google.com/apikey
-//   GEMINI_MODEL     (var)     optional, default "gemini-flash-latest"
+//   GEMINI_MODEL     (var)     optional, default "gemini-flash-lite-latest" (fast, little thinking: right for short card answers)
+//   THINKING_LEVEL   (var)     optional, e.g. "low". Leave empty to use the model's own default
 //   TTS_MODEL        (var)     optional, default "gemini-3.8-flash-lite-tts"  (Thai voice for the /tts route)
 //   TTS_VOICE        (var)     optional, default "Charon"  (other voices: Puck, Orus, Kore, Zephyr ...)
 //   ALLOWED_ORIGINS  (var)     comma-separated, e.g. "https://ttub19.github.io,http://localhost:5500"
@@ -45,10 +46,12 @@ export default {
       role: m.role === 'assistant' ? 'model' : 'user',
       parts: [{ text: String(m.content || '') }]
     }));
-    const generationConfig = { temperature: 0.4, maxOutputTokens: 900 };
+    // thinking tokens count toward maxOutputTokens, so leave room or the answer gets cut off mid-sentence
+    const generationConfig = { temperature: 0.4, maxOutputTokens: 2048 };
+    if (env.THINKING_LEVEL) generationConfig.thinkingConfig = { thinkingLevel: env.THINKING_LEVEL };
     if (body.json) generationConfig.responseMimeType = 'application/json';
 
-    const model = env.GEMINI_MODEL || 'gemini-flash-latest';
+    const model = env.GEMINI_MODEL || 'gemini-flash-lite-latest';
     const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
     const res = await fetch(url, {
       method: 'POST',
@@ -59,7 +62,10 @@ export default {
     if (!res.ok) return json({ error: 'upstream ' + res.status, detail: (await res.text()).slice(0, 300) }, 502, cors);
 
     const data = await res.json();
-    const text = (data.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join('').trim();
+    const cand = data.candidates?.[0];
+    const text = (cand?.content?.parts || []).filter(p => !p.thought).map(p => p.text || '').join('').trim();
+    if (!text) return json({ error: 'empty answer', finish: cand?.finishReason || '' }, 502, cors);
+    if (cand?.finishReason === 'MAX_TOKENS') return json({ error: 'answer cut off' }, 502, cors);
     return json({ text }, 200, cors);
   }
 };

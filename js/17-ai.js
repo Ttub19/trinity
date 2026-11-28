@@ -28,12 +28,20 @@ function ai(ipo){
     <div class="offline" id="aistatus"></div>`;
 }
 
-
+/* ================= AI =================
+   GitHub Pages calls AI_ENDPOINT: the team's Cloudflare Worker (worker/worker.js), which holds the Gemini key.
+   Never put an API key in this file: the repo is public. */
 const AI_ENDPOINT = 'https://trinity-ai.txrxpxn190.workers.dev'; // Cloudflare Worker ของทีม (worker/worker.js) ไม่มี API key อยู่ในหน้าเว็บ
 function workerSampler(endpoint){
   const call = async (input, opts = {}) => {
     const messages = typeof input === 'string' ? [{role:'user', content:input}] : input;
-    const res = await fetch(endpoint, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({messages, json:!!opts.json}), signal:opts.signal});
+    /* give up after 30 s so the chat falls back to the app's own answers instead of waiting forever */
+    const ac = new AbortController(), timer = setTimeout(() => ac.abort(), 30000);
+    if (opts.signal) opts.signal.addEventListener('abort', () => ac.abort());
+    let res;
+    try { res = await fetch(endpoint, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({messages, json:!!opts.json}), signal:ac.signal}); }
+    catch(e){ throw {code: ac.signal.aborted ? 'timeout' : 'error', message:String(e)}; }
+    finally { clearTimeout(timer); }
     if (res.status === 429) throw {code:'rate_limited', message:'rate limited'};
     if (!res.ok) throw {code:'error', message:'HTTP ' + res.status};
     const data = await res.json();
