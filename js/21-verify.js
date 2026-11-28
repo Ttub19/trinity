@@ -38,6 +38,7 @@ function numbersIn(s){
 function allowedNumbers(...texts){
   const ok = new Set();
   for (let i = 0; i <= 10; i++) ok.add(i);               // counting words such as "3 ส่วน", "6 เรื่อง", list numbers
+  for (let y = 2550; y <= 2575; y++){ ok.add(y); ok.add(y - 543); ok.add(y % 100); }   // a year names the period, it is not a claim
   texts.forEach(t => numbersIn(t).forEach(({n}) => {
     ok.add(n);
     if (n >= 2400 && n <= 2700 && Number.isInteger(n)){ ok.add(n % 100); ok.add(n - 543); }   // พ.ศ. 2568 = 68 = ค.ศ. 2025

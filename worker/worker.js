@@ -3,6 +3,7 @@
 //   GEMINI_API_KEY   (secret)  free key from https://aistudio.google.com/apikey
 //   GEMINI_MODEL     (var)     optional, default "gemini-flash-lite-latest" (fast, little thinking: right for short card answers)
 //   THINKING_LEVEL   (var)     optional, e.g. "low". Leave empty to use the model's own default
+//   FALLBACK_MODEL   (var)     optional, default "gemini-flash-lite-latest": used when the main model is busy (429/500/503)
 //   TTS_MODEL        (var)     optional, default "gemini-3.8-flash-lite-tts"  (Thai voice for the /tts route)
 //   TTS_VOICE        (var)     optional, default "Charon"  (other voices: Puck, Orus, Kore, Zephyr ...)
 //   ALLOWED_ORIGINS  (var)     comma-separated, e.g. "https://ttub19.github.io,http://localhost:5500"
@@ -50,17 +51,23 @@ export default {
     // instructions and card data travel separately from the chat, as Gemini's system instruction
     const system = String(body.system || '').slice(0, MAX_CHARS);
     if (total + system.length > MAX_CHARS * 1.5) return json({ error: 'input too long' }, 413, cors);
-    const generationConfig = { temperature: 0.4, maxOutputTokens: 2048 };
-    if (env.THINKING_LEVEL) generationConfig.thinkingConfig = { thinkingLevel: env.THINKING_LEVEL };
-    if (body.json) generationConfig.responseMimeType = 'application/json';
-
-    const model = env.GEMINI_MODEL || 'gemini-flash-lite-latest';
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
-    const res = await fetch(url, {
+    const base = { temperature: 0.4, maxOutputTokens: 2048 };
+    if (body.json) base.responseMimeType = 'application/json';
+    const call = (model, thinking) => fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'x-goog-api-key': env.GEMINI_API_KEY },
-      body: JSON.stringify(system ? { systemInstruction: { parts: [{ text: system }] }, contents, generationConfig } : { contents, generationConfig })
+      body: JSON.stringify({
+        ...(system ? { systemInstruction: { parts: [{ text: system }] } } : {}),
+        contents,
+        generationConfig: thinking ? { ...base, thinkingConfig: { thinkingLevel: thinking } } : base
+      })
     });
+
+    // main model first. If Google says it is busy or out of quota, answer with the backup model instead of failing
+    const model = env.GEMINI_MODEL || 'gemini-flash-lite-latest';
+    const backup = env.FALLBACK_MODEL || 'gemini-flash-lite-latest';
+    let used = model, res = await call(model, env.THINKING_LEVEL);
+    if ([429, 500, 503].includes(res.status) && backup !== model) { used = backup; res = await call(backup, ''); }
     if (res.status === 429) return json({ error: 'rate limited' }, 429, cors);
     if (!res.ok) return json({ error: 'upstream ' + res.status, detail: (await res.text()).slice(0, 300) }, 502, cors);
 
@@ -69,7 +76,7 @@ export default {
     const text = (cand?.content?.parts || []).filter(p => !p.thought).map(p => p.text || '').join('').trim();
     if (!text) return json({ error: 'empty answer', finish: cand?.finishReason || '' }, 502, cors);
     if (cand?.finishReason === 'MAX_TOKENS') return json({ error: 'answer cut off' }, 502, cors);
-    return json({ text }, 200, cors);
+    return json({ text, model: used }, 200, cors);
   }
 };
 
