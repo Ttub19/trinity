@@ -7,6 +7,8 @@
 //   TTS_MODEL        (var)     optional, default "gemini-3.8-flash-lite-tts"  (Thai voice for the /tts route)
 //   TTS_VOICE        (var)     optional, default "Charon"  (other voices: Puck, Orus, Kore, Zephyr ...)
 //   ALLOWED_ORIGINS  (var)     comma-separated, e.g. "https://ttub19.github.io,http://localhost:5500"
+//   TRINITY_API_URL  (var)     optional: Trinity market data endpoint for the /market route. Empty = the app keeps its snapshot
+//   TRINITY_API_KEY  (secret)  optional: sent as "Authorization: Bearer ..." to TRINITY_API_URL, never to the page
 
 const MAX_MESSAGES = 20;
 const MAX_CHARS = 24000;
@@ -30,6 +32,7 @@ export default {
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
     if (request.method !== 'POST') return json({ error: 'POST only' }, 405, cors);
     if (!okOrigin) return json({ error: 'origin not allowed' }, 403, cors);
+    if (new URL(request.url).pathname.replace(/\/+$/, '').endsWith('/market')) return market(request, env, cors);
     if (!env.GEMINI_API_KEY) return json({ error: 'GEMINI_API_KEY is not set' }, 500, cors);
 
     if (new URL(request.url).pathname.replace(/\/+$/, '').endsWith('/tts')) return tts(request, env, cors);
@@ -122,4 +125,34 @@ function wav(pcm, rate) {
 
 function json(obj, status, headers) {
   return new Response(JSON.stringify(obj), { status, headers: { ...headers, 'Content-Type': 'application/json; charset=utf-8' } });
+}
+
+// ---------- /market: Trinity market data, mapped to the app's contract v1 ----------
+// The page sends {tickers:[...], gold:true}. Until TRINITY_API_URL is set this answers 501 and the app keeps its snapshot.
+// When Trinity shares its API, only toContract() below has to change; the page already checks every number again.
+async function market(request, env, cors){
+  if (!env.TRINITY_API_URL) return json({ error: 'Trinity API not configured' }, 501, cors);
+  let body; try { body = await request.json(); } catch { return json({ error: 'invalid JSON' }, 400, cors); }
+  const tickers = (Array.isArray(body.tickers) ? body.tickers : []).filter(t => /^[A-Z0-9.&-]{1,12}$/.test(t)).slice(0, 60);
+  if (!tickers.length) return json({ error: 'tickers required' }, 400, cors);
+  const url = new URL(env.TRINITY_API_URL);
+  url.searchParams.set('symbols', tickers.join(','));
+  const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 4000);
+  try {
+    const r = await fetch(url, { headers: { 'Accept': 'application/json', ...(env.TRINITY_API_KEY ? { 'Authorization': 'Bearer ' + env.TRINITY_API_KEY } : {}) }, signal: ctl.signal });
+    if (!r.ok) return json({ error: 'Trinity API ' + r.status }, 502, cors);
+    return json(toContract(await r.json(), tickers), 200, { ...cors, 'Cache-Control': 'max-age=30' });
+  } catch (e) {
+    return json({ error: e.name === 'AbortError' ? 'Trinity API timeout' : 'Trinity API unreachable' }, 504, cors);
+  } finally { clearTimeout(tm); }
+}
+// Map Trinity's response to contract v1. The field names on the right are placeholders until the real format is known.
+function toContract(raw, tickers){
+  const quotes = {};
+  for (const q of (raw.data || raw.quotes || [])) {
+    const t = String(q.symbol || q.ticker || '').toUpperCase();
+    if (!tickers.includes(t)) continue;
+    quotes[t] = { last: +q.last, change: +q.change, changePct: +q.percentChange, value: q.totalValue != null ? +q.totalValue / 1e6 : undefined, pe: q.pe != null ? +q.pe : undefined, dy: q.dividendYield != null ? +q.dividendYield : undefined };
+  }
+  return { v: 1, source: 'Trinity', asof: raw.asOf || raw.timestamp || new Date().toISOString(), quotes };
 }

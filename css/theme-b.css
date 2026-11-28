@@ -333,3 +333,5 @@ a{color:var(--ink)}
 .bn-dots button::before{content:'';width:7px;height:7px;border-radius:9px;background:var(--line-2);transition:width .2s}
 .bn-dots button[aria-current="true"]::before{width:20px;background:var(--ink)}
 .bsearch{padding-top:12px}
+.dsrc{margin:0}
+.dtop{display:flex;justify-content:space-between;align-items:center;gap:8px}

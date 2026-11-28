@@ -74,6 +74,7 @@ function profileScreen(){
       <div class="themeseg" role="radiogroup" aria-label="ธีมหน้าจอ">${[['auto', 'ตามเครื่อง'], ['light', 'สว่าง'], ['dark', 'มืด']].map(([k, l]) => `<button type="button" role="radio" aria-checked="${th === k}" data-theme-set="${k}">${l}</button>`).join('')}</div>
       <div class="mrow static"><span class="mic">${IC.bell}</span><span class="mtx"><b>เตือนกองทุนที่ใกล้ปิดขาย</b><small>เฉพาะกองที่กดดาวไว้ (เดโมยังไม่ส่งแจ้งเตือนจริง)</small></span><button type="button" class="switch" role="switch" aria-checked="${!!prefs.notify}" data-pref="notify" aria-label="เตือนกองทุนที่ใกล้ปิดขาย"><i></i></button></div>
       ${mrow('lock', 'ความปลอดภัยและ PIN', 'ล็อกแอปด้วย PIN หรือสแกนนิ้ว', '', 'data-todo="การตั้ง PIN"')}</div>
+    <div class="mgroup"><h3>ข้อมูลตลาด</h3>${typeof dataSourceHTML === "function" ? dataSourceHTML() : ""}</div>
     <div class="mgroup"><h3>ช่วยเหลือ</h3>
       ${mrow('chat', 'ถามน้องฮูก (AI)', 'ถามเรื่องหุ้น กองทุน และศัพท์การเงิน', '', 'data-askai')}
       ${mrow('audit', 'บันทึกการตอบของ AI', auditRead().rows.length + ' รายการ · ตรวจสอบย้อนหลังได้', '', 'data-pfgo="ailog"')}

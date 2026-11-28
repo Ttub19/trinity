@@ -24,7 +24,7 @@ function home(){
     <div class="slist">${popularOwly().slice(0, 3).map(popRow).join('')}</div>
     <div class="sec-title"><h2>หุ้นของแบรนด์ดัง</h2><em>${ids.length} ตัว · งบจริงปี 2568</em></div>
     <div class="cats" role="group" aria-label="กรองตามหมวด">${CATS.map(([k, l], i) => `<button type="button" data-cat-btn="${k}" aria-pressed="${i === 0}">${l}</button>`).join('')}<button type="button" data-cat-btn="watch" aria-pressed="false">★ ที่ติดตาม${state.watchS.length ? ' ' + state.watchS.length : ''}</button></div>
-    <p class="asof">ราคา ณ ${LIVE.asof} · สแนปช็อตจาก SET ไม่ใช่เรียลไทม์</p>
+    <p class="asof">${typeof srcLine === "function" ? srcLine() : `ราคา ณ ${LIVE.asof} · สแนปช็อตจาก SET ไม่ใช่เรียลไทม์`}</p>
     <div class="slist" id="stocklist">${ids.map(stockRow).join('')}</div>
     <div class="noresult" id="noresult" hidden>ยังไม่มีหุ้นนี้ในเดโม ลองพิมพ์ชื่อแบรนด์อื่น</div>
     <div class="sec-title"><h2>ศัพท์หุ้นใน 10 วิ</h2><em>แตะเพื่ออ่าน</em></div>
