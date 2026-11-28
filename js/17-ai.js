@@ -134,6 +134,8 @@ async function ask(ipo, q){
     const inp = document.getElementById('askinput'); if (inp) inp.focus();
     return;
   }
+  /* buy/sell questions never reach the AI: the app answers them by rule */
+  if (isAdviceQ(q)){ log.push({role:'user', content:q}, adviceAnswer(ipo)); rerender(); scrollBottom(); return; }
   const pre = await getSampler();
   if (pre && pre.provider && !aiConsented() && !(await askConsent(document.getElementById('chatlog'), pre.provider))){
     const st = document.getElementById('aistatus'); if (st) st.textContent = 'ไม่ได้ส่งคำถามไปที่ AI กดคำถามแนะนำเพื่อดูคำตอบจากข้อมูลในการ์ดได้';
@@ -153,7 +155,7 @@ async function ask(ipo, q){
     status.textContent = 'คำตอบตัวอย่าง (โหมดออฟไลน์)'; return;
   }
   const facts = factsOf(ipo);
-  const sys = 'คุณคือผู้ช่วยในแอป Trinity 2.0 ตอบเป็นภาษาไทย สั้น ไม่เกิน 5 บรรทัด ใช้เฉพาะรายการข้อเท็จจริงด้านล่าง ห้ามเดาหรือใช้ความรู้ภายนอก ห้ามทักทายหรือแนะนำตัว ตอบคำถามเลย ถ้ามีข้อเท็จจริงที่ตอบได้ให้ตอบจากข้อเท็จจริงนั้นและห้ามเขียนว่าการ์ดไม่มีข้อมูล บอกว่าการ์ดไม่มีข้อมูลนี้เฉพาะเมื่อไม่มีข้อเท็จจริงข้อไหนตอบคำถามได้เลย แล้วแนะนำให้ถามบริษัทหรือผู้แนะนำการลงทุน ห้ามแนะนำให้ซื้อหรือขาย ห้ามคาดการณ์ราคา ' + CITE_RULE + ' ไม่ต้องเขียนบรรทัดที่มาเอง ห้ามใช้ markdown\n\nข้อเท็จจริงของการ์ด:\n' + factsText(facts);
+  const sys = 'คุณคือผู้ช่วยในแอป Trinity 2.0 ตอบเป็นภาษาไทย สั้น ไม่เกิน 5 บรรทัด ใช้เฉพาะรายการข้อเท็จจริงด้านล่าง ห้ามเดาหรือใช้ความรู้ภายนอก ห้ามทักทายหรือแนะนำตัว ตอบคำถามเลย ถ้าไม่มีข้อเท็จจริงข้อไหนตอบคำถามได้ ให้ตอบด้วยประโยคนี้ประโยคเดียว: ' + NOFACT_CARD + ' ห้ามแนะนำให้ซื้อหรือขาย ห้ามคาดการณ์ราคา ' + CITE_RULE + ' ไม่ต้องเขียนบรรทัดที่มาเอง ห้ามใช้ markdown\n\nข้อเท็จจริงของการ์ด:\n' + factsText(facts);
   const msgs = [{role:'user', content:sys + '\n\nคำถามแรก: ' + log[0].content}];
   for (let i = 1; i < log.length; i++) msgs.push({role:log[i].role, content:log[i].content});
   try {

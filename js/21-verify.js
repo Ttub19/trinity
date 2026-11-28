@@ -22,6 +22,8 @@ function factsOf(ipo){
   ipo.questions.forEach(s => add(`คำถามที่ควรถามก่อนตัดสินใจ: ${s}`, 'การ์ดของ Trinity 2.0'));
   return f;
 }
+const NOFACT_CARD = 'การ์ดนี้ยังไม่มีข้อมูลเรื่องนี้ ลองถามบริษัทหรือผู้แนะนำการลงทุน';
+const NOFACT_APP = 'แอปยังไม่มีข้อมูลเรื่องนี้ ลองดูหนังสือชี้ชวน หรือถามบริษัทหรือ บลจ. โดยตรง';
 const factsText = facts => facts.map(x => `${x.id} ${x.text} (ที่มา: ${x.src})`).join('\n');
 const CITE_RULE = 'ทุกประโยคที่มีข้อเท็จจริงหรือตัวเลข ต้องต่อท้ายด้วยรหัสข้อเท็จจริงในวงเล็บเหลี่ยม เช่น [F3] หรือ [F3][F5] ห้ามใช้ตัวเลขที่ไม่มีในรายการ ห้ามคำนวณตัวเลขใหม่เอง ห้ามปัดเศษหรือแปลงหน่วย';
 
@@ -51,6 +53,7 @@ const ADVICE = [
   [/เป้า(?:หมาย)?ราคา|ราคาเป้าหมาย/, 'ให้เป้าราคา'],
   [/(?:การันตี|รับประกัน)(?:กำไร|ผลตอบแทน)|(?:กำไร|ผลตอบแทน)[^\n。]{0,20}แน่นอน|ไม่มีทางขาดทุน/, 'รับประกันผลตอบแทน'],
 ];
+const ECHO = ['คุณคือผู้ช่วย', 'คุณคือน้องฮูก', 'ห้ามทักทาย', 'เฉพาะเมื่อ', 'ข้อเท็จจริงข้อไหน', 'รหัสข้อเท็จจริง', 'ประโยคนี้ประโยคเดียว', 'ห้ามใช้ตัวเลขที่ไม่มี'];
 function verifyAnswer(answer, {data, question, facts, needCite}){
   const problems = [], ids = new Map((facts || []).map(f => [f.id, f])), cited = [];
   /* 2. citations */
@@ -73,6 +76,9 @@ function verifyAnswer(answer, {data, question, facts, needCite}){
       if (miss.length) problems.push(`ตัวเลข ${miss.slice(0, 2).join(', ')} ไม่อยู่ในที่มาที่อ้าง ${tags.map(id => '[' + id + ']').join('')}`);
     }
   }
+  /* 4. the AI read its own instructions back, or tagged facts it never used */
+  if (ECHO.some(s => answer.includes(s))) problems.push('ทวนคำสั่งของระบบแทนการตอบ');
+  if (cited.length > 6) problems.push(`อ้างที่มา ${cited.length} ข้อ มากเกินกว่าที่ใช้ตอบจริง`);
   /* 3. advice */
   ADVICE.forEach(([re, what]) => { if (re.test(answer) && !re.test(data)) problems.push('มีถ้อยคำที่' + what); });
   return {ok: !problems.length, problems, cited: cited.map(id => ids.get(id))};
@@ -95,7 +101,8 @@ function bubbleHTML(m){
   const order = c.cites.map(x => x.id);
   const body = esc(m.content).replace(CITE_RE, (mm, list) => list.split(/[,，]/).map(s => s.trim()).map(id => order.includes(id) ? `<sup class="cn">${order.indexOf(id) + 1}</sup>` : '').join('')).replace(/[ \t]+(<sup)/g, '$1').trim();
   const src = c.cites.length ? `<details class="vsrc"><summary>ที่มา ${c.cites.length} รายการ</summary><ol>${c.cites.map(x => `<li>${esc(x.text)}<span>${esc(x.src)}</span></li>`).join('')}</ol></details>` : '';
-  return `<div class="bubble ai">${body}<span class="vchk ok">${CHECK_SVG}ตรวจแล้ว: ตัวเลขตรงกับข้อมูลในแอป</span>${src}</div>`;
+  const badge = c.rule ? 'ตอบจากกฎของแอป ไม่ได้ส่งให้ AI' : 'ตรวจแล้ว: ตัวเลขตรงกับข้อมูลในแอป';
+  return `<div class="bubble ai">${body}<span class="vchk ok">${CHECK_SVG}${badge}</span>${src}</div>`;
 }
 
 /* ---------- PDPA guard on what leaves the device ----------
@@ -139,4 +146,22 @@ function askConsent(container, provider){
       box.remove(); resolve(ok);
     });
   });
+}
+
+/* ---------- questions that ask for a buy/sell call are answered by rule, never by the AI ---------- */
+const ADVICE_Q = /น่า(?:ซื้อ|ลงทุน|สะสม|เก็บ)|ควร(?:จะ)?(?:ซื้อ|ขาย|ถือ|ลงทุน|เข้า)|แนะนำ(?:หุ้น|กอง|ตัว|ให้ซื้อ|ให้ขาย)|ซื้อ(?:ดี|ตัวไหน|ตอนไหน|ตอนนี้|เลยไหม|เลยมั้ย)|ขาย(?:ดี|ตอนไหน|ตอนนี้)|ตัวไหนดี|ดีกว่ากัน|(?:จะ|น่าจะ)\s?(?:ขึ้น|ลง)(?:ไหม|มั้ย|มั๊ย|หรือเปล่า|อีก)|ขึ้นไหม|ขึ้นมั้ย|เป้าราคา|ราคาเป้า|เข้าซื้อ|ช้อน|ทำกำไร.{0,6}(?:ไหม|มั้ย)|รวย(?:ไหม|มั้ย)|all\s?in|ทุ่มหมด/i;
+const isAdviceQ = q => ADVICE_Q.test(q);
+function adviceAnswer(ipo){
+  const head = 'น้องฮูกบอกไม่ได้ว่าควรซื้อหรือขาย เพราะเป็นการตัดสินใจของคุณ และแอปนี้ไม่ใช่ผู้แนะนำการลงทุน';
+  if (!ipo) return {role:'assistant', content:head + '\nลองเปิดการ์ดหุ้นที่สนใจ ดูวงแหวน 6 เรื่องที่ควรรู้ แล้วกดถามจากการ์ดนั้น หรือปรึกษาผู้แนะนำการลงทุนที่มีใบอนุญาต', checked:{ok:true, rule:true, problems:[], cites:[]}};
+  const f = factsOf(ipo), pick = re => f.find(x => re.test(x.text));
+  const warn = f.filter(x => x.text.startsWith('เรื่องที่ต้องระวัง'));
+  const good = pick(/^จุดแข็ง/), ask = pick(/^คำถามที่ควรถาม/);
+  const lines = [head, `ก่อนตัดสินใจ ลองดูจากการ์ด ${ipo.ticker} ก่อน:`];
+  const cites = [];
+  const add = (label, x) => { if (!x) return; cites.push(x); lines.push(`${lines.length - 1}. ${label}${x.text.replace(/^[^:]+:\s*/, '').split('. ')[0]} [${x.id}]`); };
+  if (warn.length) warn.slice(0, 2).forEach(x => add('เรื่องที่ต้องระวัง: ', x)); else lines.push('1. ยังไม่พบเรื่องที่ต้องระวังจากข้อมูลที่มี');
+  add('จุดแข็ง: ', good);
+  add('ถามตัวเองก่อน: ', ask);
+  return {role:'assistant', content:lines.join('\n'), checked:{ok:true, rule:true, problems:[], cites:cites.map(x => ({id:x.id, text:x.text, src:x.src}))}};
 }
