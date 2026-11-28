@@ -22,7 +22,7 @@ function ai(ipo){
   const log = chats[ipo.id] || [];
   return `
     <div class="aihead"><img src="${OWL}" alt="" width="34" height="34"><span>น้องฮูก (AI) ตอบจากข้อมูลในการ์ดนี้เท่านั้น บอกที่มาทุกครั้ง และไม่แนะนำให้ซื้อหรือขาย<br><small class="muted">คำถามจะส่งไปให้บริการ AI ภายนอก อย่าพิมพ์ข้อมูลส่วนตัว</small></span></div>
-    <div class="chat" id="chatlog">${log.map(m => `<div class="bubble ${m.role === 'user' ? 'me' : 'ai'}">${esc(m.content)}</div>`).join('')}</div>
+    <div class="chat" id="chatlog">${log.map(bubbleHTML).join('')}</div>
     <div class="suggest">${(SUGGEST[ipo.id] || SUGGEST_DEFAULT).map(q => `<button type="button" data-ask="${esc(q)}">${esc(q)}</button>`).join('')}</div>
     <form class="composer" id="askform"><input id="askinput" aria-label="พิมพ์คำถาม" placeholder="ถามเรื่อง ${esc(ipo.brand)} ได้เลย" autocomplete="off"><button class="btn" type="submit" aria-label="ส่งคำถาม"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 14.5V3.5M4 8.5l5-5 5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></form>
     <div class="offline" id="aistatus"></div>`;
@@ -51,6 +51,7 @@ function workerSampler(endpoint){
     const t = r.text.replace(/^```(?:json)?\s*/i, '').replace(/```\s*$/, '');
     return JSON.parse(t);
   };
+  fn.provider = 'Google Gemini ผ่านเซิร์ฟเวอร์ของทีม Trinity 2.0';
   return fn;
 }
 /* Free AI with no key and no sign-up: Pollinations.ai (OpenAI-compatible endpoint).
@@ -58,6 +59,9 @@ function workerSampler(endpoint){
    so calls are spaced out and a 429 shows a "wait a moment" message. Only the card data and the
    user's question are sent: the AI tab tells users not to type personal information. */
 const FREE_AI = 'https://text.pollinations.ai/openai';
+/* Off by default (PDPA): questions would go to a free third-party AI the team does not control.
+   With no AI_ENDPOINT the app answers from its own data only. Turn on only for a quick private test. */
+const ALLOW_FREE_AI = false;
 function freeSampler(){
   let last = 0;
   const call = async (input, opts = {}) => {
@@ -93,7 +97,7 @@ let samplerP = null;
 function getSampler(){
   if (!samplerP){
     const viaClaude = (window.claude && claude.use) ? claude.use('sample').catch(() => null) : Promise.resolve(null);
-    samplerP = viaClaude.then(s => s || (AI_ENDPOINT ? workerSampler(AI_ENDPOINT) : freeSampler()));
+    samplerP = viaClaude.then(s => s || (AI_ENDPOINT ? workerSampler(AI_ENDPOINT) : ALLOW_FREE_AI ? freeSampler() : null));
   }
   return samplerP;
 }
@@ -111,6 +115,18 @@ function context(ipo){
 }
 async function ask(ipo, q){
   const log = chats[ipo.id] = chats[ipo.id] || [];
+  const pii = piiIn(q);
+  if (pii.length){
+    const st = document.getElementById('aistatus'); if (st) st.textContent = PII_MSG(pii);
+    const inp = document.getElementById('askinput'); if (inp) inp.focus();
+    return;
+  }
+  const pre = await getSampler();
+  if (pre && pre.provider && !aiConsented() && !(await askConsent(document.getElementById('chatlog'), pre.provider))){
+    const st = document.getElementById('aistatus'); if (st) st.textContent = 'ไม่ได้ส่งคำถามไปที่ AI กดคำถามแนะนำเพื่อดูคำตอบจากข้อมูลในการ์ดได้';
+    const a = cannedFor(ipo, q); if (a){ log.push({role:'user', content:q}, {role:'assistant', content:a}); rerender(); }
+    return;
+  }
   log.push({role:'user', content:q});
   rerender();
   const chatEl = document.getElementById('chatlog');
@@ -123,12 +139,18 @@ async function ask(ipo, q){
     bubble.textContent = a; log.push({role:'assistant', content:a});
     status.textContent = 'คำตอบตัวอย่าง (โหมดออฟไลน์)'; return;
   }
-  const sys = 'คุณคือผู้ช่วยในแอป Trinity 2.0 ตอบเป็นภาษาไทย สั้น ไม่เกิน 5 บรรทัด ใช้เฉพาะข้อมูลการ์ดด้านล่าง ห้ามเดาหรือใช้ความรู้ภายนอก ถ้าข้อมูลไม่มีให้บอกตรงๆ ว่าการ์ดไม่มีข้อมูลนี้ และแนะนำให้ถามบริษัทหรือผู้แนะนำการลงทุน ห้ามแนะนำให้ซื้อหรือขาย ห้ามคาดการณ์ราคา ปิดท้ายด้วยบรรทัด "ที่มา:" ตามด้วยชื่อสื่อหรือบทวิเคราะห์ที่อยู่ในช่อง "ที่มา" ของข้อมูล เช่น มิติหุ้น InnovestX บล.ทรีนีตี้ ถ้าไม่มีชื่อสื่อให้เขียนว่า "การ์ดของ Trinity 2.0" ห้ามเขียนคำว่า JSON ถ้าเป็นข้อมูลสมมติให้บอกว่าเป็นข้อมูลสมมติ ห้ามใช้ markdown\n\nข้อมูลการ์ด:\n' + context(ipo);
+  const facts = factsOf(ipo);
+  const sys = 'คุณคือผู้ช่วยในแอป Trinity 2.0 ตอบเป็นภาษาไทย สั้น ไม่เกิน 5 บรรทัด ใช้เฉพาะรายการข้อเท็จจริงด้านล่าง ห้ามเดาหรือใช้ความรู้ภายนอก ถ้าข้อมูลไม่มีให้บอกตรงๆ ว่าการ์ดไม่มีข้อมูลนี้ และแนะนำให้ถามบริษัทหรือผู้แนะนำการลงทุน ห้ามแนะนำให้ซื้อหรือขาย ห้ามคาดการณ์ราคา ' + CITE_RULE + ' ไม่ต้องเขียนบรรทัดที่มาเอง ห้ามใช้ markdown\n\nข้อเท็จจริงของการ์ด:\n' + factsText(facts);
   const msgs = [{role:'user', content:sys + '\n\nคำถามแรก: ' + log[0].content}];
   for (let i = 1; i < log.length; i++) msgs.push({role:log[i].role, content:log[i].content});
   try {
-    const res = await sample(msgs, {cache:false, modelTier:'quick', onText:({text}) => { bubble.textContent = text; scrollBottom(); }});
-    bubble.textContent = res.text; log.push({role:'assistant', content:res.text}); status.textContent = sample.provider ? 'ตอบโดย AI ฟรีจาก ' + sample.provider + ' ไม่ต้องใช้คีย์' : '';
+    /* the answer is not shown while it arrives: the Logic Layer checks it first */
+    const res = await sample(msgs, {cache:false, modelTier:'quick'});
+    bubble.textContent = 'น้องฮูกกำลังตรวจตัวเลขกับการ์ด...';
+    const v = verifyAnswer(res.text, {data:factsText(facts), question:q, facts, needCite:true});
+    const m = checkedMessage(res.text, v); log.push(m);
+    bubble.outerHTML = bubbleHTML(m); scrollBottom();
+    status.textContent = (v.ok ? '' : 'คำตอบถูกระบบตรวจปัดตก ') + (sample.provider ? 'AI จาก ' + sample.provider + ' อย่าพิมพ์ข้อมูลส่วนตัว' : '');
   } catch(e){
     const a = cannedFor(ipo, q);
     if (a){ bubble.textContent = a; log.push({role:'assistant', content:a}); }
@@ -140,6 +162,7 @@ async function checkPasted(){
   const text = document.getElementById('pasted').value.trim();
   const out = document.getElementById('newsresult'), st = document.getElementById('newsstatus');
   if (!text){ out.textContent = 'วางข้อความข่าวก่อน แล้วกดตรวจอีกครั้ง'; return; }
+  const pii = piiIn(text); if (pii.length){ out.textContent = PII_MSG(pii); return; }
   const btn = document.getElementById('checknews'); btn.disabled = true; st.textContent = 'กำลังเทียบกับข่าวที่รวบรวมไว้...';
   const mine = CLAIMS.filter(c => c.stock === state.ipo);
   const claims = mine.map(c => ({id:c.id, ข้อความ:c.text, ผลตรวจ:scoreClaim(c).verdict, หมายเหตุ:c.why || ''}));
@@ -151,6 +174,7 @@ async function checkPasted(){
     st.textContent = 'ตรวจแบบคำค้น (โหมดออฟไลน์)';
   };
   if (!sample){ fallback(); btn.disabled = false; return; }
+  if (sample.provider && !aiConsented() && !(await askConsent(out, sample.provider))){ fallback(); btn.disabled = false; return; }
   try {
     const v = await sample.json(`เทียบข้อความข่าวที่ผู้ใช้วางมา กับรายการข่าวที่ตรวจแล้วของหุ้น ${IPOS[state.ipo].ticker} ตอบเป็น JSON เท่านั้นในรูปแบบ {"claimId": "id หรือ null", "match": "ตรงกัน|ขัดกัน|ไม่พบ", "reason": "เหตุผลภาษาไทยไม่เกิน 2 ประโยค"} ถ้าข้อความอ้างตัวเลขที่ไม่มีในรายการ ให้ match เป็น "ไม่พบ" และบอกว่ายังยืนยันไม่ได้\n\nรายการข่าวที่ตรวจแล้ว: ` + JSON.stringify(claims) + '\n\nข้อความที่ผู้ใช้วาง: ' + text, {modelTier:'quick', cache:false});
     const c = CLAIMS.find(x => x.id === v.claimId);

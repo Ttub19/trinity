@@ -8,7 +8,7 @@ function appContext(){
 }
 function gsys(){
   let focus = '';
-  if (state.screen === 'ipo' && IPOS[state.ipo]) focus = '\n\nผู้ใช้กำลังดูการ์ดหุ้นนี้อยู่:\n' + context(IPOS[state.ipo]);
+  if (state.screen === 'ipo' && IPOS[state.ipo]) focus = '\n\nผู้ใช้กำลังดูการ์ดหุ้นนี้อยู่ เมื่อใช้ข้อเท็จจริงของหุ้นนี้ ' + CITE_RULE + '\n' + factsText(factsOf(IPOS[state.ipo]));
   if (state.screen === 'fund' && FUNDS[state.fund]) focus = '\n\nผู้ใช้กำลังดูกองทุนนี้อยู่: ' + FUNDS[state.fund].code;
   return 'คุณคือน้องฮูก ผู้ช่วยในแอป Trinity 2.0 ตอบเป็นภาษาไทย สั้น ไม่เกิน 6 บรรทัด ใช้เฉพาะข้อมูลแอปด้านล่าง ห้ามเดาหรือใช้ความรู้ภายนอก ถ้าไม่มีข้อมูลให้บอกตรงๆ ว่าแอปไม่มีข้อมูลนี้ และแนะนำให้ดูหนังสือชี้ชวนหรือถาม บลจ. ห้ามแนะนำให้ซื้อหรือขาย ห้ามบอกว่ากองไหนดีกว่า ห้ามคาดการณ์ผลตอบแทน เมื่อพูดถึงกองทุนที่เสนอขายให้บอกวันปิดขาย ปิดท้ายด้วยบรรทัด "ที่มา:" ตามด้วยชื่อแหล่งที่อยู่ในข้อมูล หรือ "ข้อมูลในแอป Trinity 2.0" ห้ามเขียนคำว่า JSON ห้ามใช้ markdown\n\nข้อมูลแอป:\n' + appContext() + focus;
 }
@@ -39,7 +39,7 @@ function gLocal(q){
 }
 function gRender(){
   const log = document.getElementById('gchatlog');
-  log.innerHTML = gchat.length ? gchat.map(m => `<div class="bubble ${m.role === 'user' ? 'me' : 'ai'}">${esc(m.content)}</div>`).join('') : `<div class="bubble ai">สวัสดี น้องฮูกตอบจากข้อมูลหุ้นและกองทุนในแอปนี้ บอกที่มาทุกครั้ง และไม่แนะนำให้ซื้อหรือขาย ถามได้เลย</div>`;
+  log.innerHTML = gchat.length ? gchat.map(bubbleHTML).join('') : `<div class="bubble ai">สวัสดี น้องฮูกตอบจากข้อมูลหุ้นและกองทุนในแอปนี้ บอกที่มาทุกครั้ง และไม่แนะนำให้ซื้อหรือขาย ถามได้เลย</div>`;
   document.getElementById('gsuggest').innerHTML = gSuggestions().map(q => `<button type="button" data-gask="${esc(q)}">${esc(q)}</button>`).join('');
   log.scrollTop = log.scrollHeight;
 }
@@ -54,8 +54,17 @@ function closeSheet(){ document.getElementById('sheet').hidden = true; setInert(
 let gBusy = false;
 async function gask(q){
   if (gBusy) return;
-  gBusy = true;
   const status = document.getElementById('gstatus'), logEl = document.getElementById('gchatlog');
+  const pii = piiIn(q);
+  if (pii.length){ status.textContent = PII_MSG(pii); document.getElementById('ginput').focus(); return; }
+  gBusy = true;
+  const pre = await getSampler();
+  if (pre && pre.provider && !aiConsented() && !(await askConsent(logEl, pre.provider))){
+    gBusy = false; const a = gLocal(q);
+    if (a){ gchat.push({role:'user', content:q}, {role:'assistant', content:a}); gRender(); }
+    status.textContent = 'ไม่ได้ส่งคำถามไปที่ AI ' + (a ? 'แสดงคำตอบจากข้อมูลในแอปแทน' : 'ลองกดคำถามแนะนำ');
+    return;
+  }
   gchat.push({role:'user', content:q}); gRender(); document.getElementById('ginput').focus();
   const bubble = document.createElement('div'); bubble.className = 'bubble ai'; bubble.textContent = 'น้องฮูกกำลังดูข้อมูลในแอป...';
   logEl.appendChild(bubble); logEl.scrollTop = logEl.scrollHeight; status.textContent = '';
@@ -65,8 +74,15 @@ async function gask(q){
     if (!sample){ const a = gLocal(q); if (a) return done(a, 'คำตอบจากข้อมูลในแอป (โหมดออฟไลน์)'); return done('โหมดออฟไลน์ตอบได้เฉพาะเรื่องกองทุนที่เปิดขาย Term Fund หรือชื่อหุ้นและกองทุน เช่น KBANK', ''); }
     const msgs = [{role:'user', content:gsys() + '\n\nคำถามแรก: ' + gchat[0].content}];
     for (let i = 1; i < gchat.length; i++) msgs.push({role:gchat[i].role, content:gchat[i].content});
-    const res = await sample(msgs, {cache:false, modelTier:'quick', onText:({text}) => { bubble.textContent = text; logEl.scrollTop = logEl.scrollHeight; }});
-    done(res.text, sample.provider ? 'ตอบโดย AI ฟรีจาก ' + sample.provider + ' อย่าพิมพ์ข้อมูลส่วนตัว' : '');
+    const sys = msgs[0].content;
+    const res = await sample(msgs, {cache:false, modelTier:'quick'});
+    bubble.textContent = 'น้องฮูกกำลังตรวจตัวเลขกับข้อมูลในแอป...';
+    const facts = state.screen === 'ipo' && IPOS[state.ipo] ? factsOf(IPOS[state.ipo]) : [];
+    const v = verifyAnswer(res.text, {data:sys, question:q, facts, needCite:false});
+    const m = checkedMessage(res.text, v); gchat.push(m);
+    bubble.outerHTML = bubbleHTML(m); logEl.scrollTop = logEl.scrollHeight;
+    status.textContent = (v.ok ? '' : 'คำตอบถูกระบบตรวจปัดตก ') + (sample.provider ? 'AI จาก ' + sample.provider + ' อย่าพิมพ์ข้อมูลส่วนตัว' : '');
+    gBusy = false;
   } catch(e){
     const a = gLocal(q);
     if (a) done(a, e && e.code === 'rate_limited' ? 'AI ฟรีจำกัดจำนวนครั้ง จึงตอบจากข้อมูลในแอปแทน' : 'แสดงคำตอบจากข้อมูลในแอปแทน');

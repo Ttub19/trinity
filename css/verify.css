@@ -1,0 +1,21 @@
+/* AI answers that passed or failed the Logic Layer check (js/21-verify.js) */
+.bubble .cn{font-size:10.5px;font-weight:700;color:var(--ink-2);margin-left:1px;vertical-align:super;line-height:0}
+.bubble .vchk{display:flex;align-items:center;gap:5px;margin-top:8px;font-size:12px;font-weight:600;white-space:normal}
+.bubble .vchk.ok{color:var(--good)}
+.bubble .vchk.bad{color:var(--crit);align-items:flex-start}
+.bubble .vchk.bad svg{margin-top:2px}
+.bubble .vchk svg{flex:none}
+.bubble .vsrc{margin-top:6px;white-space:normal}
+.bubble .vsrc summary{display:inline-flex;align-items:center;min-height:32px;font-size:12px;font-weight:600;color:var(--ink-2);cursor:pointer}
+.bubble .vsrc ol{margin:2px 0 0;padding-left:18px;display:grid;gap:6px;font-size:12px;line-height:1.5;color:var(--ink-2)}
+.bubble .vsrc li span{display:block;color:var(--muted)}
+.bubble.blocked{white-space:normal;border-color:color-mix(in srgb, var(--crit) 35%, var(--line))}
+.bubble.blocked b{display:block;font-weight:600}
+.bubble.blocked .vline{display:block;margin-top:2px;font-size:13px;color:var(--muted)}
+/* one-time AI notice (PDPA) */
+.bubble.consent{white-space:normal;max-width:100%}
+.bubble.consent b{display:block;margin-bottom:6px}
+.bubble.consent ul{margin:0 0 10px;padding-left:18px;display:grid;gap:5px;font-size:13px;line-height:1.5;color:var(--ink-2)}
+.bubble.consent .cbtns{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.bubble.consent .btn{min-height:44px;padding:0 16px;font-size:14px}
+.bubble.consent .textbtn{min-height:44px}

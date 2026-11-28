@@ -2,13 +2,17 @@
 // Secrets and settings (set in the Cloudflare dashboard or with wrangler):
 //   GEMINI_API_KEY   (secret)  free key from https://aistudio.google.com/apikey
 //   GEMINI_MODEL     (var)     optional, default "gemini-flash-latest"
-//   TTS_MODEL        (var)     optional, default "gemini-2.5-flash-preview-tts"  (Thai voice for the /tts route)
+//   TTS_MODEL        (var)     optional, default "gemini-3.8-flash-lite-tts"  (Thai voice for the /tts route)
 //   TTS_VOICE        (var)     optional, default "Charon"  (other voices: Puck, Orus, Kore, Zephyr ...)
 //   ALLOWED_ORIGINS  (var)     comma-separated, e.g. "https://ttub19.github.io,http://localhost:5500"
 
 const MAX_MESSAGES = 20;
 const MAX_CHARS = 24000;
 const TTS_MAX_CHARS = 400; // one subtitle line at a time keeps each request small and inside the free tier
+// Privacy: this Worker stores nothing and logs no request text. It refuses text that looks like personal data
+// (Thai ID, phone, e-mail, account or card numbers) even if the page let it through.
+const PII = [/(?<!\d)\d[ -]?\d{4}[ -]?\d{5}[ -]?\d{2}[ -]?\d(?!\d)/, /(?<!\d)0[689]\d[ -]?\d{3}[ -]?\d{4}(?!\d)/, /[\w.+-]+@[\w-]+\.[\w.]+/, /(?<!\d)(?:\d[ -]?){10,16}(?!\d)/];
+const hasPII = s => PII.some(re => re.test(String(s).replace(/[๐-๙]/g, d => '๐๑๒๓๔๕๖๗๘๙'.indexOf(d))));
 
 export default {
   async fetch(request, env) {
@@ -34,6 +38,8 @@ export default {
     if (!messages.length) return json({ error: 'messages required' }, 400, cors);
     const total = messages.reduce((n, m) => n + String(m.content || '').length, 0);
     if (total > MAX_CHARS) return json({ error: 'input too long' }, 413, cors);
+    const lastUser = [...messages].reverse().find(m => m.role !== 'assistant');
+    if (lastUser && hasPII(String(lastUser.content || '').split('คำถามแรก:').pop())) return json({ error: 'personal data' }, 422, cors);
 
     const contents = messages.map(m => ({
       role: m.role === 'assistant' ? 'model' : 'user',
@@ -65,7 +71,7 @@ async function tts(request, env, cors) {
   const text = String(body.text || '').trim();
   if (!text) return json({ error: 'text required' }, 400, cors);
   if (text.length > TTS_MAX_CHARS) return json({ error: 'text too long' }, 413, cors);
-  const model = env.TTS_MODEL || 'gemini-2.5-flash-preview-tts';
+  const model = env.TTS_MODEL || 'gemini-3.8-flash-lite-tts';
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
   const res = await fetch(url, {
     method: 'POST',
