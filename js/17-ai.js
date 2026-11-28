@@ -28,12 +28,8 @@ function ai(ipo){
     <div class="offline" id="aistatus"></div>`;
 }
 
-/* ================= AI =================
-   On claude.ai the page uses Claude through claude.use('sample').
-   Anywhere else (GitHub Pages, your laptop) it calls AI_ENDPOINT: your own Cloudflare Worker,
-   which holds the free Gemini API key. Never put an API key in this file: the repo is public. */
-const AI_ENDPOINT = ''; // เช่น 'https://trinity-ai.<ชื่อของคุณ>.workers.dev'
 
+const AI_ENDPOINT = 'https://trinity-ai.txrxpxn190.workers.dev'; // Cloudflare Worker ของทีม (worker/worker.js) ไม่มี API key อยู่ในหน้าเว็บ
 function workerSampler(endpoint){
   const call = async (input, opts = {}) => {
     const messages = typeof input === 'string' ? [{role:'user', content:input}] : input;
