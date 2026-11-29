@@ -10,11 +10,50 @@ function rerender(keepScroll){
   const navOf = {reels:'reels', funds:'funds', fund:'funds', fundbuy:'funds', market:'market', goldbuy:'market', profile:'none', port:'port', tx:'port', journal:'port', open:'port', quiz:'none'}[state.screen] || 'home';
   document.querySelectorAll('[data-nav]').forEach(b => b.setAttribute('aria-current', b.dataset.nav === navOf ? 'page' : 'false'));
   const dock = document.getElementById('aibar'); dock.hidden = ['reels', 'buy', 'fundbuy', 'goldbuy', 'quiz', 'share'].includes(state.screen) || (state.screen === 'profile' && state.pf === 'topup') || (state.screen === 'ipo' && state.tab === 'ai');
+  navSync(y);
   bind(); bindPort(app); notes();
   if (state.screen === 'reels') bindReels();
   if (state.screen === 'buy') bindBuy();
 }
-function go(next){ anaStop(); Object.assign(state, next); rerender(); }
+function go(next, opt){ anaStop(); Object.assign(state, next); if (opt && opt.replace) NAV.mode = 'replace'; rerender(); }
+/* ===== browser history: swipe-back / the back button return to the previous page =====
+   Each page (screen + which stock/fund/sub-page) gets its own history entry; tab
+   switches inside a page only update the current entry. Saved data (wallet, port…)
+   is never put in history — only where the user is. */
+const NAV = {depth:0, mode:null, key:null};
+const NAV_SKIP = ['wallet', 'port', 'journal', 'watch', 'watchS', 'mdata', 'resetAt'];
+function navKey(s){
+  const sc = s.screen;
+  return [sc, ['ipo', 'buy', 'share', 'compare'].includes(sc) ? s.ipo : '', ['fund', 'fundbuy'].includes(sc) ? s.fund : '', sc === 'port' ? s.pt : '', sc === 'profile' ? (s.pf || 'main') : ''].join('|');
+}
+function navSnap(){
+  const o = {};
+  for (const k in state) if (!NAV_SKIP.includes(k)) o[k] = state[k];
+  try { return JSON.parse(JSON.stringify(o)); } catch(e){ return {screen:state.screen}; }
+}
+function navSync(prevY){
+  const key = navKey(state), mode = NAV.mode; NAV.mode = null;
+  if (mode === 'pop'){ NAV.key = key; return; }
+  try {
+    const entry = {trinity:1, nav:navSnap()};
+    if (NAV.key === null || mode === 'replace' || key === NAV.key){ entry.i = NAV.depth; history.replaceState(entry, ''); }
+    else {
+      /* remember how far the old page was scrolled, so coming back lands in the same spot */
+      const old = history.state; if (old && old.trinity) history.replaceState({...old, y:prevY || 0}, '');
+      entry.i = ++NAV.depth; history.pushState(entry, '');
+    }
+  } catch(e){}
+  NAV.key = key;
+}
+/* in-app back buttons walk the same history as the swipe, so the two never disagree */
+function navBack(fallback){ if (NAV.depth > 0) history.back(); else go(fallback); }
+window.addEventListener('popstate', e => {
+  const st = e.state; if (!st || !st.trinity) return;
+  anaStop(); NAV.mode = 'pop'; NAV.depth = st.i || 0;
+  for (const k in state) if (!NAV_SKIP.includes(k) && !(k in st.nav)) delete state[k];
+  Object.assign(state, st.nav); rerender();
+  if (st.y) document.getElementById('app').scrollTop = st.y;
+});
 function bind(){
   const app = document.getElementById('app');
   app.querySelectorAll('[data-open]').forEach(b => b.addEventListener('click', () => go({screen:'ipo', ipo:b.dataset.open, tab:'summary'})));
@@ -47,9 +86,9 @@ function bind(){
       filter();
     }));
   }
-  app.querySelectorAll('[data-back]').forEach(b => b.addEventListener('click', () => go({screen:'home'})));
+  app.querySelectorAll('[data-back]').forEach(b => b.addEventListener('click', () => navBack({screen:'home'})));
   app.querySelectorAll('[data-fund]').forEach(b => b.addEventListener('click', () => go({screen:'fund', fund:b.dataset.fund})));
-  app.querySelectorAll('[data-backfunds]').forEach(b => b.addEventListener('click', () => go({screen:'funds'})));
+  app.querySelectorAll('[data-backfunds]').forEach(b => b.addEventListener('click', () => navBack({screen:'funds'})));
   app.querySelectorAll('[data-watch]').forEach(b => b.addEventListener('click', () => toggleWatch(b.dataset.watch)));
   app.querySelectorAll('[data-ft]').forEach(b => b.addEventListener('click', () => { const y = app.scrollTop; state.ft = b.dataset.ft; rerender(); const hd = app.querySelector('.fseg'); if (hd && y > hd.offsetTop) app.scrollTop = hd.offsetTop; }));
   app.querySelectorAll('[data-fv]').forEach(b => b.addEventListener('click', () => { state.fv = b.dataset.fv; rerender(true); const nb = app.querySelector(`[data-fv="${b.dataset.fv}"]`); if (nb) nb.focus(); }));

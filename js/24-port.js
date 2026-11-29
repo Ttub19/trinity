@@ -52,7 +52,7 @@ function shortMsg(amt){ return `เงินจำลองไม่พอ ข�
 
 /* ---------- shared bits ---------- */
 function pageTop(title, chip){ return `<div class="topbar"><button class="back" type="button" data-goback aria-label="กลับ">${BACK_SVG}</button><b class="pftitle">${title}</b>${chip ? `<span class="chip sim">${chip}</span>` : '<span></span>'}</div>`; }
-function goBack(){ const b = state.back; go(b ? {...b, back:null} : {screen:'home'}); }
+function goBack(){ const b = state.back; navBack(b ? {...b, back:null} : {screen:'home'}); }
 const WHY_OPTS = {stock:['ชอบแบรนด์ ใช้เองทุกวัน', 'อยากได้ปันผล', 'อยากลองซื้อจริงดูก่อน', 'ถือยาวเก็บเงิน'], fund:['ไม่อยากเลือกหุ้นเอง', 'อยากกระจายความเสี่ยง', 'ถือยาวเก็บเงิน'], gold:['เก็บไว้กันเงินเฟ้อ', 'อยากกระจายความเสี่ยง', 'อยากลองซื้อดูก่อน']};
 const whyBox = (subject, kind = 'stock') => `<div class="card whybox"><label for="why"><b>ทำไมถึงซื้อ${esc(subject)}</b></label>
   <p class="small muted" style="margin:2px 0 8px">ไม่บังคับ · อีก 30 วันน้องฮูกจะพากลับมาดูว่าเหตุผลนี้ยังจริงไหม</p>
@@ -312,18 +312,17 @@ function compareScreen(){
 
 /* ---------- share a card as an image ---------- */
 function shareScreen(ipo){
-  const n = foundCount(ipo), sg = ipo.signals.slice(0, 3).map(s => s.title), strong = ipo.strengths.slice(0, 3 - sg.length);
   return pageTop('แชร์การ์ด') + `<div class="sharew">
-    <div class="storyprev" role="img" aria-label="ตัวอย่างรูปการ์ด ${ipo.ticker} สำหรับ Story">
-      <div class="sp-b"><img src="${MARK}" alt="" width="22" height="22"><b>Trinity 2.0</b></div>
-      <small>${esc(ipo.brand.split(' · ')[0])} · ${ipo.ticker} · ${esc(ipo.when)}</small>
-      <b class="sp-t">${esc(ipo.summary.split(' ').slice(0, 12).join(' '))}</b>
-      <div class="sp-r">${ring(ipo, 64)}<span>เจอเรื่องที่ควรรู้ ${n} จาก 6 เรื่อง</span></div>
-      <ul>${sg.map(x => `<li class="w">${esc(x)}</li>`).join('')}${strong.map(x => `<li class="s">${esc(x)}</li>`).join('')}</ul>
-      <div class="sp-f"><img src="${OWL}" alt="" width="32" height="32"><small>ไม่ใช่คำแนะนำการลงทุน · ที่มา ${esc(ipo.fin.src.split(' (')[0])}</small></div>
-    </div>
+    <div class="storyprev sp-img"><img id="storyimg" alt="ตัวอย่างรูปการ์ด ${ipo.ticker} สำหรับ Story: บริษัททำอะไร ตัวเลขหลัก กำไรย้อนหลัง เรื่องที่ต้องระวัง จุดแข็ง และผู้ถือหุ้นใหญ่" width="252" height="448"><span class="sp-load">กำลังสร้างรูป…</span></div>
     <p class="small muted" style="text-align:center;margin:12px 20px 0">รูปขนาด Story 9:16 · ไม่มีข้อมูลพอร์ตหรือยอดเงินของคุณ</p>
     <div class="openbtns"><button class="ghostbtn" type="button" data-savepng>บันทึกรูป</button><button class="btn" type="button" data-sharepng>แชร์ไป Story</button></div></div>`;
+}
+/* show the real PNG as the preview, so what you see is exactly what gets saved */
+let STORY_URL = null;
+async function showStoryPreview(ipo){
+  const blob = await storyPNG(ipo), im = document.getElementById('storyimg'); if (!blob || !im) return;
+  if (STORY_URL) URL.revokeObjectURL(STORY_URL); STORY_URL = URL.createObjectURL(blob);
+  im.src = STORY_URL; im.closest('.storyprev').classList.add('ready');
 }
 function wrapLines(ctx, text, maxW){
   const seg = typeof Intl !== 'undefined' && Intl.Segmenter ? [...new Intl.Segmenter('th', {granularity:'word'}).segment(text)].map(s => s.segment) : text.split('');
@@ -332,27 +331,96 @@ function wrapLines(ctx, text, maxW){
   if (cur.trim()) lines.push(cur.trim());
   return lines;
 }
+/* wrap, keep at most n lines, and end with … when text was cut */
+function clampLines(ctx, text, maxW, n){
+  const ls = wrapLines(ctx, text, maxW); if (ls.length <= n) return ls;
+  const out = ls.slice(0, n); let last = out[n - 1];
+  while (last && ctx.measureText(last + '…').width > maxW) last = last.slice(0, -1);
+  out[n - 1] = last + '…'; return out;
+}
 async function storyPNG(ipo){
   const W = 1080, H = 1920, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
   const font = (w, s, f) => `${w} ${s}px ${f === 'd' ? "'Bai Jamjuree'" : "'IBM Plex Sans Thai'"}, sans-serif`;
   try { await document.fonts.ready; } catch(e){}
   const img = src => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; });
-  x.fillStyle = '#F3F3F1'; x.fillRect(0, 0, W, H); x.fillStyle = '#FFFFFF'; x.beginPath(); x.roundRect(70, 140, W - 140, H - 280, 48); x.fill();
-  const m = await img(MARK), o = await img(OWL); if (m) x.drawImage(m, 130, 200, 72, 72);
-  x.fillStyle = '#111'; x.font = font(700, 48, 'd'); x.fillText('Trinity 2.0', 220, 252);
-  x.fillStyle = '#6E6E6A'; x.font = font(500, 34); x.fillText(`${ipo.brand.split(' · ')[0]} · ${ipo.ticker} · ${ipo.when}`, 130, 360);
-  x.fillStyle = '#111'; x.font = font(700, 64, 'd'); let y = 460;
-  wrapLines(x, ipo.summary, W - 260).slice(0, 4).forEach(l => { x.fillText(l, 130, y); y += 84; });
-  const n = foundCount(ipo); y += 40; x.lineWidth = 28; x.strokeStyle = '#EEEEEA'; x.beginPath(); x.arc(230, y + 100, 90, 0, Math.PI * 2); x.stroke();
-  x.strokeStyle = n ? '#B3261E' : '#1A7343'; x.beginPath(); x.arc(230, y + 100, 90, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.max(n, .3) / 6); x.stroke();
-  x.fillStyle = '#111'; x.font = font(700, 56, 'd'); x.textAlign = 'center'; x.fillText(`${n}/6`, 230, y + 120); x.textAlign = 'left';
-  x.font = font(600, 40); wrapLines(x, `เจอเรื่องที่ควรรู้ ${n} จาก 6 เรื่องก่อนซื้อ`, 560).forEach((l, i) => x.fillText(l, 370, y + 90 + i * 54));
-  y += 290; x.font = font(500, 38);
-  [...ipo.signals.slice(0, 3).map(s => ['!', s.title, '#B3261E']), ...ipo.strengths.slice(0, Math.max(0, 3 - ipo.signals.length)).map(s => ['+', s, '#1A7343'])].forEach(([k, t, col]) => {
-    x.fillStyle = col; x.font = font(700, 40); x.fillText(k, 130, y); x.fillStyle = '#2B2B28'; x.font = font(500, 38);
-    wrapLines(x, t, W - 320).slice(0, 2).forEach((l, i) => x.fillText(l, 180, y + i * 52)); y += 140; });
-  if (o) x.drawImage(o, 130, H - 420, 120, 120);
-  x.fillStyle = '#6E6E6A'; x.font = font(500, 32); x.fillText('ไม่ใช่คำแนะนำการลงทุน', 280, H - 370); x.fillText('ข้อมูลจากงบและข่าวที่เผยแพร่ · Trinity 2.0', 280, H - 325);
+  const INK = '#111', MUTE = '#6E6E6A', TRACK = '#F3F3F1', GOOD = '#1A7343', CRIT = '#B3261E', WARN = '#8A5200';
+  const L = 120, R = W - 120, CW = R - L;
+  const text = (t, px, py, w, s, col, f) => { x.font = font(w, s, f); x.fillStyle = col; x.fillText(t, px, py); };
+  const label = (t, py) => text(t, L, py, 600, 30, MUTE);
+  x.fillStyle = TRACK; x.fillRect(0, 0, W, H); x.fillStyle = '#FFFFFF'; x.beginPath(); x.roundRect(60, 90, W - 120, H - 180, 48); x.fill();
+
+  /* header */
+  const m = await img(MARK), o = await img(OWL); if (m) x.drawImage(m, L, 150, 60, 60);
+  text('Trinity 2.0', L + 76, 194, 700, 40, INK, 'd');
+  x.font = font(600, 28); const chip = 'การ์ดหุ้นมือใหม่', cw = x.measureText(chip).width + 44;
+  x.fillStyle = TRACK; x.beginPath(); x.roundRect(R - cw, 152, cw, 56, 28); x.fill(); text(chip, R - cw + 22, 190, 600, 28, INK);
+
+  /* who */
+  let y = 316; text(ipo.ticker, L, y, 700, 104, INK, 'd');
+  y += 60; x.font = font(500, 34); text(clampLines(x, `${ipo.brand.split(' · ')[0]} · ${ipo.sector || ipo.market || ''} · ${ipo.when}`.replace(/ · ·/g, ' ·'), CW, 1)[0], L, y, 500, 34, MUTE);
+
+  /* what it does */
+  y += 76; label('บริษัทนี้ทำอะไร', y); y += 54; x.font = font(500, 38);
+  clampLines(x, ipo.what || ipo.summary, CW, 3).forEach(l => { text(l, L, y, 500, 38, INK); y += 52; });
+
+  /* key numbers 2×2 */
+  const q = LIVE.th[ipo.ticker] || {}, f = ipo.fin, n = f.profit.length, last = f.profit[n - 1], prev = n > 1 ? f.profit[n - 2] : null, g = prev ? (last / prev - 1) * 100 : null;
+  const tiles = [
+    ['ราคา ณ วันที่ดึงข้อมูล', q.l ? `${nf(q.l)} บาท` : 'ไม่มีข้อมูล', null],
+    ['P/E ราคาเทียบกำไร', q.pe ? `${nf(q.pe)} เท่า` : 'ไม่มีข้อมูล', null],
+    ['ปันผลตอบแทนต่อปี', q.dy ? `${nf(q.dy)}%` : 'ไม่มีข้อมูล', null],
+    [`${f.title || 'กำไรสุทธิ'} ${f.labels[n - 1]}`, `${f.est && f.est.includes(n - 1) ? '≈' : ''}${fmt(last)} ลบ.`, g === null ? null : [`${g > 0 ? '+' : ''}${nf(g, 1)}% จากปีก่อน`, g < 0 ? CRIT : GOOD]]
+  ];
+  y += 14; const tw = (CW - 20) / 2, th = 140;
+  tiles.forEach(([k, v, sub], i) => {
+    const tx = L + (i % 2) * (tw + 20), ty = y + Math.floor(i / 2) * (th + 20);
+    x.fillStyle = TRACK; x.beginPath(); x.roundRect(tx, ty, tw, th, 28); x.fill();
+    x.font = font(500, 27); text(clampLines(x, k, tw - 56, 1)[0], tx + 28, ty + 46, 500, 27, MUTE);
+    text(v, tx + 28, ty + 96, 700, v === 'ไม่มีข้อมูล' ? 36 : 48, v === 'ไม่มีข้อมูล' ? MUTE : INK, 'd');
+    if (sub) text(sub[0], tx + 28, ty + 126, 600, 26, sub[1]);
+  });
+  y += th * 2 + 20;
+
+  /* profit by year (only when there is more than one year to compare) */
+  if (n > 1){
+    y += 60; label(`${f.title || 'กำไรสุทธิ'}ย้อนหลัง (ล้านบาท)`, y); y += 62;
+    const bh = 80, max = Math.max(...f.profit.map(v => Math.abs(v))) || 1, bw = Math.min(150, (CW - (n - 1) * 30) / n);
+    f.profit.forEach((v, i) => {
+      const h = Math.max(8, Math.abs(v) / max * bh), bx = L + i * (bw + 30), est = f.est && f.est.includes(i);
+      x.fillStyle = v < 0 ? CRIT : i === n - 1 ? INK : '#C9C9C4'; x.beginPath(); x.roundRect(bx, y + bh - h, bw, h, 12); x.fill();
+      x.font = font(600, 26); x.fillStyle = MUTE; x.textAlign = 'center';
+      x.fillText(`${est ? '≈' : ''}${f.labels[i]}`, bx + bw / 2, y + bh + 36);
+      x.fillStyle = INK; x.fillText(fmt(v), bx + bw / 2, y + bh - h - 12); x.textAlign = 'left';
+    });
+    y += bh + 40;
+  }
+
+  /* what to watch out for, then strengths */
+  const nf6 = foundCount(ipo), hd = typeof HOLDERS !== 'undefined' && HOLDERS[ipo.id], BOTTOM = H - 344 - (hd ? 142 : 0);
+  y += 62; label(nf6 ? `เรื่องที่ต้องระวัง · เจอ ${nf6} จาก 6 เรื่องที่ตรวจ` : 'เรื่องที่ต้องระวัง · ตรวจ 6 เรื่อง ยังไม่เจอในข้อมูลชุดนี้', y); y += 18;
+  const risk = ipo.signals.length ? [] : [['!', 'ราคาหุ้นขึ้นลงได้ ลงทุนแล้วขาดทุนได้', WARN]];
+  const items = [...ipo.signals.slice(0, 2).map(s => ['!', s.title, s.level === 'crit' ? CRIT : WARN]), ...risk, ...ipo.strengths.slice(0, 4 - Math.min(2, Math.max(1, ipo.signals.length))).map(t => ['+', t, GOOD])];
+  let shownStrong = false;
+  for (const [k, t, col] of items){
+    x.font = font(500, 34); const ls = clampLines(x, t, CW - 70, 2), need = ls.length * 46 + (k === '+' && !shownStrong ? 62 : 0);
+    if (y + need > BOTTOM) continue;
+    if (k === '+' && !shownStrong){ y += 62; label('จุดแข็ง', y - 18); shownStrong = true; }
+    y += 46; x.fillStyle = col; x.beginPath(); x.arc(L + 20, y - 12, 20, 0, Math.PI * 2); x.fill();
+    text(k, L + 20 - (k === '!' ? 5 : 9), y - 2, 700, 30, '#FFFFFF');
+    ls.forEach((l, i) => text(l, L + 64, y + i * 46, 500, 34, '#2B2B28')); y += (ls.length - 1) * 46 + 26;
+  }
+
+  /* top shareholder */
+  if (hd){
+    y += 66; label(`ผู้ถือหุ้นใหญ่อันดับ 1 · ณ ${hd.asof}`, y); y += 50; x.font = font(600, 34);
+    text(clampLines(x, `${hd.list[0][0]} ${nf(hd.list[0][1])}%`, CW, 1)[0], L, y, 600, 34, INK);
+  }
+
+  /* footer */
+  x.fillStyle = '#EEEEEA'; x.fillRect(L, H - 300, CW, 2);
+  if (o) x.drawImage(o, L, H - 270, 96, 96);
+  x.font = font(600, 28); clampLines(x, 'ข้อมูลเพื่อการเรียนรู้ ไม่ใช่คำแนะนำให้ซื้อหรือขาย ตรวจข้อมูลล่าสุดที่ set.or.th', CW - 120, 2).forEach((l, i) => text(l, L + 120, H - 234 + i * 38, 600, 28, INK));
+  x.font = font(500, 24); clampLines(x, `ราคา P/E ปันผล จาก SET ณ ${LIVE.asof} · งบจาก ${f.src.split(' (')[0]}`, CW - 120, 2).forEach((l, i) => text(l, L + 120, H - 148 + i * 34, 500, 24, MUTE));
   return new Promise(r => c.toBlob(r, 'image/png'));
 }
 async function savePNG(ipo, share){
@@ -379,6 +447,7 @@ function bindPort(app){
   on('[data-share]', b => go({screen:'share', ipo:b.dataset.share, back:{screen:'ipo', ipo:b.dataset.share, tab:state.tab}}));
   on('[data-savepng]', () => savePNG(IPOS[state.ipo], false));
   on('[data-sharepng]', () => savePNG(IPOS[state.ipo], true));
+  if (state.screen === 'share') showStoryPreview(IPOS[state.ipo]);
   on('[data-buyfund]', b => startBuy({screen:'fundbuy', fund:b.dataset.buyfund, famt:null, fdone:0, back:{screen:'fund', fund:b.dataset.buyfund}}));
   on('[data-buygold]', () => startBuy({screen:'goldbuy', gamt:null, gdone:null, back:{screen:'market', mt:'gold'}}));
   on('[data-goopen]', () => go({screen:'open', back:{screen:state.screen, pf:state.pf}}));
@@ -396,7 +465,7 @@ function bindPort(app){
   on('[data-jans]', b => { const j = journal(); j[+b.dataset.jans].ans = b.dataset.v; saveJournal(); rerender(true); toast(b.dataset.v === 'ยังจริงอยู่' ? 'บันทึกแล้ว ถือต่อด้วยเหตุผลเดิม' : 'บันทึกแล้ว ลองเปิดการ์ดดูว่ามีอะไรเปลี่ยน'); });
   on('[data-qa]', b => { state.qa = +b.dataset.qa; rerender(true); });
   on('[data-qnext]', () => { state.qi = (state.qi || 0) + 1; state.qa = null; if (state.qi >= QUIZ.length) LS.set('trinity.quiz.v1', true); rerender(); });
-  on('[data-quizgo]', () => { const n = state.quizNext; state.quizNext = null; if (n && n.buyStock) openBuy(n.id, n.from, n.reel, 'l'); else if (n) go(n); else goBack(); });
+  on('[data-quizgo]', () => { const n = state.quizNext; state.quizNext = null; NAV.mode = n ? 'replace' : null; if (n && n.buyStock) openBuy(n.id, n.from, n.reel, 'l'); else if (n) go(n); else goBack(); });
   const sel = document.getElementById('cmpsel'); if (sel) sel.addEventListener('change', () => { state.cmpB = sel.value; rerender(true); });
   if (state.screen === 'fundbuy') bindFundBuy(app);
   if (state.screen === 'goldbuy') bindGoldBuy(app);
