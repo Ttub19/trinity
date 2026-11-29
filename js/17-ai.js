@@ -25,7 +25,8 @@ function ai(ipo){
     <div class="chat" id="chatlog">${log.map(bubbleHTML).join('')}</div>
     <div class="suggest">${(SUGGEST[ipo.id] || SUGGEST_DEFAULT).map(q => `<button type="button" data-ask="${esc(q)}">${esc(q)}</button>`).join('')}</div>
     <form class="composer" id="askform"><input id="askinput" aria-label="พิมพ์คำถาม" placeholder="ถามเรื่อง ${esc(ipo.brand)} ได้เลย" autocomplete="off"><button class="btn" type="submit" aria-label="ส่งคำถาม"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 14.5V3.5M4 8.5l5-5 5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></form>
-    <div class="offline" id="aistatus"></div>`;
+    <div class="offline" id="aistatus"></div>
+    ${typeof icLine === 'function' ? icLine() : ''}`;
 }
 
 /* ================= AI =================

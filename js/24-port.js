@@ -278,7 +278,23 @@ function openScreen(){
     <ol class="steps2"><li><b>บัตรประชาชน</b><span>อายุ 20 ปีขึ้นไป ถ้าต่ำกว่านั้นต้องให้ผู้ปกครองยินยอม</span></li><li><b>บัญชีธนาคารชื่อตัวเอง</b><span>ไว้ตัดเงินตอนซื้อ และรับเงินตอนขายหรือได้ปันผล</span></li><li><b>แบบประเมินความเสี่ยง (Suitability Test)</b><span>ตามที่ ก.ล.ต. กำหนด ช่วยบอกว่าการลงทุนแบบไหนเหมาะกับเรา</span></li></ol>
     <p class="small muted" style="margin:0 20px">ขั้นตอนจริงเป็นไปตามที่ บล.ทรีนีตี้ กำหนด · พอร์ตจำลองในแอปไม่ย้ายไปบัญชีจริง</p>
     <div class="card warnbox"><b>ยังไม่ต้องรีบ</b> ฝึกในแอปต่อได้ไม่จำกัด เงินจริงควรเป็นเงินที่ไม่ต้องใช้ในเร็วๆ นี้</div>
+    ${icCard()}
     <div class="openbtns">${ok ? `<a class="btn" href="https://www.trinitythai.com/" target="_blank" rel="noopener">ไปเว็บ บล.ทรีนีตี้</a>` : `<button class="btn" type="button" disabled>ปลดล็อกเมื่อฝึกครบ</button>`}<button class="ghostbtn" type="button" data-goto="home">ฝึกในแอปต่อ</button></div></div>`;
+}
+
+/* ---------- hand-off to a licensed investment consultant (IC) at Trinity ----------
+   The app teaches; personal buy/sell advice must come from a licensed IC. In the demo this only
+   opens Trinity's official website in a new tab: no call, no form, nothing sent from the app. */
+const IC_URL = 'https://www.trinitythai.com/';
+const EXT_SVG = '<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M5.5 3H3v8h8V8.5M8 3h3v3M11 3L6.5 7.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function icCard(){
+  return `<div class="card iccard"><b>อยากได้คำแนะนำที่ดูจากเป้าหมายของคุณเอง</b>
+    <p>น้องฮูกสอนวิธีอ่านหุ้นได้ แต่บอกไม่ได้ว่าควรซื้อหรือขาย คำแนะนำแบบนั้นต้องมาจากผู้แนะนำการลงทุน (IC) ที่มีใบอนุญาตจาก ก.ล.ต.</p>
+    <a class="ghostbtn" href="${IC_URL}" target="_blank" rel="noopener">ไปเว็บ บล.ทรีนีตี้ ${EXT_SVG}</a>
+    <small>ไปที่เว็บไซต์ บล.ทรีนีตี้ เพื่อนัดคุยกับผู้แนะนำการลงทุนที่มีใบอนุญาต ในเว็บเลือก "เปิดบัญชี" แบบผ่านเจ้าหน้าที่การตลาด</small></div>`;
+}
+function icLine(){
+  return `<a class="icline" href="${IC_URL}" target="_blank" rel="noopener">อยากได้คำแนะนำเฉพาะตัว คุยกับ IC ของ บล.ทรีนีตี้ ${EXT_SVG}</a>`;
 }
 
 /* ---------- compare two stocks ---------- */
@@ -314,7 +330,7 @@ function compareScreen(){
 function shareScreen(ipo){
   return pageTop('แชร์การ์ด') + `<div class="sharew">
     <div class="storyprev sp-img"><img id="storyimg" alt="ตัวอย่างรูปการ์ด ${ipo.ticker} สำหรับ Story: บริษัททำอะไร ตัวเลขหลัก กำไรย้อนหลัง เรื่องที่ต้องระวัง จุดแข็ง และผู้ถือหุ้นใหญ่" width="252" height="448"><span class="sp-load">กำลังสร้างรูป…</span></div>
-    <p class="small muted" style="text-align:center;margin:12px 20px 0">รูปขนาด Story 9:16 · ไม่มีข้อมูลพอร์ตหรือยอดเงินของคุณ</p>
+    <p class="small muted" style="text-align:center;margin:12px 20px 0">รูปขนาด Story 9:16 ไม่มีข้อมูลพอร์ตหรือยอดเงินของคุณ</p>
     <div class="openbtns"><button class="ghostbtn" type="button" data-savepng>บันทึกรูป</button><button class="btn" type="button" data-sharepng>แชร์ไป Story</button></div></div>`;
 }
 /* show the real PNG as the preview, so what you see is exactly what gets saved */
@@ -366,7 +382,7 @@ async function storyPNG(ipo){
   /* key numbers 2×2 */
   const q = LIVE.th[ipo.ticker] || {}, f = ipo.fin, n = f.profit.length, last = f.profit[n - 1], prev = n > 1 ? f.profit[n - 2] : null, g = prev ? (last / prev - 1) * 100 : null;
   const tiles = [
-    ['ราคา ณ วันที่ดึงข้อมูล', q.l ? `${nf(q.l)} บาท` : 'ไม่มีข้อมูล', null],
+    [`ราคา ณ ${LIVE.asof.split(' ').slice(0, 3).join(' ')}`, q.l ? `${nf(q.l)} บาท` : 'ไม่มีข้อมูล', null],
     ['P/E ราคาเทียบกำไร', q.pe ? `${nf(q.pe)} เท่า` : 'ไม่มีข้อมูล', null],
     ['ปันผลตอบแทนต่อปี', q.dy ? `${nf(q.dy)}%` : 'ไม่มีข้อมูล', null],
     [`${f.title || 'กำไรสุทธิ'} ${f.labels[n - 1]}`, `${f.est && f.est.includes(n - 1) ? '≈' : ''}${fmt(last)} ลบ.`, g === null ? null : [`${g > 0 ? '+' : ''}${nf(g, 1)}% จากปีก่อน`, g < 0 ? CRIT : GOOD]]
@@ -397,7 +413,7 @@ async function storyPNG(ipo){
 
   /* what to watch out for, then strengths */
   const nf6 = foundCount(ipo), hd = typeof HOLDERS !== 'undefined' && HOLDERS[ipo.id], BOTTOM = H - 344 - (hd ? 142 : 0);
-  y += 62; label(nf6 ? `เรื่องที่ต้องระวัง · เจอ ${nf6} จาก 6 เรื่องที่ตรวจ` : 'เรื่องที่ต้องระวัง · ตรวจ 6 เรื่อง ยังไม่เจอในข้อมูลชุดนี้', y); y += 18;
+  y += 62; label(nf6 ? `เรื่องที่ต้องระวัง (เจอ ${nf6} จาก 6 เรื่องที่ตรวจ)` : `เรื่องที่ต้องระวัง (ตรวจ 6 เรื่อง ยังไม่เจอใน${ipo.when})`, y); y += 18;
   const risk = ipo.signals.length ? [] : [['!', 'ราคาหุ้นขึ้นลงได้ ลงทุนแล้วขาดทุนได้', WARN]];
   const items = [...ipo.signals.slice(0, 2).map(s => ['!', s.title, s.level === 'crit' ? CRIT : WARN]), ...risk, ...ipo.strengths.slice(0, 4 - Math.min(2, Math.max(1, ipo.signals.length))).map(t => ['+', t, GOOD])];
   let shownStrong = false;
@@ -412,7 +428,7 @@ async function storyPNG(ipo){
 
   /* top shareholder */
   if (hd){
-    y += 66; label(`ผู้ถือหุ้นใหญ่อันดับ 1 · ณ ${hd.asof}`, y); y += 50; x.font = font(600, 34);
+    y += 66; label(`ผู้ถือหุ้นใหญ่อันดับ 1 (ข้อมูล ${hd.asof})`, y); y += 50; x.font = font(600, 34);
     text(clampLines(x, `${hd.list[0][0]} ${nf(hd.list[0][1])}%`, CW, 1)[0], L, y, 600, 34, INK);
   }
 
@@ -420,7 +436,7 @@ async function storyPNG(ipo){
   x.fillStyle = '#EEEEEA'; x.fillRect(L, H - 300, CW, 2);
   if (o) x.drawImage(o, L, H - 270, 96, 96);
   x.font = font(600, 28); clampLines(x, 'ข้อมูลเพื่อการเรียนรู้ ไม่ใช่คำแนะนำให้ซื้อหรือขาย ตรวจข้อมูลล่าสุดที่ set.or.th', CW - 120, 2).forEach((l, i) => text(l, L + 120, H - 234 + i * 38, 600, 28, INK));
-  x.font = font(500, 24); clampLines(x, `ราคา P/E ปันผล จาก SET ณ ${LIVE.asof} · งบจาก ${f.src.split(' (')[0]}`, CW - 120, 2).forEach((l, i) => text(l, L + 120, H - 148 + i * 34, 500, 24, MUTE));
+  x.font = font(500, 24); clampLines(x, `ราคา P/E และปันผลจาก SET ณ ${LIVE.asof} ส่วนงบจาก ${f.src.split(' (')[0]}`, CW - 120, 2).forEach((l, i) => text(l, L + 120, H - 148 + i * 34, 500, 24, MUTE));
   return new Promise(r => c.toBlob(r, 'image/png'));
 }
 async function savePNG(ipo, share){
