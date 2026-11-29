@@ -350,5 +350,6 @@ a{color:var(--ink)}
 .iccard p{margin:0;font-size:13.5px;line-height:1.55;color:inherit;opacity:.85}
 .iccard .ghostbtn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;text-decoration:none}
 .iccard small{font-size:12px;line-height:1.5;color:var(--muted,#6E6E6A)}
-.icline{display:block;min-height:40px;padding:10px 16px;font-size:12.5px;color:var(--muted,#6E6E6A);text-decoration:underline;text-underline-offset:3px;text-align:center}
-.icline svg{display:inline;vertical-align:-2px;margin-left:2px}
+.icline{display:flex;align-items:center;gap:8px;margin:4px 16px 8px;min-height:44px;padding:8px 14px;border:1px solid var(--line-2,#E2E2DE);border-radius:14px;font-size:13px;line-height:1.4;color:var(--ink);text-decoration:none;background:var(--surface)}
+.icline span{flex:1}.icline b{font-weight:700}
+.icline svg{flex:none}

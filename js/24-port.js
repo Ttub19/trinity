@@ -294,7 +294,7 @@ function icCard(){
     <small>ไปที่เว็บไซต์ บล.ทรีนีตี้ เพื่อนัดคุยกับผู้แนะนำการลงทุนที่มีใบอนุญาต ในเว็บเลือก "เปิดบัญชี" แบบผ่านเจ้าหน้าที่การตลาด</small></div>`;
 }
 function icLine(){
-  return `<a class="icline" href="${IC_URL}" target="_blank" rel="noopener">อยากได้คำแนะนำเฉพาะตัว คุยกับ IC ของ บล.ทรีนีตี้ ${EXT_SVG}</a>`;
+  return `<a class="icline" href="${IC_URL}" target="_blank" rel="noopener"><svg width="16" height="16" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="7.5" r="3.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 18.5c.8-3.4 3.6-5.5 7-5.5s6.2 2.1 7 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>อยากได้คำแนะนำเฉพาะตัว <b>คุยกับผู้เชี่ยวชาญ (IC)</b></span>${EXT_SVG}</a>`;
 }
 
 /* ---------- compare two stocks ---------- */
@@ -466,6 +466,7 @@ function bindPort(app){
   if (state.screen === 'share') showStoryPreview(IPOS[state.ipo]);
   on('[data-buyfund]', b => startBuy({screen:'fundbuy', fund:b.dataset.buyfund, famt:null, fdone:0, back:{screen:'fund', fund:b.dataset.buyfund}}));
   on('[data-buygold]', () => startBuy({screen:'goldbuy', gamt:null, gdone:null, back:{screen:'market', mt:'gold'}}));
+  on('[data-icweb]', () => window.open(IC_URL, '_blank', 'noopener'));
   on('[data-goopen]', () => go({screen:'open', back:{screen:state.screen, pf:state.pf}}));
   on('[data-gojournal]', () => go({screen:'journal', jdemo:false, back:{screen:state.screen, pf:state.pf}}));
   on('[data-jump]', b => { const el = document.getElementById(b.dataset.jump); if (el) el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block:'start'}); });
