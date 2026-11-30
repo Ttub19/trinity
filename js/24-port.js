@@ -276,10 +276,10 @@ function openScreen(){
       <ul class="small"><li class="${n >= 3 ? 'y' : ''}">ซื้อจำลอง ${n}/3 ครั้ง</li><li class="${q ? 'y' : ''}">ผ่านด่านมือใหม่ ${q ? '✓' : ''}</li></ul></div></div>
     <h3 class="fh">เปิดบัญชีหุ้นจริงต้องมีอะไร</h3>
     <ol class="steps2"><li><b>บัตรประชาชน</b><span>อายุ 20 ปีขึ้นไป ถ้าต่ำกว่านั้นต้องให้ผู้ปกครองยินยอม</span></li><li><b>บัญชีธนาคารชื่อตัวเอง</b><span>ไว้ตัดเงินตอนซื้อ และรับเงินตอนขายหรือได้ปันผล</span></li><li><b>แบบประเมินความเสี่ยง (Suitability Test)</b><span>ตามที่ ก.ล.ต. กำหนด ช่วยบอกว่าการลงทุนแบบไหนเหมาะกับเรา</span></li></ol>
-    <p class="small muted" style="margin:0 20px">ขั้นตอนจริงเป็นไปตามที่ บล.ทรีนีตี้ กำหนด · พอร์ตจำลองในแอปไม่ย้ายไปบัญชีจริง</p>
+    <p class="small muted" style="margin:0 20px">ขั้นตอนจริงเป็นไปตามที่ <span class="nw">บล.ทรีนีตี้</span> กำหนด · พอร์ตจำลองในแอปไม่ย้ายไปบัญชีจริง</p>
     <div class="card warnbox"><b>ยังไม่ต้องรีบ</b> ฝึกในแอปต่อได้ไม่จำกัด เงินจริงควรเป็นเงินที่ไม่ต้องใช้ในเร็วๆ นี้</div>
     ${icCard()}
-    <div class="openbtns">${ok ? `<a class="btn" href="https://www.trinitythai.com/" target="_blank" rel="noopener">ไปเว็บ บล.ทรีนีตี้</a>` : `<button class="btn" type="button" disabled>ปลดล็อกเมื่อฝึกครบ</button>`}<button class="ghostbtn" type="button" data-goto="home">ฝึกในแอปต่อ</button></div></div>`;
+    <div class="openbtns">${ok ? `<a class="btn" href="https://www.trinitythai.com/" target="_blank" rel="noopener">ไปเว็บ <span class="nw">บล.ทรีนีตี้</span></a>` : `<button class="btn" type="button" disabled>ปลดล็อกเมื่อฝึกครบ</button>`}<button class="ghostbtn" type="button" data-goto="home">ฝึกในแอปต่อ</button></div></div>`;
 }
 
 /* ---------- hand-off to a licensed investment consultant (IC) at Trinity ----------
@@ -290,8 +290,8 @@ const EXT_SVG = '<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="tr
 function icCard(){
   return `<div class="card iccard"><b>อยากได้คำแนะนำที่ดูจากเป้าหมายของคุณเอง</b>
     <p>น้องฮูกสอนวิธีอ่านหุ้นได้ แต่บอกไม่ได้ว่าควรซื้อหรือขาย คำแนะนำแบบนั้นต้องมาจากผู้แนะนำการลงทุน (IC) ที่มีใบอนุญาตจาก ก.ล.ต.</p>
-    <a class="ghostbtn" href="${IC_URL}" target="_blank" rel="noopener">ไปเว็บ บล.ทรีนีตี้ ${EXT_SVG}</a>
-    <small>ไปที่เว็บไซต์ บล.ทรีนีตี้ เพื่อนัดคุยกับผู้แนะนำการลงทุนที่มีใบอนุญาต ในเว็บเลือก "เปิดบัญชี" แบบผ่านเจ้าหน้าที่การตลาด</small></div>`;
+    <a class="ghostbtn" href="${IC_URL}" target="_blank" rel="noopener">ไปเว็บ <span class="nw">บล.ทรีนีตี้</span> ${EXT_SVG}</a>
+    <small>ไปที่เว็บไซต์ <span class="nw">บล.ทรีนีตี้</span> เพื่อนัดคุยกับผู้แนะนำการลงทุนที่มีใบอนุญาต ในเว็บเลือก "เปิดบัญชี" แบบผ่านเจ้าหน้าที่การตลาด</small></div>`;
 }
 function icLine(){
   return `<a class="icline" href="${IC_URL}" target="_blank" rel="noopener"><svg width="16" height="16" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="7.5" r="3.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 18.5c.8-3.4 3.6-5.5 7-5.5s6.2 2.1 7 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>อยากได้คำแนะนำเฉพาะตัว <b>คุยกับผู้เชี่ยวชาญ (IC)</b></span>${EXT_SVG}</a>`;
@@ -307,7 +307,7 @@ function cmpCol(s){
     price: q.l ? `${nf(q.l)} <small>${q.p > 0 ? '+' : ''}${nf(q.p)}%</small>` : nf(s.simPrice),
     pe: q.pe ? nf(q.pe) + ' เท่า' : '<span class="st st-na">ไม่มีข้อมูล</span>',
     dy: q.dy ? nf(q.dy) + '%' : '<span class="st st-na">ไม่มีข้อมูล</span>',
-    profit: `${f.est && f.est.includes(n - 1) ? '≈' : ''}${fmt(last)} ลบ.<br><small>${f.title || 'กำไรสุทธิ'} ${f.labels[n - 1]}</small>`,
+    profit: `${f.est && f.est.includes(n - 1) ? '≈' : ''}${fmt(last)} ล้านบาท<br><small>${f.title || 'กำไรสุทธิ'} ${f.labels[n - 1]}</small>`,
     growth: g === null ? '<span class="st st-na">ไม่มีปีก่อนให้เทียบ</span>' : `<span class="st st-${g < 0 ? 'crit' : 'good'}">${g > 0 ? '+' : ''}${nf(g, 1)}%</span>`,
     found: `<b>${foundCount(s)}</b> จาก 6`,
     swing: st('swing'), debt: st('debt'), oneoff: st('oneoff'), ix,
@@ -385,7 +385,7 @@ async function storyPNG(ipo){
     [`ราคา ณ ${LIVE.asof.split(' ').slice(0, 3).join(' ')}`, q.l ? `${nf(q.l)} บาท` : 'ไม่มีข้อมูล', null],
     ['P/E ราคาเทียบกำไร', q.pe ? `${nf(q.pe)} เท่า` : 'ไม่มีข้อมูล', null],
     ['ปันผลตอบแทนต่อปี', q.dy ? `${nf(q.dy)}%` : 'ไม่มีข้อมูล', null],
-    [`${f.title || 'กำไรสุทธิ'} ${f.labels[n - 1]}`, `${f.est && f.est.includes(n - 1) ? '≈' : ''}${fmt(last)} ลบ.`, g === null ? null : [`${g > 0 ? '+' : ''}${nf(g, 1)}% จากปีก่อน`, g < 0 ? CRIT : GOOD]]
+    [`${f.title || 'กำไรสุทธิ'} ${f.labels[n - 1]}`, `${f.est && f.est.includes(n - 1) ? '≈' : ''}${fmt(last)} ล้านบาท`, g === null ? null : [`${g > 0 ? '+' : ''}${nf(g, 1)}% จากปีก่อน`, g < 0 ? CRIT : GOOD]]
   ];
   y += 14; const tw = (CW - 20) / 2, th = 140;
   tiles.forEach(([k, v, sub], i) => {
@@ -466,6 +466,7 @@ function bindPort(app){
   if (state.screen === 'share') showStoryPreview(IPOS[state.ipo]);
   on('[data-buyfund]', b => startBuy({screen:'fundbuy', fund:b.dataset.buyfund, famt:null, fdone:0, back:{screen:'fund', fund:b.dataset.buyfund}}));
   on('[data-buygold]', () => startBuy({screen:'goldbuy', gamt:null, gdone:null, back:{screen:'market', mt:'gold'}}));
+  on('[data-more]', (b) => { const t = document.getElementById(b.dataset.more); if (!t) return; const open = t.classList.toggle('open'); b.setAttribute('aria-expanded', open); b.textContent = open ? 'ย่อสรุป' : 'อ่านสรุปเต็ม'; });
   on('[data-icweb]', () => window.open(IC_URL, '_blank', 'noopener'));
   on('[data-goopen]', () => go({screen:'open', back:{screen:state.screen, pf:state.pf}}));
   on('[data-gojournal]', () => go({screen:'journal', jdemo:false, back:{screen:state.screen, pf:state.pf}}));

@@ -16,14 +16,14 @@ function idxCard(k, big){
 }
 function moverRow([s, last, p, v]){
   const own = Object.values(IPOS).find(x => x.ticker === s);
-  return qrow({sym:s, mkt:'TH', sub:(v ? 'มูลค่า ' + nf(v, 0) + ' ลบ.' : own ? own.brand.split(' · ')[0] : LIVE.names[s] || 'หุ้นใน SET100'), p, last, cur:'THB', open:own ? own.id : null});
+  return qrow({sym:s, mkt:'TH', sub:(v ? 'มูลค่า ' + nf(v, 0) + ' ล้านบาท' : own ? own.brand.split(' · ')[0] : LIVE.names[s] || 'หุ้นใน SET100'), p, last, cur:'THB', open:own ? own.id : null});
 }
 
 /* popular: ranked by today's traded value on SET (real snapshot), among the stocks Trinity 2.0 covers */
 function popularOwly(){ return Object.values(IPOS).filter(s => LIVE.th[s.ticker]).sort((a, b) => LIVE.th[b.ticker].v - LIVE.th[a.ticker].v); }
 function popRow(s, i){
   const q = LIVE.th[s.ticker];
-  return qrow({sym:s.ticker, mkt:'TH', sub:s.brand.split(' · ')[0], sub2:'มูลค่า ' + nf(q.v, 0) + ' ลบ.', p:q.p, last:q.l, cur:'THB', open:s.id, pre:`<span class="rank r${i + 1}">${i + 1}</span>`});
+  return qrow({sym:s.ticker, mkt:'TH', sub:s.brand.split(' · ')[0], sub2:'มูลค่า ' + nf(q.v, 0) + ' ล้านบาท', p:q.p, last:q.l, cur:'THB', open:s.id, pre:`<span class="rank r${i + 1}">${i + 1}</span>`});
 }
 function recTab(){
   const pops = popularOwly().slice(0, 5);
@@ -31,7 +31,7 @@ function recTab(){
   const play = '<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><rect x="3.5" y="3" width="13" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8.5 7.5l4 2.5-4 2.5z" fill="currentColor"/></svg>';
   return `<div class="sec-title" style="margin-top:6px"><h2>หุ้นยอดนิยมวันนี้</h2><em>แบรนด์ที่ Trinity 2.0 อ่านให้</em></div>
     <div class="slist">${pops.map(popRow).join('')}</div>
-    <p class="asof" style="margin-top:8px">จัดอันดับจากมูลค่าซื้อขายล่าสุด (ลบ. = ล้านบาท) ณ ${LIVE.asof} ไม่ใช่จำนวนคนเปิดดูในแอป เดโมนี้ยังไม่มีข้อมูลจากผู้ใช้จริง</p>
+    <p class="asof" style="margin-top:8px">จัดอันดับจากมูลค่าซื้อขายล่าสุด (ล้านบาท = ล้านบาท) ณ ${LIVE.asof} ไม่ใช่จำนวนคนเปิดดูในแอป เดโมนี้ยังไม่มีข้อมูลจากผู้ใช้จริง</p>
     <div class="sec-title"><h2>ตลาดคึกคักสุดวันนี้</h2><em>มูลค่าซื้อขายสูงสุดใน SET100</em></div><div class="slist">${LIVE.val.map(moverRow).join('')}</div>
     ${closing.length ? `<div class="sec-title"><h2>กองทุนใกล้ปิดขาย</h2><em>ภายใน 3 วัน</em></div><div class="slist">${closing.map(fundRow).join('')}</div>
     <button class="textbtn" type="button" data-gofunds="all" style="margin:8px 20px 0">ดูกองทุนทั้งหมด</button>` : ''}

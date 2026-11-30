@@ -5,7 +5,7 @@
   const fab = document.getElementById('aibar');
   const screen = document.querySelector('.screen');
   if (!fab || !screen) return;
-  const KEY = 'owly.fab', SIZE = 60, EDGE = 10;
+  const KEY = 'owly.fab', SIZE = 48, EDGE = 10;
   let pos = {side:'right', y:1, tuck:false};
   try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && (s.side === 'left' || s.side === 'right') && s.y >= 0 && s.y <= 1) pos = {side:s.side, y:s.y, tuck:!!s.tuck}; } catch(e){}
   let peek = false, peekT = 0;

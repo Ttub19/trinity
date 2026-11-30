@@ -3,17 +3,17 @@ function ring(ipo, size){
   const r = size * 0.38, c = size / 2, C = 2 * Math.PI * r, seg = C / 6, gap = size > 60 ? 6 : 4;
   const col = {crit:'var(--crit)', warn:'var(--warn-fill)', ok:'var(--good)', na:'var(--na)'};
   const found = CHECKS.filter(k => ['crit','warn'].includes(ipo.checks[k.key])).length;
-  let s = `<svg class="ring" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" role="img" aria-label="พบสัญญาณเตือน ${found} จาก 6 เรื่อง">`;
+  let s = `<svg class="ring" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" role="img" aria-label="มี ${found} เรื่องต้องระวัง จาก 6 เรื่องที่ตรวจ">`;
   CHECKS.forEach((k, i) => {
     s += `<circle cx="${c}" cy="${c}" r="${r}" fill="none" stroke="${col[ipo.checks[k.key]]}" stroke-width="${size * 0.11}" stroke-dasharray="${seg - gap} ${C - seg + gap}" stroke-dashoffset="${-i * seg}" transform="rotate(-90 ${c} ${c})" stroke-linecap="butt"/>`;
   });
-  s += `<text x="${c}" y="${c + size * 0.08}" text-anchor="middle" font-size="${size * 0.26}" font-weight="700" fill="var(--ink)">${found}<tspan font-size="${Math.max(11, size * 0.17)}" fill="var(--muted)">/6</tspan></text></svg>`;
+  s += `<text x="${c}" y="${c + size * 0.08}" text-anchor="middle" font-size="${size * 0.26}" font-weight="700" fill="var(--ink)">${found}</text></svg>`;
   return s;
 }
 function foundCount(ipo){ return CHECKS.filter(k => ['crit','warn'].includes(ipo.checks[k.key])).length; }
 function levelChip(ipo){
   const n = foundCount(ipo), crit = Object.values(ipo.checks).includes('crit');
-  return `<span class="chip ${n === 0 ? 'c-good' : crit ? 'c-crit' : 'c-warn'}">${n ? 'พบ ' + n + ' สัญญาณ' : 'ไม่พบสัญญาณ'}</span>`;
+  return `<span class="chip ${n === 0 ? 'c-good' : crit ? 'c-crit' : 'c-warn'}">${n ? 'พบ ' + n + ' สัญญาณ' : 'ยังไม่เจอเรื่องต้องระวัง'}</span>`;
 }
 
 function bars(ipo){
@@ -54,7 +54,7 @@ function bars(ipo){
 /* ================= shared pieces: rows, header, wallet ================= */
 const TRI = {up:'<svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M5 1.5L9 8H1z" fill="currentColor"/></svg>', down:'<svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M5 8.5L1 2h8z" fill="currentColor"/></svg>', flat:'<svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 5h7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>'};
 const CHEV = '<svg class="chev" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M5 2.5L9.5 7 5 11.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-const flag = k => `<i class="flag ${k.toLowerCase()}" role="img" aria-label="${k === 'TH' ? 'ไทย' : 'สหรัฐฯ'}"></i>`;
+const flag = k => k === 'TH' ? '' : `<i class="flag ${k.toLowerCase()}" role="img" aria-label="${k === 'TH' ? 'ไทย' : 'สหรัฐฯ'}"></i>`;
 function chgHTML(p){
   const k = p > 0.004 ? 'up' : p < -0.004 ? 'down' : 'flat';
   return `<span class="chg ${k}" aria-label="${k === 'up' ? 'เพิ่มขึ้น' : k === 'down' ? 'ลดลง' : 'ไม่เปลี่ยน'} ${nf(Math.abs(p))} เปอร์เซ็นต์">${TRI[k]}<span class="num">${nf(Math.abs(p))} %</span></span>`;
@@ -70,7 +70,7 @@ function qrow({sym, mkt, sub, sub2, p, last, cur, open, badge, pre}){
 }
 function stockRow(id){
   const s = IPOS[id], q = LIVE.th[s.ticker], n = foundCount(s), crit = Object.values(s.checks).includes('crit');
-  const badge = `<span class="sgn ${n === 0 ? 'ok' : crit ? 'crit' : 'warn'}">${n ? 'ควรรู้ ' + n : 'ไม่พบ'}</span>`;
+  const badge = `<span class="sgn ${n === 0 ? 'ok' : crit ? 'crit' : 'warn'}">${n ? 'ควรรู้ ' + n : 'ควรรู้ 0'}</span>`;
   const sub = s.brand.split(' · ')[0];
   const html = q ? qrow({sym:s.ticker, mkt:'TH', sub, p:q.p, last:q.l, cur:'THB', open:id, badge}) : qrow({sym:s.ticker, mkt:'TH', sub, p:0, last:s.simPrice, cur:'THB', open:id, badge});
   return html.replace('class="srow"', `class="srow" data-cat="${s.cat}"`);

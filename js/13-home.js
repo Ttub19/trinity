@@ -6,7 +6,7 @@ function tileHTML(ipo){
     <span class="tile-top">${ring(ipo, 40)}<span class="tick">${ipo.ticker}</span></span>
     <b>${esc(ipo.brand)}</b>
     <span class="tile-what">${esc(ipo.sector)}</span>
-    <span class="tile-flag ${tone}"><i></i>${n ? 'ควรรู้ ' + n + ' เรื่อง' : 'ไม่พบเรื่องต้องระวัง'}</span>
+    <span class="tile-flag ${tone}"><i></i>${n ? 'ควรรู้ ' + n + ' เรื่อง' : 'ยังไม่เจอเรื่องต้องระวัง'}</span>
   </button>`;
 }
 function home(){
@@ -20,16 +20,15 @@ function home(){
       <div class="search"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="8" cy="8" r="5.6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12.3 12.3L16 16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input id="find" type="search" aria-label="ค้นหาด้วยชื่อแบรนด์หรือชื่อหุ้น" placeholder="ลองพิมพ์ เซเว่น, AIS, คาเฟ่อเมซอน" autocomplete="off" aria-controls="findres"></div><div class="findres" id="findres" aria-live="polite" hidden></div>
       <div class="brands">${pick.map(id => `<button type="button" data-open="${id}">${esc(IPOS[id].brand.split(' · ')[0])}<b>${IPOS[id].ticker}</b></button>`).join('')}</div>
     </section>
-    <div class="sec-title"><h2>หุ้นยอดนิยมวันนี้</h2><button class="textbtn" type="button" data-mkt-rec>ดูทั้งหมด</button></div>
-    <div class="slist">${popularOwly().slice(0, 3).map(popRow).join('')}</div>
     <div class="sec-title"><h2>หุ้นของแบรนด์ดัง</h2><em>${ids.length} ตัว · งบจริงปี 2568</em></div>
     <div class="cats" role="group" aria-label="กรองตามหมวด">${CATS.map(([k, l], i) => `<button type="button" data-cat-btn="${k}" aria-pressed="${i === 0}">${l}</button>`).join('')}<button type="button" data-cat-btn="watch" aria-pressed="false">★ ที่ติดตาม${state.watchS.length ? ' ' + state.watchS.length : ''}</button></div>
+    <p class="sgnkey"><span class="sgn ok">ควรรู้ 0</span> ยังไม่เจอ <span class="sgn warn">ควรรู้ 2</span> มีเรื่องควรระวัง <span class="sgn crit">ควรรู้ 2</span> มีเรื่องรุนแรง</p>
     <p class="asof">${typeof srcLine === "function" ? srcLine() : `ราคา ณ ${LIVE.asof} · สแนปช็อตจาก SET ไม่ใช่เรียลไทม์`}</p>
     <div class="slist" id="stocklist">${ids.map(stockRow).join('')}</div>
     <div class="noresult" id="noresult" hidden>ยังไม่มีหุ้นนี้ในเดโม ลองพิมพ์ชื่อแบรนด์อื่น</div>
     <div class="sec-title"><h2>ศัพท์หุ้นใน 10 วิ</h2><em>แตะเพื่ออ่าน</em></div>
     <div class="group gloss">${GLOSS.map(([t, hint, body]) => `<details><summary>${esc(t)} <span>${esc(hint)}</span></summary><p>${esc(body)}</p></details>`).join('')}</div>
-    <p class="disclaimer">วงแหวน 6 ช่องคือ 6 เรื่องที่ Trinity 2.0 ตรวจจากงบและข่าวที่เผยแพร่ การ์ดเป็นข้อมูลประกอบการตัดสินใจ ไม่ใช่คำแนะนำการลงทุน</p>`;
+    <p class="disclaimer">ป้าย "ควรรู้" นับจาก 6 เรื่องที่ Trinity 2.0 ตรวจจากงบและข่าวที่เผยแพร่ (ดูวงแหวนเต็มในการ์ดหุ้นแต่ละตัว) การ์ดเป็นข้อมูลประกอบการตัดสินใจ ไม่ใช่คำแนะนำการลงทุน</p>`;
 }
 
 
@@ -38,7 +37,7 @@ function home(){
 function bannerHTML(){
   const q = quizPassed();
   const slides = [
-    {cls:'bn-owl', img:OWL, k:'คลิปสั้น · มีเสียง', t:'น้องฮูกสรุปบทวิเคราะห์ PTT', d:'ฟังจบใน 1 นาที จากบทวิเคราะห์ บล.ทรีนีตี้', cta:'ดูคลิป', attr:'data-reelof="news-intro"'},
+    {cls:'bn-owl', img:OWL, k:'คลิปสั้น · มีเสียง', t:'น้องฮูกสรุปบทวิเคราะห์ PTT', d:'ฟังจบใน 1 นาที จากบทวิเคราะห์ <span class="nw">บล.ทรีนีตี้</span>', cta:'ดูคลิป', attr:'data-reelof="news-intro"'},
     q ? {cls:'bn-quiz', img:OWL, k:'พร้อมแล้ว', t:'ผ่านด่านมือใหม่แล้ว ลองซื้อจำลองดู', d:'เริ่มจากหุ้นแบรนด์ที่ใช้ทุกวัน เงินจำลอง ไม่ใช่เงินจริง', cta:'เลือกหุ้น', attr:'data-jump="stocklist"'}
       : {cls:'bn-quiz', img:OWL, k:'มือใหม่เริ่มตรงนี้', t:'ด่านมือใหม่ 3 ข้อ ไม่ถึง 1 นาที', d:'ผ่านแล้วได้ป้ายติดโปรไฟล์ และซื้อจำลองได้', cta:'เริ่มเลย', attr:'data-goquiz'},
     {cls:'bn-cmp', img:OWL, k:'ฟีเจอร์ใหม่', t:'เทียบหุ้น 2 ตัว ทีละข้อ', d:'CBG กับ OSP ใครกำไรโต ใครหนี้น้อย ดูจากงบจริง', cta:'ลองเทียบ', attr:'data-gocmp="cbg"'}

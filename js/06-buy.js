@@ -44,7 +44,7 @@ function buyScreen(ipo){
       <div class="card">
         <div class="metric"><span>ราคา × จำนวน</span><b class="num" id="t-gross"></b></div>
         <div class="metric"><span>ค่าธรรมเนียมโดยประมาณ (จำลอง)</span><b class="num" id="t-fee"></b></div>
-        <div class="metric"><span><b>รวมที่ต้องจ่าย</b></span><b class="num" id="t-total" style="font-size:18px"></b></div>
+        <div class="metric"><span><b>รวมที่ต้องจ่าย</b></span><b class="num" id="t-total" style="font-size:20px"></b></div>
         <p class="hintline" style="margin-top:12px">งบลงทุนเดือนนี้ที่ตั้งไว้ ${fmt(BUDGET)} บาท (จำลอง)</p>
         <div class="budget" id="budget" role="img"><i></i></div>
         <p class="hintline" id="budgetnote"></p>
