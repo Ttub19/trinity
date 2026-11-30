@@ -80,6 +80,7 @@ function profileScreen(){
       ${mrow('chat', 'ถามน้องฮูก (AI)', 'ถามเรื่องหุ้น กองทุน และศัพท์การเงิน', '', 'data-askai')}
       ${mrow('person', 'คุยกับผู้เชี่ยวชาญ (IC)', 'ผู้แนะนำการลงทุนที่มีใบอนุญาตของ บล.ทรีนีตี้', typeof EXT_SVG === 'string' ? `<span class="mval">${EXT_SVG}</span>` : '', 'data-icweb aria-label="คุยกับผู้เชี่ยวชาญ (IC) เปิดเว็บ บล.ทรีนีตี้ในแท็บใหม่"')}
       ${mrow('audit', 'บันทึกการตอบของ AI', auditRead().rows.length + ' รายการ · ตรวจสอบย้อนหลังได้', '', 'data-pfgo="ailog"')}
+      ${mrow('quiz', 'วิธีใช้แอป', 'ดูทัวร์แนะนำแต่ละหน้าอีกครั้ง', '', 'data-tour')}
       ${mrow('info', 'เกี่ยวกับ Trinity 2.0 และข้อจำกัด', '', '', 'data-about')}
       <div class="about-box" id="aboutbox" hidden><p>Trinity 2.0 เป็นต้นแบบสำหรับ Trinity Securities Future Finance Innovation Hackathon 2026 การซื้อ การเติมเงิน และยอดเงินทั้งหมดเป็นการจำลอง ข้อมูลตลาดเป็น snapshot ที่ดึงมาตามเวลาที่ระบุในแต่ละหน้า และไม่ใช่คำแนะนำการลงทุน</p></div>
       ${mrow('reset', 'รีเซ็ตข้อมูลเดโม', 'ล้างยอดเงิน พอร์ต ประวัติ และรายการที่ติดตาม', '', 'data-reset')}</div>
