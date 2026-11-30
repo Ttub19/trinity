@@ -66,6 +66,11 @@ function thQuote(sym){
   const m = [...(LIVE.val || []), ...(LIVE.gain || []), ...(LIVE.lose || [])].find(r => r[0] === sym); if (!m) return null;
   const [, l, p, v] = m; return {l, p, c:l - l / (1 + p / 100), v:v || null, short:true};
 }
+const SGN_ICON = {
+  ok:'<svg class="sgi" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 5.2l2 2L8 3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  warn:'<svg class="sgi" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M5 1.2L9.2 8.6H.8z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><path d="M5 4v2" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>',
+  crit:'<svg class="sgi" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3.3.8h3.4l2.5 2.5v3.4L6.7 9.2H3.3L.8 6.7V3.3z" fill="currentColor"/><path d="M5 2.8v2.6" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/><circle cx="5" cy="7" r=".75" fill="#fff"/></svg>'
+};
 function qrow({sym, mkt, sub, sub2, p, last, cur, open, badge, pre}){
   const body = `
     <span class="sr-id"><b>${pre || ''}${esc(sym)}${badge || ''}</b><span class="sub">${flag(mkt)}<em>${esc(sub || mkt)}</em></span>${sub2 ? `<span class="sub2 num">${esc(sub2)}</span>` : ''}</span>
@@ -79,7 +84,9 @@ function qrow({sym, mkt, sub, sub2, p, last, cur, open, badge, pre}){
 }
 function stockRow(id){
   const s = IPOS[id], q = LIVE.th[s.ticker], n = foundCount(s), crit = Object.values(s.checks).includes('crit');
-  const badge = `<span class="sgn ${n === 0 ? 'ok' : crit ? 'crit' : 'warn'}">${n ? 'ควรรู้ ' + n : 'ควรรู้ 0'}</span>`;
+  const lv = n === 0 ? 'ok' : crit ? 'crit' : 'warn';
+  /* shape as well as colour, so the level reads without colour vision */
+  const badge = `<span class="sgn ${lv}">${SGN_ICON[lv]}ควรรู้ ${n}<span class="sr-only">${lv === 'ok' ? ' ยังไม่เจอเรื่องต้องระวัง' : lv === 'crit' ? ' มีเรื่องรุนแรง' : ' มีเรื่องควรระวัง'}</span></span>`;
   const sub = s.brand.split(' · ')[0];
   const html = q ? qrow({sym:s.ticker, mkt:'TH', sub, p:q.p, last:q.l, cur:'THB', open:id, badge}) : qrow({sym:s.ticker, mkt:'TH', sub, p:0, last:s.simPrice, cur:'THB', open:id, badge});
   return html.replace('class="srow"', `class="srow" data-cat="${s.cat}"`);

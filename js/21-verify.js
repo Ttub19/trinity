@@ -163,7 +163,7 @@ function adviceAnswer(ipo){
   const lines = [head, `ก่อนตัดสินใจ ลองดูจากการ์ด ${ipo.ticker} ก่อน:`];
   const cites = [];
   const add = (label, x) => { if (!x) return; cites.push(x); lines.push(`${lines.length - 1}. ${label}${x.text.replace(/^[^:]+:\s*/, '').split('. ')[0]} [${x.id}]`); };
-  if (warn.length) warn.slice(0, 2).forEach(x => add('เรื่องที่ต้องระวัง: ', x)); else lines.push('1. ยังไม่พบเรื่องที่ต้องระวังจากข้อมูลที่มี');
+  if (warn.length) warn.slice(0, 2).forEach(x => add('เรื่องที่ต้องระวัง: ', x)); else lines.push('1. ยังไม่เจอเรื่องที่ต้องระวังจากข้อมูลที่มี');
   add('จุดแข็ง: ', good);
   add('ถามตัวเองก่อน: ', ask);
   return {role:'assistant', content:lines.join('\n'), checked:{ok:true, rule:true, problems:[], cites:cites.map(x => ({id:x.id, text:x.text, src:x.src}))}};

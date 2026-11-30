@@ -93,7 +93,7 @@ function marketScreen(){
   }
   return `
     <div class="topband">${appbar()}
-      <section class="hero mhero" aria-label="ตลาดวันนี้"><h1>ตลาดวันนี้<br>ดูครบในที่เดียว</h1><img class="hero-owl" src="${OWL}" alt="" width="120" height="120"></section>
+      <section class="hero mhero" aria-label="ตลาดวันนี้"><h1>ตลาดวันนี้</h1><p>หุ้น ทอง ตราสารหนี้ และหุ้นต่างประเทศ ในที่เดียว</p></section>
     </div>
     <div class="seg fseg scroll"><div class="track" role="tablist" aria-label="ประเภทตลาด">${MKT_TABS.map(([k, l]) => `<button role="tab" type="button" data-mt="${k}" aria-selected="${mt === k}">${l}</button>`).join('')}</div></div>
     <div class="mbody">${body}</div>

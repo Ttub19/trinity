@@ -14,15 +14,14 @@ function home(){
   return `
     <header class="bhead"><span class="bbrand"><img src="${MARK}" alt="" width="34" height="34"><b class="wordmark">Trinity 2.0</b></span>
       <button class="profbtn" type="button" data-profile aria-label="เปิดโปรไฟล์ เติมเงิน และตั้งค่า เงินพร้อมลงทุน ${nf(walletState().bal)} บาท"><span class="av" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 22 22"><circle cx="11" cy="7.5" r="3.6" fill="currentColor"/><path d="M3.8 19c.6-4 3.5-6 7.2-6s6.6 2 7.2 6" fill="currentColor"/></svg></span><span class="who"><b class="num">฿${nf(walletState().bal)}</b></span></button></header>
-    ${bannerHTML()}
     <section class="hero bsearch" aria-label="ค้นหาหุ้นจากแบรนด์">
       <h1>หุ้นของแบรนด์ที่คุณใช้ทุกวัน</h1>
       <div class="search"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="8" cy="8" r="5.6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12.3 12.3L16 16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input id="find" type="search" aria-label="ค้นหาด้วยชื่อแบรนด์หรือชื่อหุ้น" placeholder="ลองพิมพ์ เซเว่น, AIS, คาเฟ่อเมซอน" autocomplete="off" aria-controls="findres"></div><div class="findres" id="findres" aria-live="polite" hidden></div>
-      <div class="brands">${pick.map(id => `<button type="button" data-open="${id}">${esc(IPOS[id].brand.split(' · ')[0])}<b>${IPOS[id].ticker}</b></button>`).join('')}</div>
     </section>
+    ${bannerHTML()}
     <div class="sec-title"><h2>หุ้นของแบรนด์ดัง</h2><em>${ids.length} ตัว · งบจริงปี 2568</em></div>
     <div class="cats" role="group" aria-label="กรองตามหมวด">${CATS.map(([k, l], i) => `<button type="button" data-cat-btn="${k}" aria-pressed="${i === 0}">${l}</button>`).join('')}<button type="button" data-cat-btn="watch" aria-pressed="false">★ ที่ติดตาม${state.watchS.length ? ' ' + state.watchS.length : ''}</button></div>
-    <p class="sgnkey"><span class="sgn ok">ควรรู้ 0</span> ยังไม่เจอ <span class="sgn warn">ควรรู้ 2</span> มีเรื่องควรระวัง <span class="sgn crit">ควรรู้ 2</span> มีเรื่องรุนแรง</p>
+    <p class="sgnkey" aria-hidden="true"><span class="sgn ok">${SGN_ICON.ok}ยังไม่เจอ</span> <span class="sgn warn">${SGN_ICON.warn}มีเรื่องควรระวัง</span> <span class="sgn crit">${SGN_ICON.crit}มีเรื่องรุนแรง</span></p>
     <p class="asof">${typeof srcLine === "function" ? srcLine() : `ราคา ณ ${LIVE.asof} · สแนปช็อตจาก SET ไม่ใช่เรียลไทม์`}</p>
     <div class="slist" id="stocklist">${ids.map(stockRow).join('')}</div>
     <div class="noresult" id="noresult" hidden>ยังไม่มีหุ้นนี้ในเดโม ลองพิมพ์ชื่อแบรนด์อื่น</div>

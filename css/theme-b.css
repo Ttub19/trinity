@@ -430,3 +430,18 @@ a{color:var(--ink)}
   .pn-body .crit-tags span{font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--track)}
   .pn-foot{margin-top:12px;font-size:12px;color:var(--muted)}
 }
+
+/* stock card: tabs sit right under the price on every tab */
+.ipofacts{padding-top:0;margin-top:4px}
+.ipofacts > .card:first-child{margin-top:4px}
+.sgn{display:inline-flex;align-items:center;gap:3px}
+.sgn .sgi{flex:none}
+/* home: search first, banner second and shorter */
+.bn button{min-height:112px;padding:14px 16px;grid-template-columns:1fr 64px}
+.bn button img{width:64px;height:64px}
+.banner{margin:14px 0 4px}
+/* market + funds: one-line page title instead of a tall hero */
+.hero.mhero,.hero.fundhero{min-height:0;padding:8px 20px 6px;display:block}
+.hero.mhero h1,.hero.fundhero h1{font-size:28px;line-height:1.25;margin:0}
+.hero.mhero p,.hero.fundhero p{margin:4px 0 0;font-size:14px;color:var(--muted);max-width:none}
+.ghostbtn.watchbtn{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px}

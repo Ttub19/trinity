@@ -63,9 +63,8 @@ function fundsScreen(){
     <div class="topband">
     ${appbar()}
     <section class="hero fundhero" aria-label="กองทุนคืออะไร">
-      <h1>ไม่อยากเลือกหุ้นเอง<br>ซื้อทั้งตะกร้าได้</h1>
-      <p>กองทุนเอาเงินของหลายคนมารวมกัน แล้วให้ผู้จัดการกองทุนลงทุนแทน ซื้อกองเดียวก็ได้หลายสิบตัว</p>
-      <img class="hero-owl" src="${OWL}" alt="" width="120" height="120">
+      <h1>กองทุนรวม</h1>
+      <p>ไม่อยากเลือกหุ้นเอง ซื้อกองเดียวได้หุ้นหลายสิบตัว ผู้จัดการกองทุนลงทุนแทน</p>
     </section>
     </div>
     <div class="seg fseg two"><div class="track" role="tablist" aria-label="หมวดกองทุน">${TYPES.map(([k, l]) => `<button role="tab" type="button" data-ft="${k}" aria-selected="${ft === k}">${l}${k === 'watch' && state.watch.length ? ` <span class="num">${state.watch.length}</span>` : ''}</button>`).join('')}</div></div>
@@ -91,7 +90,7 @@ function fundScreen(f){
       <h2>${esc(f.name)}</h2>
       ${st ? `<div class="m" style="margin-top:6px"><span class="chip ${st.cls}">${st.label}</span> เสนอขาย ${fmtP(f)}</div>` : ''}
       <div class="kv">${kv.map(([l, v]) => `<div><span>${l}</span><b class="num" style="font-size:${v.length > 12 ? 13 : 16}px">${v}</b></div>`).join('')}</div>
-      <button type="button" class="btn watchbtn ${on ? 'on' : ''}" data-watch="${f.id}" aria-pressed="${on}">${starIcon(on)}<span>${on ? 'ติดตามอยู่ กดเพื่อเลิกติดตาม' : 'ติดตามกองนี้'}</span></button>
+      <button type="button" class="ghostbtn watchbtn ${on ? 'on' : ''}" data-watch="${f.id}" aria-pressed="${on}">${starIcon(on)}<span>${on ? 'ติดตามอยู่ กดเพื่อเลิกติดตาม' : 'ติดตามกองนี้'}</span></button>
     </div>
     <div class="card about"><span class="chip c-info brandtag">กองนี้ทำอะไร</span>
       <p>${about}</p>

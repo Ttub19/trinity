@@ -39,7 +39,7 @@ const addDays = (iso, n) => new Date(Date.parse(iso) + n * 864e5).toISOString().
 function recordBuy({t, id, name, q, amt, cost, why, unitLabel}){
   const w = walletState(), p = port(), d = todayISO();
   w.bal = Math.round((w.bal - amt) * 100) / 100;
-  w.tx.unshift({d, k:'out', a:amt, t, id, q, m:`ซื้อ${t === 'stock' ? 'หุ้น' : t === 'fund' ? 'กองทุน' : 'ทองคำ'} ${name}${q ? ' ' + q + ' ' + unitLabel : ''} (จำลอง)`});
+  w.tx.unshift({d, k:'out', a:amt, t, id, q, m:`ซื้อ${t === 'stock' ? 'หุ้น' : t === 'fund' ? 'กองทุน' : 'ทอง'} ${name}${q ? ' ' + q + ' ' + unitLabel : ''} (จำลอง)`});
   w.tx = w.tx.slice(0, 80); saveWallet();
   if (t === 'stock'){ const h = p.stocks[id] || {q:0, cost:0}; h.q += q; h.cost += amt; p.stocks[id] = h; }
   if (t === 'fund'){ const h = p.funds[id] || {amt:0}; h.amt += amt; p.funds[id] = h; }
@@ -62,7 +62,7 @@ function bindWhy(app){ app.querySelectorAll('[data-why]').forEach(b => b.addEven
 const emptyCard = (title, body, btn, attr) => `<div class="card bempty"><img src="${OWL}" alt="" width="56" height="56"><b>${title}</b><p>${body}</p>${btn ? `<button class="btn" type="button" ${attr}>${btn}</button>` : ''}</div>`;
 
 /* ---------- portfolio: overview + one page per type ---------- */
-const PT = [['all', 'ภาพรวม'], ['cash', 'เงินสด'], ['stock', 'หุ้น'], ['fund', 'กองทุน'], ['gold', 'ทองคำ']];
+const PT = [['all', 'ภาพรวม'], ['cash', 'เงินสด'], ['stock', 'หุ้น'], ['fund', 'กองทุน'], ['gold', 'ทอง']];
 function portTotals(){
   const p = port(), g = LIVE.gold;
   const st = Object.entries(p.stocks).reduce((a, [id, h]) => ({v:a.v + h.q * pxOf(id), c:a.c + h.cost, n:a.n + 1}), {v:0, c:0, n:0});
@@ -89,7 +89,7 @@ function portScreen(){
   const tabs = `<div class="seg"><div class="track" role="tablist" aria-label="ประเภททรัพย์สิน" style="grid-template-columns:repeat(${PT.length},1fr)">${PT.map(([k, l]) => `<button role="tab" type="button" data-pt="${k}" aria-selected="${pt === k}">${l}</button>`).join('')}</div></div>`;
   let body = '';
   if (pt === 'all'){
-    const parts = [['cash', 'เงินสด', T.cash], ['stock', 'หุ้น', T.st.v], ['fund', 'กองทุน', T.fd.v], ['gold', 'ทองคำ', T.gd.v]];
+    const parts = [['cash', 'เงินสด', T.cash], ['stock', 'หุ้น', T.st.v], ['fund', 'กองทุน', T.fd.v], ['gold', 'ทอง', T.gd.v]];
     const bar = total > 0 ? parts.filter(x => x[2] > 0).map(([k, , v]) => `<i class="al-${k}" style="flex:${v}"></i>`).join('') : '<i class="al-cash" style="flex:1"></i>';
     const row = (k, l, o, sub) => `<button type="button" class="ptcard" data-pt="${k}"><span class="pti pti-${k}" aria-hidden="true">${{stock:'หุ้น', fund:'กอง', gold:'ทอง', cash:'฿'}[k]}</span><span class="ptx"><b>${l}</b><small>${sub}</small></span><span class="ptv"><b class="num">฿ ${nf(o.v)}</b>${o.n && k !== 'fund' && k !== 'cash' ? plHTML(o.v, o.c) : `<small>${k === 'cash' ? 'พร้อมใช้ซื้อ' : o.n ? 'ตามเงินที่ลงไป' : 'ยังไม่มี'}</small>`}</span>${CHEV}</button>`;
     const due = journal().filter(e => !e.ans && addDays(e.d, 30) <= todayISO()).length;
@@ -106,7 +106,7 @@ function portScreen(){
         <button type="button" data-gotx>${ACT_IC.tx}<span>ธุรกรรม</span></button></div>
       ${due ? `<button type="button" class="duecard" data-gojournal><b>มี ${due} เหตุผลที่ถึงเวลาทบทวน</b><small>ซื้อไปครบ 30 วันแล้ว ลองเช็กว่าเหตุผลยังจริงอยู่ไหม</small>${CHEV}</button>` : ''}
       <h2 class="ash2">แยกตามประเภท</h2>
-      <div class="ptlist">${row('cash', 'เงินสด', {v:T.cash, c:T.cash, n:1}, 'เงินจำลองในบัญชี')}${row('stock', 'หุ้น', T.st, T.st.n ? T.st.n + ' ตัว' : 'ซื้อจากการ์ดหุ้น')}${row('fund', 'กองทุน', T.fd, T.fd.n ? T.fd.n + ' กอง' : 'ซื้อจากหน้ากองทุน')}${row('gold', 'ทองคำ', T.gd, T.gd.n ? nf(p.gold.w, 4) + ' บาททองคำ' : 'ซื้อจากหน้าตลาด > ทอง')}</div>
+      <div class="ptlist">${row('cash', 'เงินสด', {v:T.cash, c:T.cash, n:1}, 'เงินจำลองในบัญชี')}${row('stock', 'หุ้น', T.st, T.st.n ? T.st.n + ' ตัว' : 'ซื้อจากการ์ดหุ้น')}${row('fund', 'กองทุน', T.fd, T.fd.n ? T.fd.n + ' กอง' : 'ซื้อจากหน้ากองทุน')}${row('gold', 'ทอง', T.gd, T.gd.n ? nf(p.gold.w, 4) + ' บาททองคำ' : 'ซื้อจากหน้าตลาด > ทอง')}</div>
       <div class="ash2 row2"><h2>รายการล่าสุด</h2><button class="textbtn" type="button" data-gotx>ดูทั้งหมด ${w.tx.length}</button></div>
       <div class="slist">${recent.map(txRowHTML).join('')}</div>
       <div class="ash2 row2"><h2>อื่นๆ</h2></div>
@@ -163,7 +163,7 @@ function txScreen(){
   if (rows.length) html += '</div>';
   const inSum = w.tx.filter(t => t.k === 'in').reduce((s, t) => s + t.a, 0), outSum = w.tx.filter(t => t.k === 'out').reduce((s, t) => s + t.a, 0);
   return pageTop('ธุรกรรม', 'จำลอง') + `
-    <div class="txsum"><div><span>เงินเข้า</span><b class="num up">+${nf(inSum)}</b></div><div><span>ซื้อไปแล้ว</span><b class="num">−${nf(outSum)}</b></div><div><span>คงเหลือ</span><b class="num">${nf(w.bal)}</b></div></div>
+    <div class="txsum"><div><span>เงินเข้า</span><b class="num up">+${nf(inSum)}</b></div><div><span>ซื้อไปแล้ว</span><b class="num">${outSum ? '−' : ''}${nf(outSum)}</b></div><div><span>คงเหลือ</span><b class="num">${nf(w.bal)}</b></div></div>
     <div class="cats" role="group" aria-label="กรองธุรกรรม">${TXF.map(([k, l]) => `<button type="button" data-txf="${k}" aria-pressed="${f === k}">${l}</button>`).join('')}</div>
     ${rows.length ? html : emptyCard('ยังไม่มีรายการ', f === 'buy' ? 'ซื้อหุ้น กองทุน หรือทองจำลองแล้วรายการจะขึ้นที่นี่' : 'ยังไม่มีรายการในหมวดนี้')}
     <p class="disclaimer">ทุกรายการเป็นการจำลอง เก็บไว้ในเบราว์เซอร์เครื่องนี้เท่านั้น ไม่มีเงินจริงเข้าหรือออก</p>`;
@@ -309,7 +309,7 @@ function cmpCol(s){
     dy: q.dy ? nf(q.dy) + '%' : '<span class="st st-na">ไม่มีข้อมูล</span>',
     profit: `${f.est && f.est.includes(n - 1) ? '≈' : ''}${fmt(last)} ล้านบาท<br><small>${f.title || 'กำไรสุทธิ'} ${f.labels[n - 1]}</small>`,
     growth: g === null ? '<span class="st st-na">ไม่มีปีก่อนให้เทียบ</span>' : `<span class="st st-${g < 0 ? 'crit' : 'good'}">${g > 0 ? '+' : ''}${nf(g, 1)}%</span>`,
-    found: `<b>${foundCount(s)}</b> จาก 6`,
+    found: (n => n ? `<b>${n}</b> เรื่องต้องระวัง<br><small class="muted">จาก 6 เรื่องที่ตรวจ</small>` : 'ยังไม่เจอ<br><small class="muted">จาก 6 เรื่องที่ตรวจ</small>')(foundCount(s)),
     swing: st('swing'), debt: st('debt'), oneoff: st('oneoff'), ix,
     holder: h ? `${esc(h.list[0][0])} <small>${nf(h.list[0][1])}%</small>` : '<span class="st st-na">ไม่มีข้อมูล</span>'
   };
@@ -317,7 +317,7 @@ function cmpCol(s){
 function compareScreen(){
   const a = IPOS[state.cmpA] || IPOS.cbg, ids = Object.keys(IPOS).filter(id => id !== a.id), b = IPOS[state.cmpB] && state.cmpB !== a.id ? IPOS[state.cmpB] : IPOS[a.id === 'osp' ? 'cbg' : (a.cat === 'food' ? 'osp' : ids[0])];
   const A = cmpCol(a), B = cmpCol(b);
-  const rows = [['price', 'ราคาล่าสุด'], ['pe', 'P/E (ราคาเทียบกำไร)'], ['dy', 'ปันผลตอบแทนต่อปี'], ['profit', 'กำไรปีล่าสุด'], ['growth', 'กำไรโตจากปีก่อน'], ['found', 'เรื่องที่ควรรู้'], ['swing', 'ราคาเหวี่ยงแรง'], ['oneoff', 'กำไรมีรายการพิเศษ'], ['debt', 'หนี้สูง'], ['ix', 'อยู่ในดัชนี'], ['holder', 'ผู้ถือหุ้นอันดับ 1']];
+  const rows = [['price', 'ราคาล่าสุด'], ['pe', 'P/E (ราคาเทียบกำไร)'], ['dy', 'ปันผลตอบแทนต่อปี'], ['profit', 'กำไรปีล่าสุด'], ['growth', 'กำไรโตจากปีก่อน'], ['found', 'เรื่องต้องระวัง'], ['swing', 'ราคาเหวี่ยงแรง'], ['oneoff', 'กำไรมีรายการพิเศษ'], ['debt', 'หนี้สูง'], ['ix', 'อยู่ในดัชนี'], ['holder', 'ผู้ถือหุ้นอันดับ 1']];
   return pageTop('เทียบหุ้น') + `
     <div class="cmphead"><button type="button" class="cmpa" data-open="${a.id}"><b>${a.ticker}</b><small>${esc(a.brand.split(' · ')[0])}</small></button>
       <label class="cmpb"><span class="sr">เลือกหุ้นที่จะเทียบ</span><select id="cmpsel">${ids.map(id => `<option value="${id}" ${id === b.id ? 'selected' : ''}>${IPOS[id].ticker} · ${esc(IPOS[id].brand.split(' · ')[0])}</option>`).join('')}</select></label></div>
