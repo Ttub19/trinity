@@ -76,7 +76,7 @@ function marketScreen(){
         </svg>
         <p class="small muted" style="margin:6px 0 0">ถือนานขึ้น ผลตอบแทนต่อปีสูงขึ้น: 1 ปี <b class="num">${nf(pts[1][1])}%</b> · 5 ปี <b class="num">${nf(pts[4][1])}%</b> · 10 ปี <b class="num">${nf(pts[5][1])}%</b></p></div>
       <div class="sec-title"><h2>รุ่นอ้างอิง</h2><em>yield % · เปลี่ยนจากเมื่อวาน (bps)</em></div>
-      <div class="slist">${LIVE.bonds.map(([c, n, ttm, y, bp]) => `<div class="srow static"><span class="sr-id"><b>${c}</b><span class="sub"><em>${n} · เหลือ ${ttm} ปี</em></span></span><span class="chg ${bp > 0 ? 'up' : bp < 0 ? 'down' : 'flat'}">${TRI[bp > 0 ? 'up' : bp < 0 ? 'down' : 'flat']}<span class="num">${nf(Math.abs(bp))} bps</span></span><span class="sr-px"><b class="num">${nf(y)}</b> <small>%</small></span><span></span></div>`).join('')}</div>
+      <div class="slist">${LIVE.bonds.map(([c, n, ttm, y, bp]) => `<button type="button" class="srow" data-bond="${c}" aria-label="${n} ผลตอบแทน ${nf(y)} เปอร์เซ็นต์ต่อปี ดูรายละเอียด"><span class="sr-id"><b>${c}</b><span class="sub"><em>${n} · เหลือ ${ttm} ปี</em></span></span><span class="chg ${bp > 0 ? 'up' : bp < 0 ? 'down' : 'flat'}">${TRI[bp > 0 ? 'up' : bp < 0 ? 'down' : 'flat']}<span class="num">${nf(Math.abs(bp))} bps</span></span><span class="sr-px"><b class="num">${nf(y)}</b> <small>%</small></span>${CHEV}</button>`).join('')}</div>
       <p class="small muted" style="margin:8px 20px 0">1 bps = 0.01 จุดเปอร์เซ็นต์ ▼ คือ yield ลดลงจากเมื่อวาน</p>
       <button class="promo" type="button" data-gofunds="term" style="margin-top:14px"><span class="fundico">${FUND_ICON}</span><span><b>อยากถือตราสารหนี้แบบง่ายๆ</b><span>ดู Term Fund ที่เปิดขายอยู่ในแอป</span></span>${CHEV}</button>`;
   } else {

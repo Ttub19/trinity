@@ -448,10 +448,33 @@ async function savePNG(ipo, share){
 }
 
 /* ---------- router hooks ---------- */
-const PORT_SCREENS = {port:portScreen, tx:txScreen, fundbuy:() => fundBuyScreen(FUNDS[state.fund]), goldbuy:goldBuyScreen, quiz:quizScreen, journal:journalScreen, open:openScreen, compare:compareScreen, share:() => shareScreen(IPOS[state.ipo])};
+/* ---------- one government bond: what it is, what the yield means, how people actually hold one ---------- */
+function bondScreen(){
+  const row = LIVE.bonds.find(b => b[0] === state.bond) || LIVE.bonds[0], [code, name, ttm, y, bp] = row;
+  const bill = /^T-BILL/.test(code), yrs = parseFloat(ttm), per10k = 10000 * y / 100;
+  const total = bill ? 10000 * y / 100 * yrs : per10k * yrs;
+  const near = LIVE.curve.reduce((a, c) => { const t = c[0].includes('เดือน') ? parseFloat(c[0]) / 12 : parseFloat(c[0]); return Math.abs(t - yrs) < Math.abs(a.t - yrs) ? {t, l:c[0], v:c[1]} : a; }, {t:99});
+  return pageTop(code, bill ? 'ตั๋วเงินคลัง' : 'พันธบัตรรัฐบาล') + `
+    <div class="pthero"><span>${esc(name)}</span><b class="num">${nf(y)}<small> % ต่อปี</small></b>
+      <p class="small muted" style="margin:4px 0 0">ผลตอบแทนถ้าถือจนครบกำหนด (yield) · เหลืออายุ ${esc(ttm)} ปี · ${bp ? `${bp < 0 ? 'ลดลง' : 'เพิ่มขึ้น'} ${nf(Math.abs(bp))} bps จากเมื่อวาน` : 'เท่าเมื่อวาน'}</p>
+      <p class="small muted" style="margin:2px 0 0">ข้อมูล ThaiBMA ณ ${LIVE.bondAsof}</p></div>
+    <div class="card about" style="margin:14px 16px 0"><h3 style="margin:0 0 6px">ตัวเลขนี้แปลว่าอะไร</h3>
+      <p>ถ้าซื้อที่ yield นี้แล้วถือจนครบกำหนด เงิน 10,000 บาทจะได้ผลตอบแทนราว <b class="num">${nf(per10k)} บาทต่อปี</b>${yrs >= 1 ? ` หรือราว <b class="num">${nf(total, 0)} บาท</b> ตลอด ${esc(ttm)} ปี` : ` (ถือ ${esc(ttm)} ปี ได้ราว <b class="num">${nf(total)} บาท</b>)`} ก่อนหักภาษี Trinity 2.0 คำนวณจาก yield อย่างง่าย ไม่คิดดอกเบี้ยทบต้น</p>
+      <p>yield กับราคาพันธบัตรเดินสวนกัน ถ้า yield ลด ราคาพันธบัตรที่มีอยู่จะขึ้น ถ้าต้องขายก่อนครบกำหนด อาจได้มากหรือน้อยกว่าที่จ่ายไป</p>
+      ${near.l ? `<p class="small muted" style="margin:0">บนเส้นผลตอบแทน อายุใกล้เคียงคือ ${near.l} ที่ ${nf(near.v)}% ถือนานขึ้นมักได้ yield สูงขึ้น</p>` : ''}</div>
+    <div class="card about" style="margin:12px 16px 0"><h3 style="margin:0 0 6px">${bill ? 'ตั๋วเงินคลังคืออะไร' : 'พันธบัตรรัฐบาลคืออะไร'}</h3>
+      <p>${bill ? 'ตราสารหนี้ระยะสั้นไม่เกิน 1 ปีที่กระทรวงการคลังออกเพื่อกู้เงิน ไม่จ่ายดอกเบี้ยระหว่างทาง แต่ขายต่ำกว่าราคาหน้าตั๋ว แล้วจ่ายคืนเต็มเมื่อครบกำหนด' : 'การให้รัฐบาลกู้เงิน รัฐจ่ายดอกเบี้ยตามงวด และคืนเงินต้นเมื่อครบกำหนด ความเสี่ยงผิดนัดชำระต่ำมากเพราะผู้ออกคือรัฐบาล แต่ราคาขึ้นลงได้ระหว่างทางตามอัตราดอกเบี้ยในตลาด'}</p></div>
+    <div class="card about" style="margin:12px 16px 0"><h3 style="margin:0 0 6px">คนทั่วไปถือได้ทางไหน</h3>
+      <ul class="list"><li>พันธบัตรออมทรัพย์ที่รัฐออกขายให้ประชาชนเป็นรอบ ๆ ผ่านธนาคารและแอปธนาคาร (ไม่ใช่รุ่นในหน้านี้ ซึ่งซื้อขายในตลาดรอง)</li><li>กองทุนตราสารหนี้หรือ Term Fund ที่ลงทุนในพันธบัตรและตั๋วเงินคลัง</li></ul>
+      <p class="small muted" style="margin:8px 0 0">เดโมนี้ยังไม่มีการซื้อพันธบัตรจำลอง</p></div>
+    <button class="promo" type="button" data-gofunds="term" style="margin-top:14px"><span class="fundico">${FUND_ICON}</span><span><b>ดู Term Fund ที่เปิดขายอยู่</b><span>ลงทุนในตราสารหนี้ผ่านกองทุน</span></span>${CHEV}</button>
+    <p class="disclaimer">ข้อมูลเพื่อการเรียนรู้ ไม่ใช่คำแนะนำให้ซื้อหรือขาย</p>`;
+}
+const PORT_SCREENS = {bond:bondScreen, port:portScreen, tx:txScreen, fundbuy:() => fundBuyScreen(FUNDS[state.fund]), goldbuy:goldBuyScreen, quiz:quizScreen, journal:journalScreen, open:openScreen, compare:compareScreen, share:() => shareScreen(IPOS[state.ipo])};
 function bindPort(app){
   const on = (sel, fn) => app.querySelectorAll(sel).forEach(b => b.addEventListener('click', e => fn(b, e)));
   on('[data-goback]', goBack);
+  on('[data-bond]', b => go({screen:'bond', bond:b.dataset.bond, back:{screen:'market', mt:'bond'}}));
   on('[data-pt]', b => { state.pt = b.dataset.pt; rerender(); });
   on('[data-txf]', b => { state.txf = b.dataset.txf; rerender(true); });
   on('[data-goport]', b => go({screen:'port', pt:b.dataset.goport, back:null}));
