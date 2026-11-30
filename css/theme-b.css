@@ -412,3 +412,4 @@ a{color:var(--ink)}
 .tour-btns .ghostbtn{min-height:44px;padding:0 16px}
 .tour-skip{min-height:44px;padding:0 6px;border:0;background:none;color:var(--muted);font:inherit;font-size:14px;font-weight:600;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .tour button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.tour-off{display:block;width:100%;margin-top:6px;min-height:40px;border:0;background:none;color:var(--muted);font:inherit;font-size:12px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
