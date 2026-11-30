@@ -28,11 +28,24 @@ function home(){
     <div class="noresult" id="noresult" hidden>ยังไม่มีหุ้นนี้ในเดโม ลองพิมพ์ชื่อแบรนด์อื่น</div>
     <div class="sec-title"><h2>ศัพท์หุ้นใน 10 วิ</h2><em>แตะเพื่ออ่าน</em></div>
     <div class="group gloss">${GLOSS.map(([t, hint, body]) => `<details><summary>${esc(t)} <span>${esc(hint)}</span></summary><p>${esc(body)}</p></details>`).join('')}</div>
+    ${projectNotesHTML()}
     <p class="disclaimer">ป้าย "ควรรู้" นับจาก 6 เรื่องที่ Trinity 2.0 ตรวจจากงบและข่าวที่เผยแพร่ (ดูวงแหวนเต็มในการ์ดหุ้นแต่ละตัว) การ์ดเป็นข้อมูลประกอบการตัดสินใจ ไม่ใช่คำแนะนำการลงทุน</p>`;
 }
 
 
 
+/* mobile only: the presentation notes that sit beside the phone on a computer, at the end of the home page */
+function projectNotesHTML(){
+  return `<section class="pnotes" aria-labelledby="pn-h">
+    <p class="pn-kick">Future Finance Innovation Hackathon 2026 · Invest Like Gen Z</p>
+    <h2 id="pn-h">เกี่ยวกับโปรเจกต์ Trinity 2.0</h2>
+    <p class="pn-pitch">เริ่มจากแบรนด์ที่คุณใช้ทุกวัน แล้วอ่านหุ้นของบริษัทนั้นให้เข้าใจใน 1 นาที</p>
+    <div class="pn-list">${STEPS.map((s, i) => { const n = NOTES[i]; return n ? `<details class="fold"><summary><span><em class="num">${i + 1}</em> ${s.label} · ${esc(n.title)}</span>${SMALL_CHEV}</summary>
+      <div class="pn-body"><div class="crit-tags">${n.tags.map(t => `<span>${t}</span>`).join('')}</div><ul>${n.points.map(p => `<li>${esc(p)}</li>`).join('')}</ul>
+      <button type="button" class="ghostbtn" data-pnstep="${i}">เปิดหน้านี้ในแอป</button></div></details>` : ''; }).join('')}</div>
+    <p class="pn-foot">ตัวเลขทั้งหมดมาจากงบปี 2568 และข่าวที่เผยแพร่ พร้อมลิงก์ที่มา ปีที่คำนวณย้อนบอกไว้ในการ์ด การ์ดไม่ใช่คำแนะนำการลงทุน</p>
+  </section>`;
+}
 /* home banner: swipe or tap the dots; no autoplay so nothing moves on its own */
 function bannerHTML(){
   const q = quizPassed();

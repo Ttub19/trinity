@@ -498,6 +498,7 @@ function bindPort(app){
   const on = (sel, fn) => app.querySelectorAll(sel).forEach(b => b.addEventListener('click', e => fn(b, e)));
   on('[data-goback]', goBack);
   on('[data-quote]', b => go({screen:'quote', quote:b.dataset.quote, qm:b.dataset.qm, back:{screen:state.screen, mt:state.mt, sf:state.sf}}));
+  on('[data-pnstep]', b => go({...STEPS[+b.dataset.pnstep].go}));
   on('[data-bond]', b => go({screen:'bond', bond:b.dataset.bond, back:{screen:'market', mt:'bond'}}));
   on('[data-pt]', b => { state.pt = b.dataset.pt; rerender(); });
   on('[data-txf]', b => { state.txf = b.dataset.txf; rerender(true); });

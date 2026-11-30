@@ -413,3 +413,20 @@ a{color:var(--ink)}
 .tour-skip{min-height:44px;padding:0 6px;border:0;background:none;color:var(--muted);font:inherit;font-size:14px;font-weight:600;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .tour button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .tour-off{display:block;width:100%;margin-top:6px;min-height:40px;border:0;background:none;color:var(--muted);font:inherit;font-size:12px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+
+/* presentation notes at the end of home: phones only (a computer shows them beside the phone) */
+.pnotes{display:none}
+@media (max-width:719px), (max-height:500px) and (pointer:coarse){
+  .pnotes{display:block;margin:28px 0 0;padding:20px 0 4px;border-top:1px solid var(--line)}
+  .pnotes > *:not(.pn-list){margin-left:20px;margin-right:20px}
+  .pn-kick{margin:0;font-size:12px;color:var(--muted)}
+  .pnotes h2{margin:6px 0 4px;font-family:var(--display);font-size:20px}
+  .pn-pitch{margin:0 0 6px;font-size:14px;color:var(--ink-2,var(--ink))}
+  .pn-list summary em{font-style:normal;display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--track);font-size:12px;margin:0 6px 0 0;padding:0;vertical-align:1px}
+  .pn-body{padding:0 16px 14px}
+  .pn-body ul{margin:8px 0 12px;padding-left:18px;font-size:14px;line-height:1.55}
+  .pn-body li + li{margin-top:6px}
+  .pn-body .crit-tags{display:flex;flex-wrap:wrap;gap:6px}
+  .pn-body .crit-tags span{font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--track)}
+  .pn-foot{margin-top:12px;font-size:12px;color:var(--muted)}
+}
