@@ -445,3 +445,28 @@ a{color:var(--ink)}
 .hero.mhero h1,.hero.fundhero h1{font-size:28px;line-height:1.25;margin:0}
 .hero.mhero p,.hero.fundhero p{margin:4px 0 0;font-size:14px;color:var(--muted);max-width:none}
 .ghostbtn.watchbtn{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px}
+
+/* home: beginner path + recently opened */
+.pathcard{margin:14px 16px 0;padding:16px;border:1px solid var(--line);border-radius:20px;background:var(--surface)}
+.path-top{display:flex;align-items:center;gap:8px}
+.path-top h2{margin:0;font-family:var(--display);font-size:16px;flex:1}
+.path-top .num{font-size:12px;font-weight:600;color:var(--muted);background:var(--track);border-radius:999px;padding:1px 8px}
+.path-x{width:36px;height:36px;margin:-8px -8px -8px 0;border:0;background:none;color:var(--muted);display:grid;place-items:center;border-radius:50%;cursor:pointer}
+.path-steps{list-style:none;margin:12px 0 14px;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;position:relative}
+.path-steps li{display:grid;justify-items:center;align-content:start;text-align:center;gap:4px;position:relative;margin:0;padding:0}
+.path-steps li + li::before{content:'';position:absolute;top:13px;right:calc(50% + 18px);width:calc(100% - 28px);height:2px;background:var(--line-2)}
+.path-steps li.ps-ok + li::before{background:var(--good)}
+.path-steps i{font-style:normal;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;background:var(--track);color:var(--muted);position:relative;z-index:1}
+.path-steps li.ps-ok i{background:var(--good);color:#fff}
+.path-steps li.ps-cur i{background:var(--ink);color:var(--surface)}
+.path-steps b{font-size:12px;line-height:1.35}
+.path-steps span{font-size:12px;line-height:1.35;color:var(--muted)}
+.pathcard .btn{width:100%;min-height:44px}
+.recent{margin:16px 0 0}
+.recent h2{margin:0 20px 8px;font-family:var(--display);font-size:16px}
+.recent-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:0 16px}
+.recent-row button{display:grid;gap:1px;text-align:left;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);font:inherit;cursor:pointer;min-height:44px;min-width:0}
+.recent-row b{font-family:var(--display);font-size:14px}
+.recent-row span{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.recent-row em{font-style:normal;font-size:12px;margin-top:2px}
+.recent-row small.up{color:var(--good)} .recent-row small.dn{color:var(--crit)}
