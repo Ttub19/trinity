@@ -470,10 +470,34 @@ function bondScreen(){
     <button class="promo" type="button" data-gofunds="term" style="margin-top:14px"><span class="fundico">${FUND_ICON}</span><span><b>ดู Term Fund ที่เปิดขายอยู่</b><span>ลงทุนในตราสารหนี้ผ่านกองทุน</span></span>${CHEV}</button>
     <p class="disclaimer">ข้อมูลเพื่อการเรียนรู้ ไม่ใช่คำแนะนำให้ซื้อหรือขาย</p>`;
 }
-const PORT_SCREENS = {bond:bondScreen, port:portScreen, tx:txScreen, fundbuy:() => fundBuyScreen(FUNDS[state.fund]), goldbuy:goldBuyScreen, quiz:quizScreen, journal:journalScreen, open:openScreen, compare:compareScreen, share:() => shareScreen(IPOS[state.ipo])};
+/* ---------- quote page for a stock that has no Trinity card yet ---------- */
+const SEC_TH = {BANK:'ธนาคาร', COMM:'พาณิชย์', ENERG:'พลังงาน', ICT:'เทคโนโลยีสารสนเทศและการสื่อสาร', HELTH:'การแพทย์', FOOD:'อาหารและเครื่องดื่ม', TOURISM:'ท่องเที่ยวและสันทนาการ', MEDIA:'สื่อและสิ่งพิมพ์'};
+function quoteScreen(){
+  const sym = state.quote, us = state.qm === 'US', q = us ? LIVE.us[sym] : thQuote(sym);
+  if (!q) return pageTop('ไม่พบหุ้นนี้') + emptyCard('ยังไม่มีข้อมูลหุ้นนี้', 'ลองกลับไปเลือกหุ้นตัวอื่นในหน้าตลาด');
+  const own = !us && Object.values(IPOS).find(x => x.ticker === sym);
+  const name = us ? q.n : (LIVE.names[sym] || (own ? own.name : sym));
+  const last = us ? q.p : q.l, pc = us ? q.pc : q.p, chg = us ? q.c : q.c, cur = us ? 'ดอลลาร์' : 'บาท';
+  const link = us ? ['https://finance.yahoo.com/quote/' + encodeURIComponent(sym), 'ดูข้อมูลเต็มที่ Yahoo Finance'] : ['https://www.set.or.th/th/market/product/stock/quote/' + encodeURIComponent(sym) + '/price', 'ดูข้อมูลเต็มที่ SET'];
+  const kv = us ? [['ราคาปิดก่อนหน้า', nf(q.prev), cur]] : [['P/E', q.pe ? nf(q.pe) : '–', q.pe ? 'เท่า' : ''], ['ปันผลตอบแทน', q.dy ? nf(q.dy) : '–', q.dy ? '% ต่อปี' : ''], ['มูลค่าซื้อขาย', q.v ? nf(q.v, 0) : '–', q.v ? 'ล้านบาท' : '']];
+  return pageTop(sym, us ? 'หุ้นสหรัฐฯ' : 'หุ้นไทย') + `
+    <div class="pthero"><span>${esc(name)}${!us && q.sec ? ` · หมวด${SEC_TH[q.sec] || q.sec}` : ''}</span><b class="num">${nf(last)}<small> ${cur}</small></b>
+      <p class="small" style="margin:4px 0 0">${chgHTML(pc)} <span class="muted">${q.short ? '≈' : ''}${chg > 0 ? '+' : ''}${nf(chg)} ${cur} จากวันก่อน</span></p>
+      <p class="small muted" style="margin:2px 0 0">${us ? 'ราคาปิด ' + LIVE.usAsof + ' จาก Yahoo Finance' : 'ราคา ณ ' + LIVE.asof + ' จาก SET'} ไม่ใช่เรียลไทม์</p></div>
+    <div class="kv" style="margin:14px 16px 0;grid-template-columns:repeat(${kv.length},minmax(0,1fr))">${kv.map(([l, v, u]) => `<div><span>${l}</span><b class="num">${v} <small>${u}</small></b></div>`).join('')}</div>
+    ${us ? '' : `<div class="card about" style="margin:12px 16px 0"><h3 style="margin:0 0 6px">ตัวเลขพวกนี้แปลว่าอะไร</h3><ul class="list">
+      <li><b>P/E</b> ราคาหุ้นเป็นกี่เท่าของกำไรต่อหุ้น${q.pe ? ` ตัวนี้ ${nf(q.pe)} เท่า คือถ้ากำไรเท่าเดิม ต้องใช้ราว ${nf(q.pe, 0)} ปีถึงจะได้กำไรเท่าราคาที่จ่าย` : ''} ใช้เทียบกับหุ้นในหมวดเดียวกัน</li>
+      <li><b>ปันผลตอบแทน</b> เงินปันผลย้อนหลัง 1 ปีเทียบกับราคาตอนนี้ ปีหน้าอาจได้มากหรือน้อยกว่านี้</li>
+      <li><b>มูลค่าซื้อขาย</b> เงินที่ซื้อขายหุ้นตัวนี้ทั้งวัน ยิ่งมากยิ่งซื้อขายง่าย</li></ul></div>`}
+    <div class="card about" style="margin:12px 16px 0"><p style="margin:0">หุ้นตัวนี้ยังไม่มีการ์ด Trinity 2.0 ที่ตรวจ 6 เรื่องจากงบและข่าว หน้านี้จึงมีแค่ราคาและตัวเลขพื้นฐาน${us ? ' และเดโมนี้ยังไม่มีการซื้อหุ้นต่างประเทศจำลอง' : ''}</p>
+      <a class="ghostbtn" href="${link[0]}" target="_blank" rel="noopener" style="margin-top:10px;text-decoration:none">${link[1]} ${EXT_SVG}</a></div>
+    <p class="disclaimer">ข้อมูลเพื่อการเรียนรู้ ไม่ใช่คำแนะนำให้ซื้อหรือขาย</p>`;
+}
+const PORT_SCREENS = {quote:quoteScreen, bond:bondScreen, port:portScreen, tx:txScreen, fundbuy:() => fundBuyScreen(FUNDS[state.fund]), goldbuy:goldBuyScreen, quiz:quizScreen, journal:journalScreen, open:openScreen, compare:compareScreen, share:() => shareScreen(IPOS[state.ipo])};
 function bindPort(app){
   const on = (sel, fn) => app.querySelectorAll(sel).forEach(b => b.addEventListener('click', e => fn(b, e)));
   on('[data-goback]', goBack);
+  on('[data-quote]', b => go({screen:'quote', quote:b.dataset.quote, qm:b.dataset.qm, back:{screen:state.screen, mt:state.mt, sf:state.sf}}));
   on('[data-bond]', b => go({screen:'bond', bond:b.dataset.bond, back:{screen:'market', mt:'bond'}}));
   on('[data-pt]', b => { state.pt = b.dataset.pt; rerender(); });
   on('[data-txf]', b => { state.txf = b.dataset.txf; rerender(true); });

@@ -89,7 +89,7 @@ function marketScreen(){
     body = `<div class="cats" role="group" aria-label="กรองตามตลาด">${[['all','ทั้งหมด'],['TH','หุ้นไทย'],['US','หุ้นสหรัฐฯ'],['own','มีการ์ด Trinity 2.0']].map(([k, l]) => `<button type="button" data-sf="${k}" aria-pressed="${f === k}">${l}</button>`).join('')}</div>
       <div class="slist">${rows.map(qrow).join('')}</div>
       <div class="idxgrid" style="margin-top:14px">${Object.entries(LIVE.usIdx).map(([k, u]) => `<div class="idxmini"><span class="m">${k}</span><b class="num">${nf(u.p)}</b>${chgHTML(u.pc)}</div>`).join('')}</div>
-      <p class="small muted" style="margin:10px 20px 0">หุ้นไทย ณ ${LIVE.asof} · หุ้นสหรัฐฯ ${LIVE.usAsof} · แถวที่มีลูกศรกดดูการ์ด Trinity 2.0 ได้</p>`;
+      <p class="small muted" style="margin:10px 20px 0">หุ้นไทย ณ ${LIVE.asof} · หุ้นสหรัฐฯ ${LIVE.usAsof} · หุ้นที่มีการ์ด Trinity 2.0 จะเปิดการ์ดเต็ม ตัวอื่นเปิดหน้าราคาและตัวเลขพื้นฐาน</p>`;
   }
   return `
     <div class="topband">${appbar()}

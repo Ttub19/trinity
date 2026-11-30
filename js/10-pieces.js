@@ -60,13 +60,22 @@ function chgHTML(p){
   return `<span class="chg ${k}" aria-label="${k === 'up' ? 'เพิ่มขึ้น' : k === 'down' ? 'ลดลง' : 'ไม่เปลี่ยน'} ${nf(Math.abs(p))} เปอร์เซ็นต์">${TRI[k]}<span class="num">${nf(Math.abs(p))} %</span></span>`;
 }
 /* one row of the market-style list: ticker + flag/subtitle | change | price | chevron */
+/* a Thai quote: the full snapshot row, or the short one from today's movers lists (price, %, value only) */
+function thQuote(sym){
+  if (LIVE.th[sym]) return LIVE.th[sym];
+  const m = [...(LIVE.val || []), ...(LIVE.gain || []), ...(LIVE.lose || [])].find(r => r[0] === sym); if (!m) return null;
+  const [, l, p, v] = m; return {l, p, c:l - l / (1 + p / 100), v:v || null, short:true};
+}
 function qrow({sym, mkt, sub, sub2, p, last, cur, open, badge, pre}){
   const body = `
     <span class="sr-id"><b>${pre || ''}${esc(sym)}${badge || ''}</b><span class="sub">${flag(mkt)}<em>${esc(sub || mkt)}</em></span>${sub2 ? `<span class="sub2 num">${esc(sub2)}</span>` : ''}</span>
     ${chgHTML(p)}
     <span class="sr-px"><b class="num">${nf(last)}</b> <small>${cur}</small></span>
     ${open ? CHEV : '<span></span>'}`;
-  return open ? `<button type="button" class="srow" data-open="${open}" data-find="${esc((sym + ' ' + (sub || '')).toLowerCase())}">${body}</button>` : `<div class="srow static">${body}</div>`;
+  if (open) return `<button type="button" class="srow" data-open="${open}" data-find="${esc((sym + ' ' + (sub || '')).toLowerCase())}">${body}</button>`;
+  /* no Trinity card yet: still tappable, opens a plain quote page */
+  const hasQuote = mkt === 'US' ? LIVE.us[sym] : thQuote(sym);
+  return hasQuote ? `<button type="button" class="srow" data-quote="${esc(sym)}" data-qm="${mkt}">${body.replace(/<span><\/span>\s*$/, '')}${CHEV}</button>` : `<div class="srow static">${body}</div>`;
 }
 function stockRow(id){
   const s = IPOS[id], q = LIVE.th[s.ticker], n = foundCount(s), crit = Object.values(s.checks).includes('crit');
