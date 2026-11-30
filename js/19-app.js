@@ -9,7 +9,7 @@ function rerender(keepScroll){
   document.querySelector('.screen').classList.toggle('dark', state.screen === 'reels');
   const navOf = {reels:'reels', funds:'funds', fund:'funds', fundbuy:'funds', market:'market', goldbuy:'market', bond:'market', quote:'market', profile:'none', port:'port', tx:'port', journal:'port', open:'port', quiz:'none'}[state.screen] || 'home';
   document.querySelectorAll('[data-nav]').forEach(b => b.setAttribute('aria-current', b.dataset.nav === navOf ? 'page' : 'false'));
-  const dock = document.getElementById('aibar'); dock.hidden = ['reels', 'buy', 'fundbuy', 'goldbuy', 'quiz', 'share'].includes(state.screen) || (state.screen === 'profile' && state.pf === 'topup') || state.screen === 'ipo'; /* the stock card has its own ถาม AI tab */
+  const dock = document.getElementById('aibar'); dock.hidden = ['reels', 'buy', 'fundbuy', 'goldbuy', 'quiz', 'share'].includes(state.screen) || (state.screen === 'profile' && ['topup', 'withdraw'].includes(state.pf)) || state.screen === 'ipo'; /* the stock card has its own ถาม AI tab */
   navSync(y);
   bind(); bindPort(app); notes();
   if (state.screen === 'reels') bindReels();

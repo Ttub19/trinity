@@ -92,7 +92,7 @@ function portTotals(){
 }
 const plHTML = (v, c) => { const d = v - c, pc = c ? d / c * 100 : 0; const k = d > 0.004 ? 'up' : d < -0.004 ? 'down' : 'flat'; return `<span class="chg ${k}">${TRI[k]}<span class="num">${d >= 0 ? '+' : '−'}${nf(Math.abs(d))} (${nf(Math.abs(pc))}%)</span></span>`; };
 function txRowHTML(t){
-  const ic = t.k === 'in' ? '+' : {stock:'หุ้น', fund:'กอง', gold:'ทอง'}[t.t] || '−';
+  const ic = t.k === 'in' ? '+' : t.k === 'wd' ? '↑' : {stock:'หุ้น', fund:'กอง', gold:'ทอง'}[t.t] || '−';
   const open = t.t === 'stock' && IPOS[t.id] ? `data-open="${t.id}"` : t.t === 'fund' && FUNDS[t.id] ? `data-fund="${t.id}"` : '';
   return `<${open ? 'button type="button"' : 'div'} class="srow txrow ${open ? '' : 'static'}" ${open}><span class="txi ${t.k === 'in' ? 'in' : 'out'}" aria-hidden="true">${ic}</span><span class="sr-id"><b>${esc(t.m)}</b><span class="sub"><em>${fmtD(t.d)} · ${t.k === 'in' ? 'เงินเข้า' : 'เงินออก'}</em></span></span><span class="sr-px"><b class="num ${t.k === 'in' ? 'up' : ''}">${t.k === 'in' ? '+' : '−'}${nf(t.a)}</b> <small>THB</small></span></${open ? 'button' : 'div'}>`;
 }
@@ -169,11 +169,11 @@ function portScreen(){
   return head + tabs + body;
 }
 /* ---------- transactions ---------- */
-const TXF = [['all', 'ทั้งหมด'], ['buy', 'ซื้อ'], ['in', 'เติมเงิน']];
+const TXF = [['all', 'ทั้งหมด'], ['buy', 'ซื้อ'], ['in', 'เติมเงิน'], ['wd', 'ถอนเงิน']];
 function txScreen(){
   const w = walletState(), f = state.txf || 'all';
-  const rows = w.tx.filter(t => f === 'all' || (f === 'buy' ? t.k === 'out' : t.k === 'in'));
-  const ic = t => t.k === 'in' ? '+' : {stock:'หุ้น', fund:'กอง', gold:'ทอง'}[t.t] || '−';
+  const rows = w.tx.filter(t => f === 'all' || (f === 'buy' ? t.k === 'out' : f === 'wd' ? t.k === 'wd' : t.k === 'in'));
+  const ic = t => t.k === 'in' ? '+' : t.k === 'wd' ? '↑' : {stock:'หุ้น', fund:'กอง', gold:'ทอง'}[t.t] || '−';
   let last = '', html = '';
   rows.forEach((t, i) => {
     if (t.d !== last){ html += `${i ? '</div>' : ''}<h3 class="txday">${fmtD(t.d)}</h3><div class="slist">`; last = t.d; }
@@ -181,9 +181,9 @@ function txScreen(){
     html += `<${open ? 'button type="button"' : 'div'} class="srow txrow ${open ? '' : 'static'}" ${open}><span class="txi ${t.k === 'in' ? 'in' : 'out'}" aria-hidden="true">${ic(t)}</span><span class="sr-id"><b>${esc(t.m)}</b><span class="sub"><em>${t.k === 'in' ? 'เงินเข้า' : 'เงินออก'}</em></span></span><span class="sr-px"><b class="num ${t.k === 'in' ? 'up' : ''}">${t.k === 'in' ? '+' : '−'}${nf(t.a)}</b> <small>THB</small></span></${open ? 'button' : 'div'}>`;
   });
   if (rows.length) html += '</div>';
-  const inSum = w.tx.filter(t => t.k === 'in').reduce((s, t) => s + t.a, 0), outSum = w.tx.filter(t => t.k === 'out').reduce((s, t) => s + t.a, 0);
+  const inSum = w.tx.filter(t => t.k === 'in').reduce((s, t) => s + t.a, 0), outSum = w.tx.filter(t => t.k === 'out' || t.k === 'wd').reduce((s, t) => s + t.a, 0);
   return pageTop('ธุรกรรม', 'จำลอง') + `
-    <div class="txsum"><div><span>เงินเข้า</span><b class="num up">+${nf(inSum)}</b></div><div><span>ซื้อไปแล้ว</span><b class="num">${outSum ? '−' : ''}${nf(outSum)}</b></div><div><span>คงเหลือ</span><b class="num">${nf(w.bal)}</b></div></div>
+    <div class="txsum"><div><span>เงินเข้า</span><b class="num up">+${nf(inSum)}</b></div><div><span>เงินออก</span><b class="num">${outSum ? '−' : ''}${nf(outSum)}</b></div><div><span>คงเหลือ</span><b class="num">${nf(w.bal)}</b></div></div>
     <div class="cats" role="group" aria-label="กรองธุรกรรม">${TXF.map(([k, l]) => `<button type="button" data-txf="${k}" aria-pressed="${f === k}">${l}</button>`).join('')}</div>
     ${rows.length ? html : emptyCard('ยังไม่มีรายการ', f === 'buy' ? 'ซื้อหุ้น กองทุน หรือทองจำลองแล้วรายการจะขึ้นที่นี่' : 'ยังไม่มีรายการในหมวดนี้')}
     <p class="disclaimer">ทุกรายการเป็นการจำลอง เก็บไว้ในเบราว์เซอร์เครื่องนี้เท่านั้น ไม่มีเงินจริงเข้าหรือออก</p>`;
@@ -538,6 +538,23 @@ function bindPort(app){
   on('[data-pathhide]', () => { LS.set('trinity.path.v1', 'done'); rerender(true); });
   on('[data-pathdone]', () => LS.set('trinity.path.v1', 'done'));
   if (state.screen === 'ipo') noteRecent(state.ipo);
+  on('[data-wamt]', b => { state.wamt = +b.dataset.wamt; rerender(true); });
+  const wa = document.getElementById('wamt'), wd = document.getElementById('dowd');
+  if (wa) wa.addEventListener('input', () => {
+    const max = Math.floor(walletState().bal), v = Math.round(Number(wa.value)), ok = v >= 1 && v <= max; state.wamt = v;
+    wd.disabled = !ok; wd.textContent = wdLabel(ok ? v : 0);
+    const h = document.getElementById('wamthint'); h.textContent = wdMsg(v, max); if (ok) h.removeAttribute('role'); else h.setAttribute('role', 'alert');
+    wa.closest('.amtinput').classList.toggle('bad', !ok); if (ok) wa.removeAttribute('aria-invalid'); else wa.setAttribute('aria-invalid', 'true');
+    document.getElementById('wafter').textContent = '฿ ' + nf(walletState().bal - (ok ? v : 0));
+    app.querySelectorAll('[data-wamt]').forEach(q => q.setAttribute('aria-pressed', String(+q.dataset.wamt === v)));
+  });
+  if (wa) wa.addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); wd.click(); } });
+  if (wd) wd.addEventListener('click', () => {
+    const w = walletState(), v = Math.round(state.wamt ?? Math.min(1000, Math.floor(w.bal)));
+    if (!(v >= 1 && v <= Math.floor(w.bal))) return;
+    w.bal = Math.round((w.bal - v) * 100) / 100; w.tx.unshift({d:todayISO(), k:'wd', a:v, m:'ถอนเงินเข้าบัญชีธนาคาร (จำลอง)'}); w.tx = w.tx.slice(0, 50); saveWallet();
+    state.wamt = null; go({pf:'wddone'}, {replace:true});
+  });
   on('[data-icweb]', () => window.open(IC_URL, '_blank', 'noopener'));
   on('[data-goopen]', () => go({screen:'open', back:{screen:state.screen, pf:state.pf}}));
   on('[data-gojournal]', () => go({screen:'journal', jdemo:false, back:{screen:state.screen, pf:state.pf}}));

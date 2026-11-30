@@ -26,10 +26,12 @@ const WAY_IC = [
   '<svg width="22" height="22" viewBox="0 0 22 22"><rect x="2.5" y="5" width="17" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M2.5 9h17M6 13.5h4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>',
   '<svg width="22" height="22" viewBox="0 0 22 22"><path d="M3.5 9L11 4.5 18.5 9M5.5 10v6M9 10v6M13 10v6M16.5 10v6M3 18.5h16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>'];
 const topupLabel = v => v ? `เติม ฿${v.toLocaleString('en-US')}` : 'ระบุจำนวนเงิน';
+const wdLabel = v => v ? `ถอน ฿${v.toLocaleString('en-US')}` : 'ระบุจำนวนเงิน';
+const wdMsg = (v, max) => max < 1 ? 'ยังไม่มีเงินสดให้ถอน' : !(v >= 1) ? 'ถอนอย่างน้อย 1 บาท' : v > max ? `ถอนได้ไม่เกิน ฿${nf(max)} (เงินสดที่มี)` : 'ถอนเป็นบาทเต็ม ไม่มีค่าธรรมเนียม';
 const amtMsg = v => !(v >= 20) ? 'เติมอย่างน้อย 20 บาท' : v > 50000 ? 'เติมได้ไม่เกิน 50,000 บาทต่อครั้ง' : 'เติมได้ครั้งละ 20 ถึง 50,000 บาท';
 function profileScreen(){
   const w = walletState(), pf = state.pf || 'main', prefs = getPrefs();
-  const back = `<div class="topbar"><button class="back" type="button" data-pfback aria-label="${pf === 'main' ? 'ปิดโปรไฟล์' : 'กลับไปโปรไฟล์'}"><svg width="20" height="20" viewBox="0 0 18 18" aria-hidden="true"><path d="M11 3L5 9l6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><b class="pftitle">${{main:'โปรไฟล์', topup:'เติมเงิน', done:'เติมเงินแล้ว', history:'ประวัติธุรกรรม', ailog:'บันทึกการตอบของ AI'}[pf]}</b><span class="chip sim">บัญชีทดลอง</span></div>`;
+  const back = `<div class="topbar"><button class="back" type="button" data-pfback aria-label="${pf === 'main' ? 'ปิดโปรไฟล์' : 'กลับไปโปรไฟล์'}"><svg width="20" height="20" viewBox="0 0 18 18" aria-hidden="true"><path d="M11 3L5 9l6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><b class="pftitle">${{main:'โปรไฟล์', topup:'เติมเงิน', done:'เติมเงินแล้ว', withdraw:'ถอนเงิน', wddone:'ถอนเงินแล้ว', history:'ประวัติธุรกรรม', ailog:'บันทึกการตอบของ AI'}[pf]}</b><span class="chip sim">บัญชีทดลอง</span></div>`;
   if (pf === 'topup'){
     const amt = state.amt || 1000, way = state.way ?? 0, bad = !(amt >= 20 && amt <= 50000);
     return back + `<div class="pfwrap tuwrap">
@@ -41,6 +43,25 @@ function profileScreen(){
       <p class="disclaimer" style="padding:0;margin:0">เติมเงินในเดโมเป็นการจำลอง ไม่มีเงินจริงเข้าหรือออกจากบัญชีใดๆ ในเวอร์ชันจริงขั้นตอนนี้จะเชื่อมกับพร้อมเพย์หรือบัญชีโบรกเกอร์</p>
       <div class="tubar"><div class="tusum"><span>ยอดหลังเติม · ไม่มีค่าธรรมเนียม</span><b class="num" id="afterbal">฿ ${nf(w.bal + (bad ? 0 : amt))}</b></div>
         <button class="btn tubtn" type="button" id="dotopup" ${bad ? 'disabled' : ''}>${topupLabel(bad ? 0 : amt)}</button></div></div>`;
+  }
+  if (pf === 'withdraw'){
+    /* simulated withdrawal to a linked bank account: whole baht, at least 1, at most what is available */
+    const max = Math.floor(w.bal), amt = state.wamt ?? Math.min(1000, max), bad = !(amt >= 1 && amt <= max);
+    return back + `<div class="pfwrap tuwrap">
+      <div class="card"><div class="tuhead"><label for="wamt"><b>จำนวนเงินที่ถอน</b></label><span class="num">ถอนได้ ฿ ${nf(max)}</span></div>
+        <div class="amtinput${bad ? ' bad' : ''}"><span>฿</span><input id="wamt" type="number" inputmode="numeric" enterkeyhint="done" min="1" max="${max}" step="1" value="${amt}" aria-describedby="wamthint" ${bad ? 'aria-invalid="true"' : ''}></div>
+        <div class="quick tuquick">${[500, 1000].filter(a => a <= max).map(a => `<button type="button" data-wamt="${a}" aria-pressed="${amt === a}">${a.toLocaleString('en-US')}</button>`).join('')}${max > 0 ? `<button type="button" data-wamt="${max}" aria-pressed="${amt === max}">ทั้งหมด</button>` : ''}</div>
+        <p class="hintline" id="wamthint" ${bad ? 'role="alert"' : ''}>${wdMsg(amt, max)}</p></div>
+      <div class="card"><b>ถอนเข้า</b><div class="ways"><div class="way" aria-current="true"><span class="wic" aria-hidden="true">${IC.bank || ''}</span><span><b>บัญชีธนาคารที่ผูกไว้</b><small>บัญชีจำลองสำหรับเดโม · ปกติเข้าภายในวันทำการ</small></span></div></div></div>
+      <p class="disclaimer" style="padding:0;margin:0">ถอนเงินในเดโมเป็นการจำลอง ไม่มีเงินจริงออกจากบัญชีใด ๆ หุ้น กองทุน และทองที่ซื้อไว้ไม่ถูกขาย ถอนได้เฉพาะเงินสดที่เหลือ</p>
+      <div class="tubar"><div class="tusum"><span>เหลือหลังถอน · ไม่มีค่าธรรมเนียม</span><b class="num" id="wafter">฿ ${nf(w.bal - (bad ? 0 : amt))}</b></div>
+        <button class="btn tubtn" type="button" id="dowd" ${bad ? 'disabled' : ''}>${wdLabel(bad ? 0 : amt)}</button></div></div>`;
+  }
+  if (pf === 'wddone'){
+    const t = w.tx[0];
+    return back + `<div class="pfwrap"><div class="card done"><svg width="56" height="56" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="26" fill="var(--good-soft)"/><path d="M17 29l7.5 7.5L39 21" fill="none" stroke="var(--good)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <h3>ถอนเงินจำลองสำเร็จ</h3><p class="num">− ฿ ${nf(t.a)} · ${esc(t.m)}</p><p class="num" style="margin:0">เงินพร้อมลงทุนตอนนี้ ฿ ${nf(w.bal)}</p>
+      <button class="btn" type="button" data-pfgo="main">กลับไปโปรไฟล์</button><button class="textbtn" type="button" data-gotx>ดูธุรกรรม</button></div></div>`;
   }
   if (pf === 'done'){
     const t = w.tx[0];
@@ -57,7 +78,7 @@ function profileScreen(){
   return back + `<div class="pfwrap">
     <div class="pfhead"><span class="av big" aria-hidden="true"><svg width="34" height="34" viewBox="0 0 22 22"><circle cx="11" cy="7.5" r="3.6" fill="currentColor"/><path d="M3.8 19c.6-4 3.5-6 7.2-6s6.6 2 7.2 6" fill="currentColor"/></svg></span><div><h2>ผู้ใช้เดโม</h2><div class="m">บัญชีทดลองสำหรับนำเสนอ Trinity 2.0</div>${quizPassed() ? '<span class="chip c-good" style="display:inline-block;margin-top:4px">ผ่านด่านมือใหม่</span>' : ''}</div></div>
     <div class="wallet"><div class="m">เงินพร้อมลงทุน</div><div class="bal num">฿ ${nf(w.bal)}</div>
-      <div class="wbtns"><button type="button" class="btn" data-pfgo="topup">${IC.plus}เติมเงิน</button><button type="button" class="ghost" data-todo="ถอนเงิน">${IC.out}ถอนเงิน</button><button type="button" class="ghost" data-gotx>${IC.clock}ธุรกรรม</button></div></div>
+      <div class="wbtns"><button type="button" class="btn" data-pfgo="topup">${IC.plus}เติมเงิน</button><button type="button" class="ghost" data-pfgo="withdraw">${IC.out}ถอนเงิน</button><button type="button" class="ghost" data-gotx>${IC.clock}ธุรกรรม</button></div></div>
     <div class="pfstats"><button type="button" data-goport="all"><b class="num">${(t => t.st.n + t.fd.n + t.gd.n)(portTotals())}</b><span>สินทรัพย์ในพอร์ต</span></button><button type="button" data-gotx><b class="num">${w.tx.length}</b><span>ธุรกรรม</span></button><button type="button" data-gofunds="watch"><b class="num">${state.watch.length + state.watchS.length}</b><span>ที่ติดตาม</span></button></div>
     <div class="mgroup"><h3>การเงิน</h3>
       ${mrow('pie', 'ทรัพย์สินของฉัน', 'เงินสด · หุ้น · กองทุน · ทอง', '', 'data-goport="all"')}

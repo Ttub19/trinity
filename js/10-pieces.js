@@ -54,7 +54,7 @@ function bars(ipo){
 /* ================= shared pieces: rows, header, wallet ================= */
 const TRI = {up:'<svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M5 1.5L9 8H1z" fill="currentColor"/></svg>', down:'<svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M5 8.5L1 2h8z" fill="currentColor"/></svg>', flat:'<svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 5h7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>'};
 const CHEV = '<svg class="chev" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M5 2.5L9.5 7 5 11.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-const flag = k => k === 'TH' ? '' : `<i class="flag ${k.toLowerCase()}" role="img" aria-label="${k === 'TH' ? 'ไทย' : 'สหรัฐฯ'}"></i>`;
+const flag = k => '' && `<i class="flag ${k.toLowerCase()}" role="img" aria-label="${k === 'TH' ? 'ไทย' : 'สหรัฐฯ'}"></i>`;
 function chgHTML(p){
   const k = p > 0.004 ? 'up' : p < -0.004 ? 'down' : 'flat';
   return `<span class="chg ${k}" aria-label="${k === 'up' ? 'เพิ่มขึ้น' : k === 'down' ? 'ลดลง' : 'ไม่เปลี่ยน'} ${nf(Math.abs(p))} เปอร์เซ็นต์">${TRI[k]}<span class="num">${nf(Math.abs(p))} %</span></span>`;
