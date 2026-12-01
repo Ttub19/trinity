@@ -43,7 +43,7 @@ function projectNotesHTML(){
     <div class="pn-list">${STEPS.map((s, i) => { const n = NOTES[i]; return n ? `<details class="fold"><summary><span><em class="num">${i + 1}</em> ${s.label} · ${esc(n.title)}</span>${SMALL_CHEV}</summary>
       <div class="pn-body"><div class="crit-tags">${n.tags.map(t => `<span>${t}</span>`).join('')}</div><ul>${n.points.map(p => `<li>${esc(p)}</li>`).join('')}</ul>
       <button type="button" class="ghostbtn" data-pnstep="${i}">เปิดหน้านี้ในแอป</button></div></details>` : ''; }).join('')}</div>
-    <p class="pn-foot">ตัวเลขทั้งหมดมาจากงบปี 2568 และข่าวที่เผยแพร่ พร้อมลิงก์ที่มา ปีที่คำนวณย้อนบอกไว้ในการ์ด การ์ดไม่ใช่คำแนะนำการลงทุน</p>
+    <p class="pn-foot">ราคาตลาดบนเว็บสาธารณะเป็นข้อมูลจำลองสำหรับเดโม ตัวเลขงบมาจากงบปี 2568 และข่าวที่เผยแพร่ พร้อมลิงก์ที่มา การ์ดไม่ใช่คำแนะนำการลงทุน</p>
   </section>`;
 }
 /* home banner: swipe or tap the dots; no autoplay so nothing moves on its own */

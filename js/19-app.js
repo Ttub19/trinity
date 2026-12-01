@@ -11,7 +11,7 @@ function rerender(keepScroll){
   document.querySelectorAll('[data-nav]').forEach(b => b.setAttribute('aria-current', b.dataset.nav === navOf ? 'page' : 'false'));
   const dock = document.getElementById('aibar'); dock.hidden = ['reels', 'buy', 'fundbuy', 'goldbuy', 'quiz', 'share'].includes(state.screen) || (state.screen === 'profile' && ['topup', 'withdraw'].includes(state.pf)) || state.screen === 'ipo'; /* the stock card has its own ถาม AI tab */
   navSync(y);
-  bind(); bindPort(app); notes();
+  bind(); bindPort(app); notes(); if (typeof updateDemoBar === 'function') updateDemoBar();
   if (state.screen === 'reels') bindReels();
   if (state.screen === 'buy') bindBuy();
 }

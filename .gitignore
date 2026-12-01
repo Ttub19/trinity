@@ -1,1 +1,6 @@
 backup/
+
+local-data/
+*.csv
+*.xlsx
+*.zip

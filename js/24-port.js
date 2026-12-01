@@ -8,8 +8,7 @@ const PORT_KEYS = ['trinity.port.v1', 'trinity.watchs.v1', 'trinity.quiz.v1', 't
 const BACK_SVG = '<svg width="20" height="20" viewBox="0 0 18 18" aria-hidden="true"><path d="M11 3L5 9l6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const GOLD_G = 15.244;          // grams in 1 baht-weight of 96.5% gold bar
 const DEMO_MIN = 100;           // demo minimum for funds and gold when the source gives none
-/* 1-year lows quoted in the cards' own "price swing" signals (CBG to Aug 2568, OSP to Jul 2568) */
-IPOS.cbg.low52 = 46.50; IPOS.osp.low52 = 12.90;
+/* 1-year lows are populated dynamically in local SETSMART mode only (null in public demo mock mode) */
 
 /* ---------- state ---------- */
 function port(){
@@ -134,7 +133,7 @@ function portScreen(){
         ${mrow('note', 'เหตุผลที่ซื้อ', journal().length + ' รายการ · กลับมาทบทวนทุก 30 วัน', '', 'data-gojournal')}
         ${mrow('quiz', 'เปิดบัญชีหุ้นจริง', `ซื้อจำลอง ${Math.min(3, buyCount())}/3 · ด่านมือใหม่ ${quizPassed() ? 'ผ่านแล้ว' : 'ยังไม่ผ่าน'}`, '', 'data-goopen')}
       </div>
-      <p class="disclaimer" style="padding:0 20px">มูลค่าหุ้นคิดจากราคา ณ ${LIVE.asof} ทองคิดจากราคารับซื้อของสมาคมค้าทองคำ ${g.t} กองทุนแสดงตามเงินที่ลงไปเพราะเดโมยังไม่มีราคา NAV รายวัน ทุกอย่างเป็นการจำลอง</p>`;
+      <p class="disclaimer" style="padding:0 20px">${typeof isMockData === "function" && !isMockData() ? `มูลค่าหุ้นคิดจากข้อมูล SETSMART ณ ${LIVE.asof} (ใช้ภายในทีม) ทองคิดจากราคาจำลอง` : "มูลค่าหุ้นและทองคำคิดจากราคาจำลองสำหรับเดโม ไม่ใช่ราคาตลาดจริง"} กองทุนแสดงตามเงินที่ลงไปเพราะเดโมยังไม่มีราคา NAV รายวัน ทุกอย่างเป็นการจำลอง</p>`;
   } else if (pt === 'cash'){
     const ins = w.tx.filter(t => t.k === 'in');
     body = `<div class="ptsum"><span>เงินสดพร้อมลงทุน</span><b class="num">฿ ${nf(T.cash)}</b><small>เติมไปทั้งหมด ฿ ${nf(ins.reduce((a, t) => a + t.a, 0))} · ใช้ซื้อไปแล้ว ฿ ${nf(w.tx.filter(t => t.k === 'out').reduce((a, t) => a + t.a, 0))}</small></div>
@@ -147,7 +146,7 @@ function portScreen(){
     body = ids.length ? `<div class="ptsum"><span>มูลค่าหุ้นทั้งหมด</span><b class="num">฿ ${nf(T.st.v)}</b>${plHTML(T.st.v, T.st.c)}</div>
       <div class="slist">${ids.map(id => { const h = p.stocks[id], s = IPOS[id], v = h.q * pxOf(id);
         return `<button type="button" class="srow hold" data-open="${id}"><span class="sr-id"><b>${s.ticker} <small class="muted">${fmt(h.q)} หุ้น</small></b><span class="sub"><em>${esc(s.brand.split(' · ')[0])} · ทุนเฉลี่ย ${nf(h.cost / h.q)}</em></span></span><span class="hv"><b class="num">${nf(v)} <small>THB</small></b>${plHTML(v, h.cost)}</span>${CHEV}</button>`; }).join('')}</div>
-      <p class="disclaimer" style="padding:0 20px">ราคา ณ ${LIVE.asof} ไม่ใช่เรียลไทม์ ทุนรวมค่าธรรมเนียมจำลองแล้ว</p>`
+      <p class="disclaimer" style="padding:0 20px">${typeof srcLine === "function" ? srcLine() : "ราคาจำลองสำหรับเดโม"} · ทุนรวมค่าธรรมเนียมจำลองแล้ว</p>`
       : emptyCard('ยังไม่มีหุ้นในพอร์ต', 'เปิดการ์ดหุ้นที่สนใจ อ่าน 6 เรื่องที่ควรรู้ แล้วลองซื้อจำลองดู', 'เลือกหุ้นที่หน้าแรก', 'data-goto="home"');
   } else if (pt === 'fund'){
     const ids = Object.keys(p.funds);
@@ -225,7 +224,7 @@ function goldBuyScreen(){
   const g = LIVE.gold, amt = state.gamt ?? 1000;
   if (state.gdone) return pageTop('ซื้อทองคำ', 'จำลอง') + `<div class="buywrap"><div class="card done">${DONE_SVG}<h3>ซื้อทองคำจำลองแล้ว</h3><p class="num">${nf(state.gdone.q, 4)} บาททองคำ · ${nf(state.gdone.a)} บาท</p><button class="btn" type="button" data-goport="gold">ดูพอร์ตทองคำ</button><button class="textbtn" type="button" data-goback>กลับไปหน้าตลาด</button></div></div>`;
   return pageTop('ซื้อทองคำ', 'จำลอง') + `
-    <div class="buyhead"><div class="m">ทองคำแท่ง 96.5% · สมาคมค้าทองคำ ${g.t}</div><h2>ออมทอง</h2><div class="price"><b class="num">${nf(g.barSell, 0)}</b><span>บาท ต่อ 1 บาททองคำ (ราคาขายออก)</span></div></div>
+    <div class="buyhead"><div class="m">ทองคำแท่ง 96.5% · ${g.sim ? "ข้อมูลจำลองสำหรับเดโม" : "สมาคมค้าทองคำ " + g.t}</div><h2>ออมทอง</h2><div class="price"><b class="num">${nf(g.barSell, 0)}</b><span>บาท ต่อ 1 บาททองคำ (ราคาขายออก)</span></div></div>
     <div class="buywrap">
       <div class="card"><label for="gamt"><b>ซื้อเป็นเงิน (บาท)</b></label>
         <div class="amtinput"><span>฿</span><input id="gamt" type="number" inputmode="numeric" min="${DEMO_MIN}" step="1" value="${amt}"></div>
@@ -343,7 +342,7 @@ function compareScreen(){
       <label class="cmpb"><span class="sr">เลือกหุ้นที่จะเทียบ</span><select id="cmpsel">${ids.map(id => `<option value="${id}" ${id === b.id ? 'selected' : ''}>${IPOS[id].ticker} · ${esc(IPOS[id].brand.split(' · ')[0])}</option>`).join('')}</select></label></div>
     <div class="cmptable">${rows.map(([k, l]) => `<div class="cmprow"><span class="cl">${l}</span><span>${A[k]}</span><span>${B[k]}</span></div>`).join('')}</div>
     <div class="card owlnote"><img src="${OWL}" alt="" width="36" height="36"><p>น้องฮูกไม่บอกว่าตัวไหนดีกว่า ตัวเลขชุดเดียวกันอาจเหมาะกับคนหนึ่งแต่ไม่เหมาะกับอีกคน ลองถามตัวเองว่าอยากได้อะไรจากหุ้นตัวนี้ เช่น ปันผล หรือการเติบโต</p></div>
-    <p class="disclaimer">ราคา P/E และปันผลตอบแทนจาก SET ณ ${LIVE.asof} กำไรจากงบที่การ์ดแต่ละใบอ้างอิง ปีที่มีเครื่องหมาย ≈ คือตัวเลขประมาณ ไม่ใช่คำแนะนำการลงทุน</p>`;
+    <p class="disclaimer">${typeof isMockData === "function" && !isMockData() ? `ราคา P/E และปันผลตอบแทนหุ้นไทยจาก SETSMART ณ ${LIVE.asof} ใช้ภายในทีม` : "ราคา P/E และปันผลตอบแทนเป็นข้อมูลจำลองสำหรับเดโม (P/E จำลองไม่ผูกกับกำไรจริง)"} กำไรจากงบที่การ์ดแต่ละใบอ้างอิง ปีที่มีเครื่องหมาย ≈ คือตัวเลขประมาณ ไม่ใช่คำแนะนำการลงทุน</p>`;
 }
 
 /* ---------- share a card as an image ---------- */
@@ -401,10 +400,11 @@ async function storyPNG(ipo){
 
   /* key numbers 2×2 */
   const q = LIVE.th[ipo.ticker] || {}, f = ipo.fin, n = f.profit.length, last = f.profit[n - 1], prev = n > 1 ? f.profit[n - 2] : null, g = prev ? (last / prev - 1) * 100 : null;
+  const mock = typeof isStockMock === 'function' ? isStockMock(ipo.ticker) : !!q.sim;
   const tiles = [
-    [`ราคา ณ ${LIVE.asof.split(' ').slice(0, 3).join(' ')}`, q.l ? `${nf(q.l)} บาท` : 'ไม่มีข้อมูล', null],
-    ['P/E ราคาเทียบกำไร', q.pe ? `${nf(q.pe)} เท่า` : 'ไม่มีข้อมูล', null],
-    ['ปันผลตอบแทนต่อปี', q.dy ? `${nf(q.dy)}%` : 'ไม่มีข้อมูล', null],
+    [mock ? 'ราคาจำลอง (เดโม)' : `ราคา ณ ${LIVE.asof.split(' ').slice(0, 3).join(' ')}`, q.l ? `${nf(q.l)} บาท` : 'ไม่มีข้อมูล', null],
+    [mock ? 'P/E จำลอง (ไม่ผูกกำไรจริง)' : 'P/E ราคาเทียบกำไร', q.pe ? `${nf(q.pe)} เท่า` : 'ไม่มีข้อมูล', null],
+    [mock ? 'ปันผลจำลอง (เดโม)' : 'ปันผลตอบแทนต่อปี', q.dy ? `${nf(q.dy)}%` : 'ไม่มีข้อมูล', null],
     [`${f.title || 'กำไรสุทธิ'} ${f.labels[n - 1]}`, `${f.est && f.est.includes(n - 1) ? '≈' : ''}${fmt(last)} ล้านบาท`, g === null ? null : [`${g > 0 ? '+' : ''}${nf(g, 1)}% จากปีก่อน`, g < 0 ? CRIT : GOOD]]
   ];
   y += 14; const tw = (CW - 20) / 2, th = 140;
@@ -456,7 +456,7 @@ async function storyPNG(ipo){
   x.fillStyle = '#EEEEEA'; x.fillRect(L, H - 300, CW, 2);
   if (o) x.drawImage(o, L, H - 270, 96, 96);
   x.font = font(600, 28); clampLines(x, 'ข้อมูลเพื่อการเรียนรู้ ไม่ใช่คำแนะนำให้ซื้อหรือขาย ตรวจข้อมูลล่าสุดที่ set.or.th', CW - 120, 2).forEach((l, i) => text(l, L + 120, H - 234 + i * 38, 600, 28, INK));
-  x.font = font(500, 24); clampLines(x, `ราคา P/E และปันผลจาก SET ณ ${LIVE.asof} ส่วนงบจาก ${f.src.split(' (')[0]}`, CW - 120, 2).forEach((l, i) => text(l, L + 120, H - 148 + i * 34, 500, 24, MUTE));
+  x.font = font(500, 24); clampLines(x, `${mock ? 'ราคา P/E และปันผลเป็นข้อมูลจำลองสำหรับเดโม' : 'ข้อมูลจริง SETSMART ณ ' + LIVE.asof + ' · ใช้ภายในทีม'} ส่วนงบจาก ${f.src.split(' (')[0]}`, CW - 120, 2).forEach((l, i) => text(l, L + 120, H - 148 + i * 34, 500, 24, MUTE));
   return new Promise(r => c.toBlob(r, 'image/png'));
 }
 async function savePNG(ipo, share){
@@ -477,7 +477,7 @@ function bondScreen(){
   return pageTop(code, bill ? 'ตั๋วเงินคลัง' : 'พันธบัตรรัฐบาล') + `
     <div class="pthero"><span>${esc(name)}</span><b class="num">${nf(y)}<small> % ต่อปี</small></b>
       <p class="small muted" style="margin:4px 0 0">ผลตอบแทนถ้าถือจนครบกำหนด (yield) · เหลืออายุ ${esc(ttm)} ปี · ${bp ? `${bp < 0 ? 'ลดลง' : 'เพิ่มขึ้น'} ${nf(Math.abs(bp))} bps จากเมื่อวาน` : 'เท่าเมื่อวาน'}</p>
-      <p class="small muted" style="margin:2px 0 0">ข้อมูล ThaiBMA ณ ${LIVE.bondAsof}</p></div>
+      <p class="small muted" style="margin:2px 0 0">${LIVE.bondAsof === "ข้อมูลจำลองสำหรับเดโม" ? "ข้อมูลจำลองสำหรับเดโม (ไม่ใช่ราคา ThaiBMA จริง)" : "ข้อมูล ThaiBMA ณ " + LIVE.bondAsof}</p></div>
     <div class="card about" style="margin:14px 16px 0"><h3 style="margin:0 0 6px">ตัวเลขนี้แปลว่าอะไร</h3>
       <p>ถ้าซื้อที่ yield นี้แล้วถือจนครบกำหนด เงิน 10,000 บาทจะได้ผลตอบแทนราว <b class="num">${nf(per10k)} บาทต่อปี</b>${yrs >= 1 ? ` หรือราว <b class="num">${nf(total, 0)} บาท</b> ตลอด ${esc(ttm)} ปี` : ` (ถือ ${esc(ttm)} ปี ได้ราว <b class="num">${nf(total)} บาท</b>)`} ก่อนหักภาษี Trinity 2.0 คำนวณจาก yield อย่างง่าย ไม่คิดดอกเบี้ยทบต้น</p>
       <p>yield กับราคาพันธบัตรเดินสวนกัน ถ้า yield ลด ราคาพันธบัตรที่มีอยู่จะขึ้น ถ้าต้องขายก่อนครบกำหนด อาจได้มากหรือน้อยกว่าที่จ่ายไป</p>
@@ -498,19 +498,19 @@ function quoteScreen(){
   const own = !us && Object.values(IPOS).find(x => x.ticker === sym);
   const name = us ? q.n : (LIVE.names[sym] || (own ? own.name : sym));
   const last = us ? q.p : q.l, pc = us ? q.pc : q.p, chg = us ? q.c : q.c, cur = us ? 'ดอลลาร์' : 'บาท';
-  const link = us ? ['https://finance.yahoo.com/quote/' + encodeURIComponent(sym), 'ดูข้อมูลเต็มที่ Yahoo Finance'] : ['https://www.set.or.th/th/market/product/stock/quote/' + encodeURIComponent(sym) + '/price', 'ดูข้อมูลเต็มที่ SET'];
+  const link = us ? null : ['https://www.set.or.th/th/market/product/stock/quote/' + encodeURIComponent(sym) + '/price', 'ดูข้อมูลจริงที่ SET'];
   const kv = us ? [['ราคาปิดก่อนหน้า', nf(q.prev), cur]] : [['P/E', q.pe ? nf(q.pe) : '–', q.pe ? 'เท่า' : ''], ['ปันผลตอบแทน', q.dy ? nf(q.dy) : '–', q.dy ? '% ต่อปี' : ''], ['มูลค่าซื้อขาย', q.v ? nf(q.v, 0) : '–', q.v ? 'ล้านบาท' : '']];
   return pageTop(sym, us ? 'หุ้นสหรัฐฯ' : 'หุ้นไทย') + `
     <div class="pthero"><span>${esc(name)}${!us && q.sec ? ` · หมวด${SEC_TH[q.sec] || q.sec}` : ''}</span><b class="num">${nf(last)}<small> ${cur}</small></b>
       <p class="small" style="margin:4px 0 0">${chgHTML(pc)} <span class="muted">${q.short ? '≈' : ''}${chg > 0 ? '+' : ''}${nf(chg)} ${cur} จากวันก่อน</span></p>
-      <p class="small muted" style="margin:2px 0 0">${us ? 'ราคาปิด ' + LIVE.usAsof + ' จาก Yahoo Finance' : 'ราคา ณ ' + LIVE.asof + ' จาก SET'} ไม่ใช่เรียลไทม์</p></div>
+      <p class="small muted" style="margin:2px 0 0">${us ? 'ราคาจำลองสำหรับเดโม · ไม่ใช่ราคาตลาดจริง' : (typeof priceNote === 'function' ? priceNote(sym) : 'ราคาจำลองสำหรับเดโม · ไม่ใช่ราคาตลาดจริง')}</p></div>
     <div class="kv" style="margin:14px 16px 0;grid-template-columns:repeat(${kv.length},minmax(0,1fr))">${kv.map(([l, v, u]) => `<div><span>${l}</span><b class="num">${v} <small>${u}</small></b></div>`).join('')}</div>
     ${us ? '' : `<div class="card about" style="margin:12px 16px 0"><h3 style="margin:0 0 6px">ตัวเลขพวกนี้แปลว่าอะไร</h3><ul class="list">
       <li><b>P/E</b> ราคาหุ้นเป็นกี่เท่าของกำไรต่อหุ้น${q.pe ? ` ตัวนี้ ${nf(q.pe)} เท่า คือถ้ากำไรเท่าเดิม ต้องใช้ราว ${nf(q.pe, 0)} ปีถึงจะได้กำไรเท่าราคาที่จ่าย` : ''} ใช้เทียบกับหุ้นในหมวดเดียวกัน</li>
       <li><b>ปันผลตอบแทน</b> เงินปันผลย้อนหลัง 1 ปีเทียบกับราคาตอนนี้ ปีหน้าอาจได้มากหรือน้อยกว่านี้</li>
       <li><b>มูลค่าซื้อขาย</b> เงินที่ซื้อขายหุ้นตัวนี้ทั้งวัน ยิ่งมากยิ่งซื้อขายง่าย</li></ul></div>`}
     <div class="card about" style="margin:12px 16px 0"><p style="margin:0">หุ้นตัวนี้ยังไม่มีการ์ด Trinity 2.0 ที่ตรวจ 6 เรื่องจากงบและข่าว หน้านี้จึงมีแค่ราคาและตัวเลขพื้นฐาน${us ? ' และเดโมนี้ยังไม่มีการซื้อหุ้นต่างประเทศจำลอง' : ''}</p>
-      <a class="ghostbtn" href="${link[0]}" target="_blank" rel="noopener" style="margin-top:10px;text-decoration:none">${link[1]} ${EXT_SVG}</a></div>
+      ${link ? `<a class="ghostbtn" href="${link[0]}" target="_blank" rel="noopener" style="margin-top:10px;text-decoration:none">${link[1]} ${EXT_SVG}</a>` : ''}</div>
     <p class="disclaimer">ข้อมูลเพื่อการเรียนรู้ ไม่ใช่คำแนะนำให้ซื้อหรือขาย</p>`;
 }
 const PORT_SCREENS = {quote:quoteScreen, bond:bondScreen, port:portScreen, tx:txScreen, fundbuy:() => fundBuyScreen(FUNDS[state.fund]), goldbuy:goldBuyScreen, quiz:quizScreen, journal:journalScreen, open:openScreen, compare:compareScreen, share:() => shareScreen(IPOS[state.ipo])};

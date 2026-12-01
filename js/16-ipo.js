@@ -6,7 +6,7 @@ function ipoScreen(ipo){
       <div class="m">${esc(ipo.brand)} · ${ipo.ticker} · ${ipo.market} · หมวด${esc(ipo.sector)}</div>
       <h2>${esc(ipo.name)}</h2>
       <div class="m">${ipo.when}</div>
-      ${(q => q ? `<div class="pxrow"><b class="num">${nf(q.l)}</b><span class="u">บาท</span><span class="chg num ${q.p < 0 ? 'dn' : q.p > 0 ? 'up' : ''}">${q.p > 0 ? '+' : ''}${nf(q.p)}%</span><small>ราคา ณ ${LIVE.asof} ไม่ใช่เรียลไทม์</small></div>` : '')(LIVE.th[ipo.ticker])}
+      ${(q => q ? `<div class="pxrow"><b class="num">${nf(q.l)}</b><span class="u">บาท</span><span class="chg num ${q.p < 0 ? 'dn' : q.p > 0 ? 'up' : ''}">${q.p > 0 ? '+' : ''}${nf(q.p)}%</span><small>${typeof priceNote === "function" ? priceNote(ipo.ticker) : "ราคาจำลองสำหรับเดโม · ไม่ใช่ราคาตลาดจริง"}</small></div>` : '')(LIVE.th[ipo.ticker])}
     </div>
     <div class="seg"><div class="track" role="tablist" aria-label="หัวข้อในการ์ด">${tabs.map(([k, l]) => `<button role="tab" type="button" data-tab="${k}" aria-selected="${state.tab === k}">${l}</button>`).join('')}</div></div>
     ${state.tab === 'ai' ? '' : `<div class="ipohead ipofacts">
@@ -16,7 +16,7 @@ function ipoScreen(ipo){
     <p class="srcline">ที่มาของตัวเลขงบ: ${esc(ipo.fin.src)}</p>`}
     <div class="tab">${({summary, fin, news, ai})[state.tab](ipo)}</div>
     <p class="disclaimer">การ์ดนี้ให้ข้อมูลประกอบการตัดสินใจ ไม่ใช่คำแนะนำให้ซื้อหรือไม่ซื้อ</p>
-    ${state.tab === 'ai' ? '' : `<div class="buybar"><div class="tusum"><span>เงินจำลอง ไม่ใช่การซื้อขายจริง</span><b class="num">${nf(ipo.simPrice)} <small>บาท/หุ้น</small></b></div><button class="btn tubtn" type="button" data-buycard="${ipo.id}">ซื้อจำลอง</button></div>`}`;
+    ${state.tab === 'ai' ? '' : `<div class="buybar"><div class="tusum"><span>${(typeof isStockMock === "function" && !isStockMock(ipo.ticker)) ? "ซื้อจำลอง · อ้างอิง SETSMART ใช้ภายในทีม" : "ราคาจำลอง · เงินจำลอง ไม่ใช่การซื้อขายจริง"}</span><b class="num">${nf(ipo.simPrice)} <small>บาท/หุ้น</small></b></div><button class="btn tubtn" type="button" data-buycard="${ipo.id}">ซื้อจำลอง</button></div>`}`;
 }
 
 const SIG_ICON = {

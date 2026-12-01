@@ -71,11 +71,11 @@ const SGN_ICON = {
   warn:'<svg class="sgi" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M5 1.2L9.2 8.6H.8z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><path d="M5 4v2" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>',
   crit:'<svg class="sgi" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3.3.8h3.4l2.5 2.5v3.4L6.7 9.2H3.3L.8 6.7V3.3z" fill="currentColor"/><path d="M5 2.8v2.6" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/><circle cx="5" cy="7" r=".75" fill="#fff"/></svg>'
 };
-function qrow({sym, mkt, sub, sub2, p, last, cur, open, badge, pre}){
+function qrow({sym, mkt, sub, sub2, p, last, cur, open, badge, pre, sim}){
   const body = `
     <span class="sr-id"><b>${pre || ''}${esc(sym)}${badge || ''}</b><span class="sub">${flag(mkt)}<em>${esc(sub || mkt)}</em></span>${sub2 ? `<span class="sub2 num">${esc(sub2)}</span>` : ''}</span>
     ${chgHTML(p)}
-    <span class="sr-px"><b class="num">${nf(last)}</b> <small>${cur}</small></span>
+    <span class="sr-px"><b class="num">${nf(last)}</b> <small>${cur}</small>${(sim !== undefined ? sim : (typeof isStockMock === 'function' ? (mkt === 'US' ? isMockData() : isStockMock(sym)) : true)) ? '<span class="simpx">จำลอง</span>' : ''}</span>
     ${open ? CHEV : '<span></span>'}`;
   if (open) return `<button type="button" class="srow" data-open="${open}" data-find="${esc((sym + ' ' + (sub || '')).toLowerCase())}">${body}</button>`;
   /* no Trinity card yet: still tappable, opens a plain quote page */
@@ -88,7 +88,8 @@ function stockRow(id){
   /* shape as well as colour, so the level reads without colour vision */
   const badge = `<span class="sgn ${lv}">${SGN_ICON[lv]}ควรรู้ ${n}<span class="sr-only">${lv === 'ok' ? ' ยังไม่เจอเรื่องต้องระวัง' : lv === 'crit' ? ' มีเรื่องรุนแรง' : ' มีเรื่องควรระวัง'}</span></span>`;
   const sub = s.brand.split(' · ')[0];
-  const html = q ? qrow({sym:s.ticker, mkt:'TH', sub, p:q.p, last:q.l, cur:'THB', open:id, badge}) : qrow({sym:s.ticker, mkt:'TH', sub, p:0, last:s.simPrice, cur:'THB', open:id, badge});
+  const sim = typeof isStockMock === 'function' ? isStockMock(s.ticker) : true;
+  const html = q ? qrow({sym:s.ticker, mkt:'TH', sub, p:q.p, last:q.l, cur:'THB', open:id, badge, sim}) : qrow({sym:s.ticker, mkt:'TH', sub, p:0, last:s.simPrice, cur:'THB', open:id, badge, sim:true});
   return html.replace('class="srow"', `class="srow" data-cat="${s.cat}"`);
 }
 function fundShort(f){

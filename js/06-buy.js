@@ -19,7 +19,7 @@ function buyScreen(ipo){
   const head = `
     <div class="topbar"><button class="back" type="button" data-buyback aria-label="${backLabel}"><svg width="20" height="20" viewBox="0 0 18 18" aria-hidden="true"><path d="M11 3L5 9l6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="chip sim">โหมดจำลอง ไม่ใช่การซื้อจริง</span></div>
     <div class="buyhead"><div class="m">${esc(ipo.brand)} · ${ipo.ticker} · ${ipo.market}</div><h2>ซื้อหุ้น ${ipo.ticker}</h2>
-      <div class="price"><b class="num">${ipo.simPrice.toFixed(2)}</b><span>บาทต่อหุ้น · ราคาจำลองสำหรับเดโม</span></div></div>`;
+      <div class="price"><b class="num">${ipo.simPrice.toFixed(2)}</b><span>${(typeof isStockMock === "function" && !isStockMock(ipo.ticker)) ? "บาทต่อหุ้น · อ้างอิง SETSMART ใช้ภายในทีม (ซื้อจำลอง)" : "บาทต่อหุ้น · ราคาจำลองสำหรับเดโม"}</span></div></div>`;
   if (state.done) return head + `
     <div class="buywrap"><div class="card done">
       <svg width="56" height="56" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="26" fill="var(--good-soft)"/><path d="M17 29l7.5 7.5L39 21" fill="none" stroke="var(--good)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>

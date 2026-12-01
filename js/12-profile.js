@@ -102,7 +102,7 @@ function profileScreen(){
       ${mrow('audit', 'บันทึกการตอบของ AI', auditRead().rows.length + ' รายการ · ตรวจสอบย้อนหลังได้', '', 'data-pfgo="ailog"')}
       ${mrow('quiz', 'วิธีใช้แอป', 'ดูทัวร์แนะนำแต่ละหน้าอีกครั้ง', '', 'data-tour')}
       ${mrow('info', 'เกี่ยวกับ Trinity 2.0 และข้อจำกัด', '', '', 'data-about')}
-      <div class="about-box" id="aboutbox" hidden><p>Trinity 2.0 เป็นต้นแบบสำหรับ Trinity Securities Future Finance Innovation Hackathon 2026 การซื้อ การเติมเงิน และยอดเงินทั้งหมดเป็นการจำลอง ข้อมูลตลาดเป็น snapshot ที่ดึงมาตามเวลาที่ระบุในแต่ละหน้า และไม่ใช่คำแนะนำการลงทุน</p></div>
+      <div class="about-box" id="aboutbox" hidden><p>Trinity 2.0 เป็นต้นแบบสำหรับ Trinity Securities Future Finance Innovation Hackathon 2026 การซื้อ การเติมเงิน และยอดเงินทั้งหมดเป็นการจำลอง ราคาตลาดบนเว็บสาธารณะเป็นข้อมูลจำลองสำหรับเดโม (เลขกลมสมมติ) ส่วนข้อมูลตลาดจริงใช้ทดสอบเฉพาะภายในทีมบนเครื่องเท่านั้น และไม่ใช่คำแนะนำการลงทุน</p></div>
       ${mrow('reset', 'รีเซ็ตข้อมูลเดโม', 'ล้างยอดเงิน พอร์ต ประวัติ และรายการที่ติดตาม', '', 'data-reset')}</div>
     <p class="disclaimer" style="padding:0;margin:14px 0 0">ข้อมูลโปรไฟล์ทั้งหมดเก็บในเบราว์เซอร์เครื่องนี้ ไม่ได้ส่งไปที่ใด</p></div>`;
 }

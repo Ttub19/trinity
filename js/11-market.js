@@ -5,25 +5,26 @@ const MKT_SRC = {
   th:[['https://www.set.or.th/th/market/index/set/overview','ตลาดหลักทรัพย์แห่งประเทศไทย (SET)']],
   gold:[['https://www.goldtraders.or.th/','สมาคมค้าทองคำ']],
   bond:[['https://www.thaibma.or.th/EN/Market/YieldCurve/Government.aspx','ThaiBMA: Government Bond Yield Curve']],
-  stock:[['https://www.set.or.th/th/market/index/set100/overview','SET (หุ้นไทย)'],['https://finance.yahoo.com/','Yahoo Finance (หุ้นสหรัฐฯ)']]
+  stock:[['https://www.set.or.th/th/market/index/set100/overview','SET (ตลาดหลักทรัพย์แห่งประเทศไทย)']]
 };
 function idxCard(k, big){
   const i = LIVE.idx[k], up = i.p > 0 ? 'up' : i.p < 0 ? 'down' : 'flat';
-  return big ? `<div class="idxbig"><div class="m">ดัชนี ${k} · ${LIVE.asof}</div><div class="v num">${nf(i.l)}</div>
+  const idxNote = (state.mdata && state.mdata.mode === 'trinity') ? LIVE.asof : 'ข้อมูลจำลองสำหรับเดโม';
+  return big ? `<div class="idxbig"><div class="m">ดัชนี ${k} · ${idxNote}</div><div class="v num">${nf(i.l)}</div>
       <div class="vc">${chgHTML(i.p)}<span class="num ${up}">${i.c > 0 ? '+' : ''}${nf(i.c)} จุด</span></div>
       <div class="hl2"><span>สูงสุด <b class="num">${nf(i.h)}</b></span><span>ต่ำสุด <b class="num">${nf(i.lo)}</b></span><span>มูลค่า <b class="num">${nf(i.v / 1000, 1)}</b> พันล้านบาท</span></div></div>`
     : `<div class="idxmini"><span class="m">${k}</span><b class="num">${nf(i.l)}</b>${chgHTML(i.p)}</div>`;
 }
 function moverRow([s, last, p, v]){
   const own = Object.values(IPOS).find(x => x.ticker === s);
-  return qrow({sym:s, mkt:'TH', sub:(v ? 'มูลค่า ' + nf(v, 0) + ' ล้านบาท' : own ? own.brand.split(' · ')[0] : LIVE.names[s] || 'หุ้นใน SET100'), p, last, cur:'THB', open:own ? own.id : null});
+  return qrow({sym:s, mkt:'TH', sub:(v ? 'มูลค่า ' + nf(v, 0) + ' ล้านบาท' : own ? own.brand.split(' · ')[0] : LIVE.names[s] || 'หุ้นใน SET100'), p, last, cur:'THB', open:own ? own.id : null, sim:typeof isStockMock === 'function' ? isStockMock(s) : true});
 }
 
 /* popular: ranked by today's traded value on SET (real snapshot), among the stocks Trinity 2.0 covers */
 function popularOwly(){ return Object.values(IPOS).filter(s => LIVE.th[s.ticker]).sort((a, b) => LIVE.th[b.ticker].v - LIVE.th[a.ticker].v); }
 function popRow(s, i){
   const q = LIVE.th[s.ticker];
-  return qrow({sym:s.ticker, mkt:'TH', sub:s.brand.split(' · ')[0], sub2:'มูลค่า ' + nf(q.v, 0) + ' ล้านบาท', p:q.p, last:q.l, cur:'THB', open:s.id, pre:`<span class="rank r${i + 1}">${i + 1}</span>`});
+  return qrow({sym:s.ticker, mkt:'TH', sub:s.brand.split(' · ')[0], sub2:'มูลค่า ' + nf(q.v, 0) + ' ล้านบาท', p:q.p, last:q.l, cur:'THB', open:s.id, pre:`<span class="rank r${i + 1}">${i + 1}</span>`, sim:typeof isStockMock === 'function' ? isStockMock(s.ticker) : true});
 }
 function recTab(){
   const pops = popularOwly().slice(0, 5);
@@ -31,7 +32,7 @@ function recTab(){
   const play = '<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><rect x="3.5" y="3" width="13" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8.5 7.5l4 2.5-4 2.5z" fill="currentColor"/></svg>';
   return `<div class="sec-title" style="margin-top:6px"><h2>หุ้นยอดนิยมวันนี้</h2><em>แบรนด์ที่ Trinity 2.0 อ่านให้</em></div>
     <div class="slist">${pops.map(popRow).join('')}</div>
-    <p class="asof" style="margin-top:8px">จัดอันดับจากมูลค่าซื้อขายล่าสุด (ล้านบาท = ล้านบาท) ณ ${LIVE.asof} ไม่ใช่จำนวนคนเปิดดูในแอป เดโมนี้ยังไม่มีข้อมูลจากผู้ใช้จริง</p>
+    <p class="asof" style="margin-top:8px">${typeof isMockData === 'function' && !isMockData() ? `จัดอันดับจากมูลค่าซื้อขายล่าสุด (ล้านบาท) ในข้อมูล ${LIVE.asof} ใช้ภายในทีม ไม่ใช่จำนวนคนเปิดดูในแอป` : 'ตัวเลขราคาและมูลค่าซื้อขายในหน้านี้เป็นข้อมูลจำลองสำหรับเดโม ไม่ใช่ข้อมูลตลาดจริง'}</p>
     <div class="sec-title"><h2>ตลาดคึกคักสุดวันนี้</h2><em>มูลค่าซื้อขายสูงสุดใน SET100</em></div><div class="slist">${LIVE.val.map(moverRow).join('')}</div>
     ${closing.length ? `<div class="sec-title"><h2>กองทุนใกล้ปิดขาย</h2><em>ภายใน 3 วัน</em></div><div class="slist">${closing.map(fundRow).join('')}</div>
     <button class="textbtn" type="button" data-gofunds="all" style="margin:8px 20px 0">ดูกองทุนทั้งหมด</button>` : ''}
@@ -54,7 +55,7 @@ function marketScreen(){
       <div class="sec-title"><h2>ซื้อขายมูลค่าสูงสุด</h2><em>ล้านบาท</em></div><div class="slist">${LIVE.val.map(moverRow).join('')}</div>`;
   } else if (mt === 'gold'){
     const g = LIVE.gold, spread = g.barSell - g.barBuy;
-    body = `<div class="goldcard"><div class="m">ทองคำแท่ง 96.5% · ราคาต่อ 1 บาททองคำ</div>
+    body = `<div class="goldcard"><div class="m">ทองคำแท่ง 96.5% · ราคาต่อ 1 บาททองคำ${g.sim ? ' · ข้อมูลจำลองสำหรับเดโม' : ''}</div>
         <div class="gprice"><div><span>สมาคมรับซื้อ</span><b class="num">${nf(g.barBuy)}</b></div><div><span>สมาคมขายออก</span><b class="num">${nf(g.barSell)}</b></div></div>
         <div class="vc">${chgHTML(g.barChgDay / g.barSell * 100)}<span class="num down">${g.barChgDay} บาท เทียบกับวันก่อนหน้า</span></div>
         <div class="m" style="margin-top:8px">ประกาศครั้งที่ ${g.no} · ${g.t}</div></div>
@@ -89,7 +90,7 @@ function marketScreen(){
     body = `<div class="cats" role="group" aria-label="กรองตามตลาด">${[['all','ทั้งหมด'],['TH','หุ้นไทย'],['US','หุ้นสหรัฐฯ'],['own','มีการ์ด Trinity 2.0']].map(([k, l]) => `<button type="button" data-sf="${k}" aria-pressed="${f === k}">${l}</button>`).join('')}</div>
       <div class="slist">${rows.map(qrow).join('')}</div>
       <div class="idxgrid" style="margin-top:14px">${Object.entries(LIVE.usIdx).map(([k, u]) => `<div class="idxmini"><span class="m">${k}</span><b class="num">${nf(u.p)}</b>${chgHTML(u.pc)}</div>`).join('')}</div>
-      <p class="small muted" style="margin:10px 20px 0">หุ้นไทย ณ ${LIVE.asof} · หุ้นสหรัฐฯ ${LIVE.usAsof} · หุ้นที่มีการ์ด Trinity 2.0 จะเปิดการ์ดเต็ม ตัวอื่นเปิดหน้าราคาและตัวเลขพื้นฐาน</p>`;
+      <p class="small muted" style="margin:10px 20px 0">${typeof srcLine === 'function' ? srcLine() : 'ข้อมูลจำลองสำหรับเดโม'} · หุ้นที่มีการ์ด Trinity 2.0 จะเปิดการ์ดเต็ม ตัวอื่นเปิดหน้าราคาและตัวเลขพื้นฐาน</p>`;
   }
   return `
     <div class="topband">${appbar()}
@@ -98,6 +99,6 @@ function marketScreen(){
     <div class="seg fseg scroll"><div class="track" role="tablist" aria-label="ประเภทตลาด">${MKT_TABS.map(([k, l]) => `<button role="tab" type="button" data-mt="${k}" aria-selected="${mt === k}">${l}</button>`).join('')}</div></div>
     <div class="mbody">${body}</div>
     <div class="card" style="margin:16px 16px 0"><p class="small" style="margin:0 0 6px"><b>ที่มาของข้อมูล</b></p><ul class="fsrc">${MKT_SRC[mt].map(([u, n]) => `<li><a href="${u}">${esc(n)}</a></li>`).join('')}</ul></div>
-    <p class="disclaimer">ข้อมูลนี้ Trinity 2.0 ดึงมาเก็บไว้ ณ ${LIVE.asof} ไม่ใช่ราคาเรียลไทม์ ใช้ประกอบความเข้าใจเท่านั้น ไม่ใช่คำแนะนำการลงทุน</p>`;
+    <p class="disclaimer">${state.mdata && state.mdata.mode === 'local' ? `ราคาหุ้นไทยมาจากชุดข้อมูล SETSMART ณ ${LIVE.asof} ใช้ภายในทีมเท่านั้น (ดัชนี ทอง พันธบัตร และหุ้นสหรัฐฯ ยังเป็นข้อมูลจำลอง)` : 'ตัวเลขตลาดในหน้านี้เป็นข้อมูลจำลองสำหรับเดโม ไม่ใช่ราคาตลาดจริง'} ใช้ประกอบความเข้าใจเท่านั้น ไม่ใช่คำแนะนำการลงทุน</p>`;
 }
 
