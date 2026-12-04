@@ -6,6 +6,7 @@
 //   FALLBACK_MODEL   (var)     optional, default "gemini-flash-lite-latest": used when the main model is busy (429/500/503)
 //   TTS_MODEL        (var)     optional, default "gemini-3.8-flash-lite-tts"  (Thai voice for the /tts route)
 //   TTS_VOICE        (var)     optional, default "Charon"  (other voices: Puck, Orus, Kore, Zephyr ...)
+//   SEC_API_KEY      (secret)  optional: SEC Open Data (ก.ล.ต.) subscription key, used only by the /sec route
 //   ALLOWED_ORIGINS  (var)     comma-separated, e.g. "https://ttub19.github.io,http://localhost:5500"
 //   TRINITY_API_URL  (var)     optional: Trinity market data endpoint for the /market route. Empty = the app keeps its snapshot
 //   TRINITY_API_KEY  (secret)  optional: sent as "Authorization: Bearer ..." to TRINITY_API_URL, never to the page
@@ -33,6 +34,8 @@ export default {
     if (request.method !== 'POST') return json({ error: 'POST only' }, 405, cors);
     if (!okOrigin) return json({ error: 'origin not allowed' }, 403, cors);
     if (new URL(request.url).pathname.replace(/\/+$/, '').endsWith('/market')) return market(request, env, cors);
+    if (new URL(request.url).pathname.replace(/\/+$/, '').endsWith('/sec')) return secData(request, env, cors);
+    if (new URL(request.url).pathname.replace(/\/+$/, '').endsWith('/fund')) return fundSummary(request, env, cors);
     if (!env.GEMINI_API_KEY) return json({ error: 'GEMINI_API_KEY is not set' }, 500, cors);
 
     if (new URL(request.url).pathname.replace(/\/+$/, '').endsWith('/tts')) return tts(request, env, cors);
@@ -155,4 +158,115 @@ function toContract(raw, tickers){
     quotes[t] = { last: +q.last, change: +q.change, changePct: +q.percentChange, value: q.totalValue != null ? +q.totalValue / 1e6 : undefined, pe: q.pe != null ? +q.pe : undefined, dy: q.dividendYield != null ? +q.dividendYield : undefined };
   }
   return { v: 1, source: 'Trinity', asof: raw.asOf || raw.timestamp || new Date().toISOString(), quotes };
+}
+
+// POST /sec  {path:"/v2/fund/...", params:{...}}  ->  SEC Open Data (ก.ล.ต.) V2, fund endpoints only.
+// The SEC key stays here as a secret. Public open data, cached at Cloudflare for 6 hours to save quota.
+const SEC_BASE = 'https://api.sec.or.th';
+const SEC_PATH = /^\/v2\/fund\/[a-z0-9\-\/]+$/;
+async function secData(request, env, cors){
+  if (!env.SEC_API_KEY) return json({ error: 'SEC_API_KEY is not set' }, 500, cors);
+  let body; try { body = await request.json(); } catch { return json({ error: 'invalid JSON' }, 400, cors); }
+  const path = String(body.path || '');
+  if (!SEC_PATH.test(path) || path.includes('..')) return json({ error: 'path not allowed (fund endpoints only)' }, 400, cors);
+  const url = new URL(SEC_BASE + path);
+  const params = body.params && typeof body.params === 'object' ? body.params : {};
+  for (const [k, v] of Object.entries(params).slice(0, 10)) {
+    if (/^[A-Za-z_]{1,40}$/.test(k) && ['string', 'number', 'boolean'].includes(typeof v)) url.searchParams.set(k, String(v).slice(0, 100));
+  }
+  let res;
+  try {
+    res = await fetch(url.toString(), {
+      headers: { 'Ocp-Apim-Subscription-Key': env.SEC_API_KEY, 'Accept': 'application/json' },
+      cf: { cacheTtl: 21600, cacheEverything: true }
+    });
+  } catch (e) { return json({ error: 'SEC unreachable' }, 502, cors); }
+  const text = await res.text();
+  let data = null; try { data = text ? JSON.parse(text) : null; } catch { data = null; }
+  if (!res.ok) return json({ error: 'sec ' + res.status, detail: data || text.slice(0, 300) }, res.status === 204 ? 404 : 502, cors);
+  return json({ status: res.status, data }, 200, cors);
+}
+
+// POST /fund  {proj:"M0209_2548", cls:"main"}  ->  latest NAV, SEC risk level and 1-year figures for one fund.
+// SEC lists NAV oldest first, 100 rows a page, so the Worker walks the pages and keeps only the newest row.
+// The summary is cached for 12 hours; one call stays under Cloudflare's 50 sub-requests.
+async function secGet(env, path, params){
+  const url = new URL(SEC_BASE + path);
+  for (const [k, v] of Object.entries(params)) if (v !== undefined && v !== '') url.searchParams.set(k, String(v));
+  const res = await fetch(url.toString(), { headers: { 'Ocp-Apim-Subscription-Key': env.SEC_API_KEY, 'Accept': 'application/json' }, cf: { cacheTtl: 21600, cacheEverything: true } });
+  if (res.status === 204) return { items: [], next_cursor: '' };
+  if (!res.ok) throw new Error('sec ' + res.status);
+  return res.json();
+}
+async function secAll(env, path, params, maxPages, startCursor){
+  let cursor = startCursor || '', pages = 0, last = null; const rows = [], pageCursors = [];
+  do {
+    pageCursors.push(cursor);
+    const d = await secGet(env, path, cursor ? { ...params, next_cursor: cursor } : params);
+    const items = Array.isArray(d.items) ? d.items : [];
+    rows.push(...items); if (items.length) last = items[items.length - 1];
+    cursor = d.next_cursor || ''; pages++;
+  } while (cursor && pages < maxPages);
+  return { rows, last, complete: !cursor, next: cursor, pageCursors };
+}
+async function fundSummary(request, env, cors){
+  if (!env.SEC_API_KEY) return json({ error: 'SEC_API_KEY is not set' }, 500, cors);
+  let body; try { body = await request.json(); } catch { return json({ error: 'invalid JSON' }, 400, cors); }
+  const proj = String(body.proj || ''), cls = String(body.cls || 'main');
+  if (!/^M\d{4}_\d{4}$/.test(proj) || !/^[A-Za-z0-9\-_.()]{1,40}$/.test(cls)) return json({ error: 'bad fund id' }, 400, cors);
+  const cache = caches.default, key = new Request('https://trinity-cache.local/fund-v4/' + proj + '/' + encodeURIComponent(cls));
+  const hit = await cache.match(key);
+  if (hit) { const h = new Headers(hit.headers); Object.entries(cors).forEach(([k, v]) => h.set(k, v)); return new Response(hit.body, { status: 200, headers: h }); }
+  const classOf = r => !r.fund_class_name || cls === 'main' || r.fund_class_name === cls;
+  const out = { proj, cls, source: 'SEC Open Data (ก.ล.ต.)' };
+  try {
+    const risk = await secAll(env, '/v2/fund/factsheet/risk-spectrum', { proj_id: proj }, 4);
+    const r = risk.rows.sort((a, b) => String(b.end_date || b.start_date || '').localeCompare(String(a.end_date || a.start_date || '')))[0];
+    if (r) { const m = String(r.risk_spectrum || '').match(/RS(\d)/); out.risk = m ? Number(m[1]) : null; out.riskCode = r.risk_spectrum || ''; out.riskDate = r.end_date || r.start_date || ''; }
+  } catch (e) { out.riskError = String(e.message || e); }
+  try {
+    const perf = await secAll(env, '/v2/fund/factsheet/performance', { proj_id: proj }, 8);
+    const rows = perf.rows.filter(classOf).filter(x => x.reference_period === '1 year');
+    const newest = rows.reduce((m, x) => (x.start_date || '') > m ? x.start_date : m, '');
+    const latest = rows.filter(x => (x.start_date || '') === newest), d = x => String(x.performance_type_desc || '');
+    const fundOnly = x => !d(x).includes('ตัวชี้วัด') && !/benchmark/i.test(d(x));
+    const ret = latest.find(x => fundOnly(x) && !d(x).includes('ผันผวน') && /ผลตอบแทน|ผลการดำเนินงาน|return/i.test(d(x)));
+    const vol = latest.find(x => fundOnly(x) && d(x).includes('ผันผวน'));
+    out.perfTypes = [...new Set(perf.rows.map(d))].slice(0, 12);
+    if (ret) out.ret1y = Number(ret.performance_value);
+    if (vol) out.vol1y = Number(vol.performance_value);
+    out.perfDate = newest;
+  } catch (e) { out.perfError = String(e.message || e); }
+  try {
+    // SEC returns NAV in pages that are not strictly in date order. The Worker keeps its own record of
+    // NAV by date for the last 400 days (30 days in cache), so the newest NAV and the 1-year comparison
+    // do not depend on page order. A long history is first read over a few calls; later calls re-read
+    // only the last few pages to pick up new days.
+    const posKey = new Request('https://trinity-cache.local/navpos-v4/' + proj + '/' + encodeURIComponent(cls));
+    const posHit = await cache.match(posKey);
+    const pos = posHit ? await posHit.json() : { window: [], next: '', done: false, navs: {} };
+    const start = pos.done ? (pos.window[0] || '') : (pos.next || '');
+    const nav = await secAll(env, '/v2/fund/daily-info/nav', cls === 'main' ? { proj_id: proj } : { proj_id: proj, fund_class_name: cls }, 30, start);
+    const navs = pos.navs || {};
+    for (const x of nav.rows.filter(classOf)) { const dt = String(x.nav_date || '').slice(0, 10); if (dt && Number(x.last_val) > 0) navs[dt] = [Number(x.last_val), Number(x.net_asset) || 0]; }
+    const dates = Object.keys(navs).sort(), maxDate = dates[dates.length - 1] || '';
+    if (maxDate) { const cut = new Date(maxDate); cut.setUTCDate(cut.getUTCDate() - 400); const c = cut.toISOString().slice(0, 10); for (const k of dates) if (k < c) delete navs[k]; }
+    const done = pos.done || nav.complete;
+    const window = (pos.done ? nav.pageCursors : [...(pos.window || []), ...nav.pageCursors]).slice(-6);
+    await cache.put(posKey, new Response(JSON.stringify({ window, next: nav.next, done, navs }), { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=2592000' } }));
+    if (done && maxDate) {
+      out.nav = navs[maxDate][0]; out.navDate = maxDate; out.netAsset = navs[maxDate][1];
+      // 1-year change of NAV per unit (dividends paid out are not added back)
+      const t = new Date(maxDate); t.setUTCDate(t.getUTCDate() - 365); const target = t.toISOString().slice(0, 10);
+      const oldDate = Object.keys(navs).filter(k => k <= target).sort().pop();
+      if (oldDate && (t - new Date(oldDate)) / 864e5 <= 15) {
+        out.ret1yNav = Math.round((navs[maxDate][0] / navs[oldDate][0] - 1) * 10000) / 100;
+        out.ret1yFrom = oldDate;
+      }
+    } else out.navPending = true;
+  } catch (e) { out.navError = String(e.message || e); }
+  const res = json(out, 200, { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=43200' });
+  if (!out.navPending) await cache.put(key, res.clone());
+  const h = new Headers(res.headers); Object.entries(cors).forEach(([k, v]) => h.set(k, v));
+  return new Response(res.body, { status: 200, headers: h });
 }

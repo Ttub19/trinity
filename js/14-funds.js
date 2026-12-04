@@ -95,6 +95,7 @@ function fundScreen(f){
     <div class="card about"><span class="chip c-info brandtag">กองนี้ทำอะไร</span>
       <p>${about}</p>
       <ul class="money">${riskLi}${howLi}</ul></div>
+    ${typeof secFundCard === 'function' ? secFundCard(f) : ''}
     ${stocks}
     <div class="card"><ul class="fsrc">${f.srcs.map(([u, n]) => `<li><a href="${u}">${esc(n)}</a></li>`).join('')}${ix ? `<li><a href="${ix.url}">รายชื่อหุ้นในดัชนี ${ix.name} (ตลาดหลักทรัพย์ฯ)</a></li>` : ''}</ul></div>
     <p class="disclaimer">Trinity 2.0 แสดงข้อมูลเพื่อให้เข้าใจกองทุน ไม่ใช่คำแนะนำให้ซื้อหรือขาย อ่านหนังสือชี้ชวนก่อนลงทุน</p>

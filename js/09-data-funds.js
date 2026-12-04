@@ -100,3 +100,13 @@ function toggleWatch(id){
   const b = document.querySelector(`[data-watch="${id}"]`); if (b) b.focus();
 }
 
+
+/* SEC Open Data (ก.ล.ต.) project id and share class for each fund, read from /v2/fund/general-info/profiles on 4 Dec 2569.
+   Used by js/27-secfund.js to show the latest NAV, risk level and 1-year figures. */
+const SEC_PROJ = {
+  'k-set50':['M0209_2548','main'], 'scbset50':['M0597_2552','SCBSET50'], 'kt-set50':['M0691_2559','KT-SET50-A'], 'kfs100':['M0126_2563','KFS100-A'],
+  'bset100':['M0259_2560','main'], '1div':['M0437_2554','main'], 'lhset100rmf':['M0999_2569','main'], 'lhairmf':['M1007_2569','main'],
+  'abraw-a':['M0668_2569','ABRAW-A'], 'daol-spy':['M1061_2569','main'], 'daol-boat':['M1055_2569','main'], 'b-gdi':['M0814_2569','main'],
+  'kfgdc':['M1054_2569','main'], 'scbca-moderate':['M1022_2569','main'], 'scbsb3m123':['M1117_2569','main'], 'k-gb6mdq':['M1116_2569','main'],
+  'kftgb6m73':['M1047_2569','main']
+};
