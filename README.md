@@ -185,7 +185,7 @@ Invoke-RestMethod -Method Post -Uri $w -Headers $h -ContentType "application/jso
    - เพิ่ม **Secret** ชื่อ `BOTNOI_TOKEN` ค่าเป็น key ที่คัดลอกมา (ห้ามใส่ key ในโค้ดหน้าเว็บ)
    - ถ้าจะเปลี่ยนเสียง เพิ่ม **Variable** ชื่อ `BOTNOI_SPEAKER` ค่าเริ่มต้นคือ `64` (Teddy เสียงชายวัยรุ่น นุ่มนวล เข้ากับ "น้องฮูก") ตัวเลือกอื่นเช่น `13` Neo, `37` Nick, `4` Smoke, `76` tee (ชาย) หรือ `8` Ava, `32` Aunty Grace, `65` Ngam (หญิง) ดูรายชื่อเสียงทั้งหมดได้ที่ https://api-voice.botnoi.ai/openapi/v1/get_speaker_data_v2
    - ถ้าจะปรับความเร็ว เพิ่ม `BOTNOI_SPEED` ได้ระหว่าง 0.5 ถึง 2 (ค่าเริ่มต้น 1)
-3. Deploy Worker ใหม่ (`wrangler deploy` หรือกด Deploy ใน Cloudflare)
+3. อัปเดตโค้ด Worker: ใน Cloudflare เปิด Worker `trinity-ai` → Edit code → ลบโค้ดเดิมทั้งหมด วางโค้ดจาก `worker/worker.js` (ฉบับล่าสุดใน main) แล้วกด Deploy
 
 **เรื่องแต้ม:** Worker เก็บเสียงแต่ละบรรทัดไว้ 30 วัน เล่นคลิปเดิมซ้ำจึงไม่เสียแต้มเพิ่ม แต่บทที่ให้ AI เขียนใหม่ใช้แต้มทุกครั้ง
 
