@@ -1,7 +1,7 @@
 function ipoScreen(ipo){
   const tabs = ['summary', 'fin', 'news', 'ai'].map(k => [k, t('tab.' + k)]);
   return `
-    <div class="topbar"><button class="back" type="button" data-back aria-label="${t('ipo.back')}"><svg width="20" height="20" viewBox="0 0 18 18" aria-hidden="true"><path d="M11 3L5 9l6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="tbr">${typeof langBtn === 'function' ? langBtn() : ''}<span class="chip c-info">${t('ipo.realFin')}</span>${(on => `<button type="button" class="star" data-watchs="${ipo.id}" aria-pressed="${on}" aria-label="${on ? t('ipo.unwatch') : t('ipo.watch')} ${ipo.ticker}">${starIcon(on)}</button>`)(state.watchS.includes(ipo.id))}</span></div>
+    <div class="topbar"><button class="back" type="button" data-back aria-label="${t('ipo.back')}"><svg width="20" height="20" viewBox="0 0 18 18" aria-hidden="true"><path d="M11 3L5 9l6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="tbr"><span class="chip c-info">${t('ipo.realFin')}</span>${(on => `<button type="button" class="star" data-watchs="${ipo.id}" aria-pressed="${on}" aria-label="${on ? t('ipo.unwatch') : t('ipo.watch')} ${ipo.ticker}">${starIcon(on)}</button>`)(state.watchS.includes(ipo.id))}</span></div>
     <div class="ipohead">
       <div class="m">${esc(ipo.brand)} · ${ipo.ticker} · ${ipo.market} · ${t('ipo.sector')}${esc(ipo.sector)}</div>
       <h2>${esc(ipo.name)}</h2>

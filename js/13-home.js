@@ -13,7 +13,7 @@ function home(){
   const ids = Object.keys(IPOS), pick = ['cpall','advanc','or','cbg'];
   return `
     <header class="bhead"><span class="bbrand"><img src="${MARK}" alt="" width="34" height="34"><b class="wordmark">Trinity 2.0</b></span>
-      ${typeof langBtn === 'function' ? langBtn() : ''}<button class="profbtn" type="button" data-profile aria-label="${t('home.profile', {bal:nf(walletState().bal)})}"><span class="av" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 22 22"><circle cx="11" cy="7.5" r="3.6" fill="currentColor"/><path d="M3.8 19c.6-4 3.5-6 7.2-6s6.6 2 7.2 6" fill="currentColor"/></svg></span><span class="who"><b class="num">฿${nf(walletState().bal)}</b></span></button></header>
+      <button class="profbtn" type="button" data-profile aria-label="${t('home.profile', {bal:nf(walletState().bal)})}"><span class="av" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 22 22"><circle cx="11" cy="7.5" r="3.6" fill="currentColor"/><path d="M3.8 19c.6-4 3.5-6 7.2-6s6.6 2 7.2 6" fill="currentColor"/></svg></span><span class="who"><b class="num">฿${nf(walletState().bal)}</b></span></button></header>
     <section class="hero bsearch" aria-label="ค้นหาหุ้นจากแบรนด์">
       <h1>${t('home.h1')}</h1>
       <div class="search"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="8" cy="8" r="5.6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12.3 12.3L16 16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input id="find" type="search" aria-label="${t('home.searchAria')}" placeholder="${t('home.searchPh')}" autocomplete="off" aria-controls="findres"></div><div class="findres" id="findres" aria-live="polite" hidden></div>
@@ -27,7 +27,7 @@ function home(){
     <div class="slist" id="stocklist">${ids.map(stockRow).join('')}</div>
     <div class="noresult" id="noresult" hidden>${t('home.noresult')}</div>${LANG === 'en' ? `<p class="asof">${t('home.thaiData')}</p>` : ''}
     <div class="sec-title"><h2>${t('home.gloss')}</h2><em>${t('home.glossSub')}</em></div>
-    <div class="group gloss">${(LANG === 'en' && typeof GLOSS_EN !== 'undefined' ? GLOSS_EN : GLOSS).map(([term, hint, body]) => `<details><summary>${esc(term)} <span>${esc(hint)}</span></summary><p>${esc(body)}</p></details>`).join('')}</div>
+    <div class="group gloss">${(LANG === 'en' && typeof GLOSS_EN !== 'undefined' ? GLOSS_EN : GLOSS).map(([term, hint, body]) => `<details><summary>${esc(term)} <span>${esc(hint)}</span></summary><div class="glb">${body.split('\n').map(l => { const i = l.indexOf(':'); return i > 0 && i < 14 ? `<p><b>${esc(l.slice(0, i))}</b> ${esc(l.slice(i + 1).trim())}</p>` : `<p>${esc(l)}</p>`; }).join('')}</div></details>`).join('')}</div>
     ${projectNotesHTML()}
     <p class="disclaimer">${t('home.disclaimer')}</p>`;
 }
