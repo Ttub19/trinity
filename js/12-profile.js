@@ -93,6 +93,8 @@ function profileScreen(){
     <div class="mgroup"><h3>ตั้งค่า</h3>
       <div class="mrow static"><span class="mic">${IC.moon}</span><span class="mtx"><b>ธีมหน้าจอ</b><small>ตอนนี้: ${thN}</small></span></div>
       <div class="themeseg" role="radiogroup" aria-label="ธีมหน้าจอ">${[['auto', 'ตามเครื่อง'], ['light', 'สว่าง'], ['dark', 'มืด']].map(([k, l]) => `<button type="button" role="radio" aria-checked="${th === k}" data-theme-set="${k}">${l}</button>`).join('')}</div>
+      <div class="mrow static"><span class="mic">${IC.chat}</span><span class="mtx"><b>ภาษา · Language</b><small>${LANG === 'en' ? 'English' : 'ไทย'}</small></span></div>
+      <div class="themeseg two" role="radiogroup" aria-label="ภาษา Language">${[['th', 'ไทย'], ['en', 'English']].map(([k, l]) => `<button type="button" role="radio" aria-checked="${LANG === k}" data-lang="${k}" lang="${k}">${l}</button>`).join('')}</div>
       <div class="mrow static"><span class="mic">${IC.bell}</span><span class="mtx"><b>เตือนกองทุนที่ใกล้ปิดขาย</b><small>เฉพาะกองที่กดดาวไว้ (เดโมยังไม่ส่งแจ้งเตือนจริง)</small></span><button type="button" class="switch" role="switch" aria-checked="${!!prefs.notify}" data-pref="notify" aria-label="เตือนกองทุนที่ใกล้ปิดขาย"><i></i></button></div>
       ${mrow('lock', 'ความปลอดภัยและ PIN', 'ล็อกแอปด้วย PIN หรือสแกนนิ้ว', '', 'data-todo="การตั้ง PIN"')}</div>
     <div class="mgroup"><h3>ข้อมูลตลาด</h3>${typeof dataSourceHTML === "function" ? dataSourceHTML() : ""}</div>

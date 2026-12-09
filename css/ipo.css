@@ -211,3 +211,6 @@ textarea{min-height:80px;resize:vertical}
 .reellink{margin-top:16px}
 .buybar{position:sticky;bottom:0;z-index:3;padding:10px 20px;background:var(--paper);border-top:1px solid var(--line);display:flex;align-items:center;gap:12px}
 .buybar .tusum b small{font-size:12px;font-weight:500;color:var(--muted)}
+.gloss .glb{padding:0 0 12px}
+.gloss .glb p{margin:0 0 10px}
+.gloss .glb b{display:block;font-size:12px;color:var(--lens);font-weight:700;margin-bottom:1px}

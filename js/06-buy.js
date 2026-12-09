@@ -17,7 +17,7 @@ function buyScreen(ipo){
   const q = state.qty, tot = buyTotals(ipo, q), warn = ipo.signals, na = Object.values(ipo.checks).filter(x => x === 'na').length;
   const backLabel = state.from === 'reels' ? t('buy.backReel') : t('buy.backCard');
   const head = `
-    <div class="topbar"><button class="back" type="button" data-buyback aria-label="${backLabel}"><svg width="20" height="20" viewBox="0 0 18 18" aria-hidden="true"><path d="M11 3L5 9l6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>${typeof langBtn === 'function' ? langBtn() : ''}<span class="chip sim">${t('buy.simChip')}</span></div>
+    <div class="topbar"><button class="back" type="button" data-buyback aria-label="${backLabel}"><svg width="20" height="20" viewBox="0 0 18 18" aria-hidden="true"><path d="M11 3L5 9l6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="chip sim">${t('buy.simChip')}</span></div>
     <div class="buyhead"><div class="m">${esc(ipo.brand)} · ${ipo.ticker} · ${ipo.market}</div><h2>${t('buy.title', {tk:ipo.ticker})}</h2>
       <div class="price"><b class="num">${ipo.simPrice.toFixed(2)}</b><span>${(typeof isStockMock === "function" && !isStockMock(ipo.ticker)) ? t('buy.unitLocal') : t('buy.unitMock')}</span></div></div>`;
   if (state.done) return head + `
