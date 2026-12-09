@@ -37,9 +37,9 @@ function auditLog(e){
       q: String(e.q || '').slice(0, 500),
       a: String(e.a || '').slice(0, 2000),
       problems: e.problems || [],
-      cites: (e.cites || []).map(c => c.id + ' ' + c.text.slice(0, 120) + ' (ที่มา: ' + c.src + ')'),
+      cites: (e.cites || []).map(c => c.id + ' ' + c.text.slice(0, 120) + ' (' + t('au.src') + ' ' + c.src + ')'),
       model: e.model || '',
-      data: APP_VERSION + ' · ราคา ณ ' + (typeof LIVE !== 'undefined' ? LIVE.asof : '-') + ' · งบปี 2568',
+      data: t('au.data', {ver:APP_VERSION.replace('เดโม', t('au.demo')), asof:typeof LIVE !== 'undefined' ? LIVE.asof : '-'}),
       promptHash: e.prompt ? await sha256(e.prompt) : '',
       prev: last ? last.hash : (v.anchor || 'genesis')
     };
@@ -53,49 +53,47 @@ function auditLog(e){
 async function auditVerify(){
   const v = auditRead(); let prev = v.anchor || 'genesis';
   for (const r of v.rows){
-    if (r.prev !== prev) return {ok:false, at:r.n, why:'ลำดับขาดหาย มีบันทึกถูกลบหรือสลับ'};
-    if (await sha256(auditBody(r)) !== r.hash) return {ok:false, at:r.n, why:'เนื้อหาถูกแก้ไขหลังบันทึก'};
+    if (r.prev !== prev) return {ok:false, at:r.n, why:'au.whyChain'};
+    if (await sha256(auditBody(r)) !== r.hash) return {ok:false, at:r.n, why:'au.whyEdit'};
     prev = r.hash;
   }
   return {ok:true, count:v.rows.length};
 }
 
 /* ---------- the page (Profile → บันทึกการตอบของ AI) ---------- */
-const AUDIT_KIND = {
-  ai:['c-good', 'ตอบแล้ว ✓'], blocked:['c-crit', 'ไม่แสดง (ข้อมูลไม่ตรง)'], rule:['c-info', 'แอปตอบเอง'],
-  pii:['c-warn', 'กันข้อมูลส่วนตัว'], declined:['c-info', 'ผู้ใช้ปิด AI'], offline:['c-info', 'ไม่ได้ต่อ AI'], error:['c-warn', 'AI ขัดข้อง']
-};
+/* chip colour per kind; the label is t('au.k.' + kind) */
+const AUDIT_KIND = {ai:'c-good', blocked:'c-crit', rule:'c-info', pii:'c-warn', declined:'c-info', offline:'c-info', error:'c-warn'};
 function auditPage(){
   const v = auditRead(), rows = v.rows.slice().reverse();
   const count = k => v.rows.filter(r => r.kind === k).length;
-  const fmtTs = iso => new Date(iso).toLocaleString('th-TH', {dateStyle:'medium', timeStyle:'medium'});
+  const fmtTs = iso => new Date(iso).toLocaleString(typeof LANG !== 'undefined' && LANG === 'en' ? 'en-GB' : 'th-TH', {dateStyle:'medium', timeStyle:'medium'});
   return `<div class="pfwrap auditpg">
-    <p class="hintline audintro">ทุกคำถามที่ถึงน้องฮูกถูกบันทึกพร้อมผลตรวจ ที่มา รุ่น AI และรุ่นข้อมูล เพื่อตรวจสอบย้อนหลังได้ เดโมนี้เก็บในเบราว์เซอร์เครื่องนี้ ${AUDIT_MAX} รายการล่าสุด เวอร์ชันจริงจะเก็บบนระบบของโบรกเกอร์อย่างน้อย 2 ปี</p>
+    <p class="hintline audintro">${t('au.intro', {max:AUDIT_MAX})}</p>
     <div class="audstats">
-      <div><b class="num">${v.rows.length}</b><span>ทั้งหมด</span></div>
-      <div><b class="num">${count('ai')}</b><span>ตอบแล้ว</span></div>
-      <div><b class="num">${count('blocked')}</b><span>ไม่แสดง (ข้อมูลไม่ตรง)</span></div>
-      <div><b class="num">${count('rule') + count('pii')}</b><span>แอปตอบเองหรือกันข้อมูล</span></div>
+      <div><b class="num">${v.rows.length}</b><span>${t('au.all')}</span></div>
+      <div><b class="num">${count('ai')}</b><span>${t('au.answered')}</span></div>
+      <div><b class="num">${count('blocked')}</b><span>${t('au.k.blocked')}</span></div>
+      <div><b class="num">${count('rule') + count('pii')}</b><span>${t('au.ruleOrPii')}</span></div>
     </div>
     <div class="audbtns">
-      <button type="button" class="btn" data-audit="verify">ตรวจความครบถ้วน</button>
-      <button type="button" class="ghost" data-audit="export"${v.rows.length ? '' : ' disabled'}>ดาวน์โหลด (JSON)</button>
+      <button type="button" class="btn" data-audit="verify">${t('au.verify')}</button>
+      <button type="button" class="ghost" data-audit="export"${v.rows.length ? '' : ' disabled'}>${t('au.export')}</button>
     </div>
     <p class="hintline" id="audres" role="status"></p>
     ${rows.length ? `<ol class="audlist">${rows.map(r => {
-      const [cls, label] = AUDIT_KIND[r.kind] || ['c-info', r.kind];
+      const cls = AUDIT_KIND[r.kind] || 'c-info', label = AUDIT_KIND[r.kind] ? t('au.k.' + r.kind) : esc(r.kind);
       return `<li><details><summary><span class="audtop"><span class="chip ${cls}">${label}</span><time datetime="${r.ts}">${fmtTs(r.ts)}</time></span><b>${esc(r.q || '-')}</b><small>#${r.n} · ${esc(r.where)}</small></summary>
         <dl>
-          ${r.a ? `<dt>คำตอบ${r.kind === 'blocked' ? ' (ไม่ได้แสดงให้ผู้ใช้เห็น)' : ''}</dt><dd>${esc(r.a)}</dd>` : ''}
-          ${r.problems.length ? `<dt>ผลตรวจ</dt><dd>${esc(r.problems.join(' · '))}</dd>` : ''}
-          ${r.cites.length ? `<dt>ที่มาที่อ้าง</dt><dd>${r.cites.map(esc).join('<br>')}</dd>` : ''}
-          ${r.model ? `<dt>รุ่น AI</dt><dd>${esc(r.model)}</dd>` : ''}
-          <dt>รุ่นข้อมูล</dt><dd>${esc(r.data)}</dd>
-          ${r.promptHash ? `<dt>ลายนิ้วมือคำสั่งที่ส่งให้ AI (SHA-256)</dt><dd class="hash">${r.promptHash}</dd>` : ''}
-          <dt>ลายนิ้วมือบันทึกนี้</dt><dd class="hash">${r.hash}</dd>
+          ${r.a ? `<dt>${t('au.answer')}${r.kind === 'blocked' ? ' ' + t('au.notShown') : ''}</dt><dd>${esc(r.a)}</dd>` : ''}
+          ${r.problems.length ? `<dt>${t('au.problems')}</dt><dd>${esc(r.problems.join(' · '))}</dd>` : ''}
+          ${r.cites.length ? `<dt>${t('au.cites')}</dt><dd>${r.cites.map(esc).join('<br>')}</dd>` : ''}
+          ${r.model ? `<dt>${t('au.model')}</dt><dd>${esc(r.model)}</dd>` : ''}
+          <dt>${t('au.dataVer')}</dt><dd>${esc(r.data)}</dd>
+          ${r.promptHash ? `<dt>${t('au.promptHash')}</dt><dd class="hash">${r.promptHash}</dd>` : ''}
+          <dt>${t('au.hash')}</dt><dd class="hash">${r.hash}</dd>
         </dl></details></li>`;
-    }).join('')}</ol>` : `<p class="audempty">ยังไม่มีบันทึก ลองถามน้องฮูกในแท็บ "ถาม AI" ของหุ้นตัวไหนก็ได้</p>`}
-    ${v.rows.length ? `<button type="button" class="textbtn auddel" data-audit="clear">ล้างบันทึกในเครื่องนี้</button>` : ''}
+    }).join('')}</ol>` : `<p class="audempty">${t('au.empty')}</p>`}
+    ${v.rows.length ? `<button type="button" class="textbtn auddel" data-audit="clear">${t('au.clear')}</button>` : ''}
   </div>`;
 }
 function bindAudit(){
@@ -103,10 +101,10 @@ function bindAudit(){
   app.querySelectorAll('[data-audit]').forEach(b => b.addEventListener('click', async () => {
     const act = b.dataset.audit;
     if (act === 'verify'){
-      out.textContent = 'กำลังตรวจ...';
+      out.textContent = t('au.checking');
       await auditQueue;
       const r = await auditVerify();
-      out.textContent = r.ok ? `ครบถ้วน: ${r.count} รายการ ไม่มีรายการไหนถูกแก้ ลบ หรือสลับลำดับ` : `ไม่ครบถ้วนที่รายการ #${r.at}: ${r.why}`;
+      out.textContent = r.ok ? t('au.ok', {n:r.count}) : t('au.bad', {n:r.at, why:t(r.why)});
       out.className = 'hintline ' + (r.ok ? 'audok' : 'audbad');
     }
     if (act === 'export'){
@@ -116,7 +114,7 @@ function bindAudit(){
       setTimeout(() => URL.revokeObjectURL(a.href), 1000);
     }
     if (act === 'clear'){
-      if (b.dataset.sure !== '1'){ b.dataset.sure = '1'; b.textContent = 'กดอีกครั้งเพื่อยืนยันการล้าง (ย้อนกลับไม่ได้)'; return; }
+      if (b.dataset.sure !== '1'){ b.dataset.sure = '1'; b.textContent = t('au.sure'); return; }
       try { localStorage.removeItem(AUDIT_KEY); } catch(e){}
       rerender();
     }

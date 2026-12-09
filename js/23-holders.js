@@ -4,14 +4,8 @@
    kind: co = company / holding company · person · fund = Thai fund (Social Security, Vayupak, cooperatives)
          nvdr = Thai NVDR (SET's subsidiary; investors, mostly foreign, hold without voting rights)
          custody = foreign bank or nominee holding for its clients · self = shares the company bought back */
-const HOLDER_KIND = {
-  co:['บริษัท', 'บริษัทแม่หรือบริษัทที่ลงทุน'],
-  person:['บุคคล', 'ผู้ก่อตั้ง ผู้บริหาร หรือครอบครัว'],
-  fund:['กองทุน', 'กองทุนของรัฐหรือสหกรณ์ที่เอาเงินสมาชิกมาลงทุน'],
-  nvdr:['NVDR', 'ช่องทางที่นักลงทุน ส่วนมากเป็นต่างชาติ ถือหุ้นโดยไม่มีสิทธิ์โหวต'],
-  custody:['ต่างชาติ', 'ธนาคารหรือบัญชีต่างประเทศที่ถือแทนลูกค้า'],
-  self:['หุ้นซื้อคืน', 'หุ้นที่บริษัทซื้อคืนจากตลาด']
-};
+/* kind label and its one-line meaning, looked up when drawn so they follow the TH / EN switch */
+const HOLDER_KIND = k => [t('hd.' + k), t('hd.' + k + 'Sub')];
 const PANPHOL = id => ['https://aio.panphol.com/stock/' + id + '/sholder', 'Panphol AiO: ผู้ถือหุ้นใหญ่ ' + id];
 const SNAP = (y, p, t) => ['https://lssmedia.setlink.set.or.th/' + y + '/' + p + '/' + t, 'SET Listed Company Snapshot'];
 const HOLDERS = {
@@ -54,13 +48,13 @@ const HOLDERS = {
 };
 function holdersHTML(ipo){
   const h = HOLDERS[ipo.id];
-  if (!h) return `<div class="card"><p class="small" style="margin:0">ยังไม่มีข้อมูลผู้ถือหุ้นใหญ่จากแหล่งที่ตรวจแล้ว</p></div>`;
+  if (!h) return `<div class="card"><p class="small" style="margin:0">${t('hd.none')}</p></div>`;
   const max = h.list[0][1], top5 = h.list.reduce((s, x) => s + x[1], 0);
   const kinds = [...new Set(h.list.map(x => x[2]))];
   return `<div class="card holders">
-    <p class="small muted" style="margin:0 0 10px">5 อันดับแรก ถือรวมกัน <b class="num" style="color:var(--ink)">${nf(top5)}%</b> ของหุ้นทั้งหมด</p>
-    <ol class="hlist">${h.list.map(([n, p, k], i) => `<li><span class="hn"><b>${esc(n)}</b><span class="hk k-${k}">${HOLDER_KIND[k][0]}</span></span><span class="hp num">${nf(p)}%</span><i class="hb" style="--w:${Math.max(4, p / max * 100)}%" aria-hidden="true"></i></li>`).join('')}</ol>
-    <ul class="hkey">${kinds.map(k => `<li><span class="hk k-${k}">${HOLDER_KIND[k][0]}</span>${HOLDER_KIND[k][1]}</li>`).join('')}</ul>
-    <p class="small muted" style="margin:10px 0 0">ข้อมูล ณ ${h.asof} · ที่มา <a href="${h.src[0]}" target="_blank" rel="noopener">${esc(h.src[1])}</a> · ผู้ถือหุ้นใหญ่เปลี่ยนได้ทุกครั้งที่บริษัทปิดสมุดทะเบียน</p>
+    <p class="small muted" style="margin:0 0 10px">${t('hd.top5', {p:`<b class="num" style="color:var(--ink)">${nf(top5)}%</b>`})}</p>
+    <ol class="hlist">${h.list.map(([n, p, k], i) => `<li><span class="hn"><b>${esc(n)}</b><span class="hk k-${k}">${HOLDER_KIND(k)[0]}</span></span><span class="hp num">${nf(p)}%</span><i class="hb" style="--w:${Math.max(4, p / max * 100)}%" aria-hidden="true"></i></li>`).join('')}</ol>
+    <ul class="hkey">${kinds.map(k => `<li><span class="hk k-${k}">${HOLDER_KIND(k)[0]}</span>${HOLDER_KIND(k)[1]}</li>`).join('')}</ul>
+    <p class="small muted" style="margin:10px 0 0">${t('hd.asof', {d:h.asof})} · ${t('hd.src')} <a href="${h.src[0]}" target="_blank" rel="noopener">${esc(h.src[1])}</a> · ${t('hd.change')}</p>
   </div>`;
 }

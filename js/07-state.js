@@ -3,15 +3,16 @@ const state = {screen:'home', ipo:null, tab:'summary', reel:0};
 const chats = {};
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const fmt = n => n.toLocaleString('th-TH', {maximumFractionDigits:2});
+/* label is a getter so the step names follow the TH / EN switch (keys stp.0 … stp.6 in i18n-screens.js) */
 const STEPS = [
-  {label:'หน้าแรก', go:{screen:'home'}},
-  {label:'การ์ดของ CBG', go:{screen:'ipo', ipo:'cbg', tab:'summary'}},
-  {label:'ตัวเลขงบ', go:{screen:'ipo', ipo:'cbg', tab:'fin'}},
-  {label:'ตรวจข่าว', go:{screen:'ipo', ipo:'advanc', tab:'news'}},
-  {label:'ถาม AI', go:{screen:'ipo', ipo:'cbg', tab:'ai'}},
-  {label:'น้องฮูกเล่าข่าว', go:{screen:'reels', reel:1}},
-  {label:'ปัดคลิปไปซื้อจำลอง', go:{screen:'buy', ipo:'cbg', from:'reels', reel:2, qty:17, done:false, ack:false}}
-];
+  {go:{screen:'home'}},
+  {go:{screen:'ipo', ipo:'cbg', tab:'summary'}},
+  {go:{screen:'ipo', ipo:'cbg', tab:'fin'}},
+  {go:{screen:'ipo', ipo:'advanc', tab:'news'}},
+  {go:{screen:'ipo', ipo:'cbg', tab:'ai'}},
+  {go:{screen:'reels', reel:1}},
+  {go:{screen:'buy', ipo:'cbg', from:'reels', reel:2, qty:17, done:false, ack:false}}
+].map((s, i) => Object.defineProperty(s, 'label', {get(){ return t('stp.' + i); }, enumerable:true}));
 const NOTES = [
   {title:'ปัญหาที่ต้องแก้', tags:['Problem Clarity','Invest Like Gen Z'], points:['คนไทยอายุ 18–28 ปีมีราว 9.2 ล้านคน (สถิติประชากรปี 2568) รู้จักแบรนด์ดี แต่ไม่รู้ว่าเป็นหุ้นตัวไหน','งบการเงินเต็มไปด้วยศัพท์ คนรุ่นใหม่เลยซื้อตามคลิปหรือตามเพื่อน','Trinity 2.0 เริ่มจากช่องค้นหาแบรนด์ เดโมมี 12 แบรนด์ เช่น 7-Eleven, Café Amazon, MK, K PLUS กรองตามหมวดได้','เปิดครั้งแรกมีทัวร์ 8 ขั้นและคำแนะนำแต่ละหน้า กดข้ามได้','หน้าตลาดกดดูได้ทุกตัว ทั้งหุ้นไทย หุ้นสหรัฐฯ ทอง และตราสารหนี้']},
   {title:'การ์ดหน้าเดียว จากงบจริง', tags:['Innovation','Responsible AI'], points:['CBG ขายได้มากขึ้น 5% แต่กำไรลด 18.4% การ์ดบอกว่ามาจากรายการด้อยค่าและส่งออกที่ลดลง','ผลตรวจ 6 เรื่องเขียนเป็นผลลัพธ์ เช่น ✓ หนี้ไม่สูง หรือ ! กำไรลด 18.4% ไม่ใช่คะแนน','ข้อมูลที่เก่ากว่าราคาติดป้าย "ข้อมูลถึง …" ป้ายระดับมีทั้งสีและรูปทรง','จุดแข็ง ผู้ถือหุ้นใหญ่ และกองทุนที่ถือ พับเก็บไว้ แตะเปิดอ่านได้','ไม่บอกว่าควรซื้อหรือขาย บอกคำถามที่ควรถามก่อนตัดสินใจ']},

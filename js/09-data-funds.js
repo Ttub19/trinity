@@ -73,7 +73,7 @@ Object.entries(FUNDS).forEach(([k, f]) => { f.id = k; f.srcs = f.srcs || [[f.src
 const TYPES = [['ipo','กองทุน'],['watch','ที่ติดตาม']];
 const TYPE_NAME = {general:'กองทุนทั่วไป', ipo:'IPO (กองทุนเปิดใหม่)', term:'Term Fund'};
 const TH_M = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
-const fmtD = iso => `${+iso.slice(8, 10)} ${TH_M[+iso.slice(5, 7) - 1]} ${(+iso.slice(0, 4) + 543) % 100}`;
+const fmtD = iso => (typeof LANG !== "undefined" && LANG === "en" && typeof EN_M !== "undefined") ? `${+iso.slice(8, 10)} ${EN_M[+iso.slice(5, 7) - 1]} ${iso.slice(0, 4)}` : `${+iso.slice(8, 10)} ${TH_M[+iso.slice(5, 7) - 1]} ${(+iso.slice(0, 4) + 543) % 100}`;
 function fmtP(f){
   const a = f.from, b = f.to, same = a.slice(0, 7) === b.slice(0, 7);
   return same ? `${+a.slice(8, 10)} – ${fmtD(b)}` : `${+a.slice(8, 10)} ${TH_M[+a.slice(5, 7) - 1]} – ${fmtD(b)}`;

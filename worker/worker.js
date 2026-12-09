@@ -5,7 +5,12 @@
 //   THINKING_LEVEL   (var)     optional, e.g. "low". Leave empty to use the model's own default
 //   FALLBACK_MODEL   (var)     optional, default "gemini-flash-lite-latest": used when the main model is busy (429/500/503)
 //   TTS_MODEL        (var)     optional, default "gemini-3.8-flash-lite-tts"  (Thai voice for the /tts route)
-//   TTS_VOICE        (var)     optional, default "Charon"  (other voices: Puck, Orus, Kore, Zephyr ...)
+//   TTS_VOICE        (var)     optional, default "Achird" (friendly; others: Puck, Charon, Kore, Zephyr ...)
+//   BOTNOI_TOKEN     (secret)  optional: Botnoi Voice API key (https://voice.botnoi.ai/developer/api). When set, /tts uses
+//                              Botnoi's Thai voices first and falls back to Gemini if Botnoi is out of points or busy
+//   BOTNOI_SPEAKER   (var)     optional, default "64" (Teddy V2: gentle young male, fits "น้องฮูก"). Others: 13 Neo, 37 Nick, 4 Smoke, 76 tee,
+//                              8 Ava, 32 Aunty Grace, 65 Ngam (female). Full list: GET https://api-voice.botnoi.ai/openapi/v1/get_speaker_data_v2
+//   BOTNOI_SPEED     (var)     optional, default "1" (0.5 to 2.0)
 //   SEC_API_KEY      (secret)  optional: SEC Open Data (ก.ล.ต.) subscription key, used only by the /sec route
 //   ALLOWED_ORIGINS  (var)     comma-separated, e.g. "https://ttub19.github.io,http://localhost:5500"
 //   TRINITY_API_URL  (var)     optional: Trinity market data endpoint for the /market route. Empty = the app keeps its snapshot
@@ -20,7 +25,7 @@ const PII = [/(?<!\d)\d[ -]?\d{4}[ -]?\d{5}[ -]?\d{2}[ -]?\d(?!\d)/, /(?<!\d)0[6
 const hasPII = s => PII.some(re => re.test(String(s).replace(/[๐-๙]/g, d => '๐๑๒๓๔๕๖๗๘๙'.indexOf(d))));
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const origin = request.headers.get('Origin') || '';
     const allowed = (env.ALLOWED_ORIGINS || '').split(',').map(s => s.trim()).filter(Boolean);
     const okOrigin = allowed.length === 0 || allowed.includes(origin);
@@ -36,9 +41,8 @@ export default {
     if (new URL(request.url).pathname.replace(/\/+$/, '').endsWith('/market')) return market(request, env, cors);
     if (new URL(request.url).pathname.replace(/\/+$/, '').endsWith('/sec')) return secData(request, env, cors);
     if (new URL(request.url).pathname.replace(/\/+$/, '').endsWith('/fund')) return fundSummary(request, env, cors);
+    if (new URL(request.url).pathname.replace(/\/+$/, '').endsWith('/tts')) return tts(request, env, cors, ctx);
     if (!env.GEMINI_API_KEY) return json({ error: 'GEMINI_API_KEY is not set' }, 500, cors);
-
-    if (new URL(request.url).pathname.replace(/\/+$/, '').endsWith('/tts')) return tts(request, env, cors);
 
     let body;
     try { body = await request.json(); } catch { return json({ error: 'invalid JSON' }, 400, cors); }
@@ -87,22 +91,28 @@ export default {
 };
 
 // POST /tts  {text}  ->  audio/wav (Gemini speech, Thai). The page falls back to the device voice on any error.
-async function tts(request, env, cors) {
+async function tts(request, env, cors, ctx) {
   let body;
   try { body = await request.json(); } catch { return json({ error: 'invalid JSON' }, 400, cors); }
   const text = String(body.text || '').trim();
   if (!text) return json({ error: 'text required' }, 400, cors);
   if (text.length > TTS_MAX_CHARS) return json({ error: 'text too long' }, 413, cors);
+  if (hasPII(text)) return json({ error: 'text looks like personal data' }, 400, cors);
+  if (env.BOTNOI_TOKEN) {
+    const r = await botnoiTTS(text, env, ctx);
+    if (r) return new Response(r.body, { status: 200, headers: { ...cors, 'Content-Type': r.type, 'Cache-Control': 'public, max-age=86400', 'X-TTS-Engine': 'botnoi' } });
+  }
+  if (!env.GEMINI_API_KEY) return json({ error: 'no voice service set' }, 503, cors);
   const model = env.TTS_MODEL || 'gemini-3.8-flash-lite-tts';
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
   const res = await fetch(url, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'x-goog-api-key': env.GEMINI_API_KEY },
     body: JSON.stringify({
-      contents: [{ parts: [{ text: 'Say in Thai, in a calm, friendly, trustworthy tone: ' + text }] }],
+      contents: [{ parts: [{ text: 'Read this aloud in Thai as a warm, friendly young Thai presenter chatting with a friend. Relaxed conversational pace, natural pauses at spaces, gentle rises and falls in tone, a light smile in the voice. Not robotic and not stiff like a newsreader. Say only the text: ' + text }] }],
       generationConfig: {
         responseModalities: ['AUDIO'],
-        speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: env.TTS_VOICE || 'Charon' } } }
+        speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: env.TTS_VOICE || 'Achird' } } }
       }
     })
   });
@@ -113,6 +123,37 @@ async function tts(request, env, cors) {
   if (!b64) return json({ error: 'no audio returned' }, 502, cors);
   const pcm = Uint8Array.from(atob(b64), c => c.charCodeAt(0)); // 24 kHz, 16-bit, mono
   return new Response(wav(pcm, 24000), { status: 200, headers: { ...cors, 'Content-Type': 'audio/wav', 'Cache-Control': 'public, max-age=86400' } });
+}
+
+// Botnoi Voice (Thai company, natural Thai voices). Calls V2, which answers with a link to an mp3; the Worker downloads
+// it and sends the audio itself, so the page never needs the key or a second request. Each line is kept in the
+// Cloudflare cache for 30 days, so replaying a clip does not spend Botnoi points again. Returns null on any problem
+// (no points: 404, busy: 429, engine error: 5xx), and the caller falls back to Gemini.
+async function botnoiTTS(text, env, ctx) {
+  const speaker = String(env.BOTNOI_SPEAKER || '64'), speed = Math.min(2, Math.max(0.5, Number(env.BOTNOI_SPEED) || 1));
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(speaker + '|' + speed + '|' + text));
+  const key = new Request('https://tts-cache.invalid/botnoi/' + [...new Uint8Array(digest)].map(b => b.toString(16).padStart(2, '0')).join(''));
+  const cache = typeof caches !== 'undefined' ? caches.default : null;
+  if (cache) { const hit = await cache.match(key); if (hit) return { body: await hit.arrayBuffer(), type: hit.headers.get('Content-Type') || 'audio/mpeg' }; }
+  try {
+    const res = await fetch('https://api-voice.botnoi.ai/openapi/v1/generate_audio_v2', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'botnoi-token': env.BOTNOI_TOKEN },
+      body: JSON.stringify({ text, speaker, volume: 1, speed, type_media: 'mp3', save_file: 'True', language: 'th' })
+    });
+    if (!res.ok) return null;
+    const data = await res.json();
+    if (!data || typeof data.audio_url !== 'string' || !/^https:\/\//.test(data.audio_url)) return null;
+    const audio = await fetch(data.audio_url);
+    if (!audio.ok) return null;
+    const body = await audio.arrayBuffer(), type = 'audio/mpeg';
+    if (!body.byteLength) return null;
+    if (cache) {
+      const put = cache.put(key, new Response(body.slice(0), { headers: { 'Content-Type': type, 'Cache-Control': 'public, max-age=2592000' } }));
+      if (ctx && ctx.waitUntil) ctx.waitUntil(put); else await put;
+    }
+    return { body, type };
+  } catch { return null; }
 }
 
 function wav(pcm, rate) {

@@ -1,0 +1,16 @@
+const {load, check, done} = require('./_load');
+const c = load(['js/31-i18n.js', 'js/03-reels-data.js', 'js/04-mascot-voice.js'], {IPOS:{}, CLAIMS:[]});
+const st = text => c.speechText({text});
+check('uses the spoken version when there is one', c.speechText({text:'40,553 ล้านบาท', say:'ราว 4 หมื่นล้านบาท'}) === 'ราว 4 หมื่นล้านบาท');
+check('drops thousands commas', st('กำไร 47,886 ล้านบาท') === 'กำไร 47886 ล้านบาท');
+check('percent in words', st('โต 37%') === 'โต 37 เปอร์เซ็นต์');
+check('baht and satang', st('ราคาปิด 38.25 บาท') === 'ราคาปิด 38 บาท 25 สตางค์');
+check('other decimals say จุด', st('D/E 0.35 เท่า') === 'ดีอี 0 จุด 35 เท่า');
+check('tickers said the Thai way', st('หุ้น PTT และ AIS') === 'หุ้น ปอ ตอ ทอ และ เอไอเอส');
+check('empty line is empty', c.speechText(null) === '');
+const REELS = require('vm').runInContext('REELS', c);
+const lines = REELS.filter(r => r.lines).flatMap(r => r.lines);
+check('every scripted clip line has a natural spoken version', lines.every(l => typeof l.say === 'string' && l.say.length > 0));
+check('spoken versions never add predictions', lines.every(l => !/คาดว่า|คาดการณ์|จะขึ้น|จะลง/.test(l.say)));
+check('spoken versions fit the voice service limit (400 chars)', lines.every(l => l.say.length <= 400));
+done();

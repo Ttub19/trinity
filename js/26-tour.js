@@ -7,33 +7,33 @@ const TOUR_KEY = 'trinity.tour.v1', TIPS_KEY = 'trinity.tips.v1';
 /* 3 steps after the welcome (was 8): pick brands -> the 1-minute card + AI note -> demo money + age band.
    Market, funds, assets, clips and the AI button are explained by each page's own tips the first time it opens. */
 const TOUR_STEPS = [
-  {t:'ยินดีต้อนรับสู่ Trinity 2.0', d:'แอปฝึกอ่านหุ้นจากแบรนด์ที่คุณใช้ทุกวัน ทุกอย่างในนี้ใช้เงินจำลอง ไม่ใช่เงินจริง ใช้เวลาไม่ถึง 1 นาที', start:true},
+  {k:'tr.welcome', start:true},
   {k:'gz.ob1', html:() => typeof brandChips === 'function' ? brandChips() : ''},
   {k:'gz.ob2', sel:'#stocklist .srow', obPick:true},
   {k:'gz.ob3', html:() => typeof ageBtns === 'function' ? ageBtns() : ''}
 ];
-/* page tips: which screen, when, and what to point at */
+/* page tips: which screen, when, and what to point at. Text: t(k + 't') and t(k + 'd'), read when the tip opens */
 const PAGE_TIPS = {
   ipo:{when:() => state.tab === 'summary', steps:[
-    {sel:'.ringcard', t:'การ์ดหุ้น: เรื่องที่ต้องระวัง', d:'วงแหวนนับว่าเจอเรื่องต้องระวังกี่เรื่องจาก 6 เรื่องที่ตรวจ รายการข้างใต้บอกผลแต่ละเรื่อง ✓ คือไม่เจอปัญหา ! คือต้องระวัง'},
-    {sel:'.seg', t:'สรุป งบ ข่าว ถาม AI', d:'สลับดูงบการเงินย้อนหลัง ข่าวล่าสุด หรือถามน้องฮูกเรื่องหุ้นตัวนี้ หัวข้อในหน้าสรุปแตะเพื่อเปิดอ่านได้'},
-    {sel:'#aibar', t:'น้องฮูก (AI)', d:'แตะเพื่อถามเรื่องหุ้นตัวนี้หรือศัพท์การเงิน ลากไปวางตรงไหนก็ได้ น้องฮูกให้ข้อมูลทั่วไป ไม่ใช่คำแนะนำการลงทุน'},
-    {sel:'[data-buycard]', t:'ซื้อจำลอง', d:'ลองซื้อด้วยเงินจำลอง ไม่ใช่เงินจริง ครั้งแรกต้องผ่านด่านมือใหม่ 3 ข้อก่อน'}]},
+    {sel:'.ringcard', k:'tr.ipo1'},
+    {sel:'.seg', k:'tr.ipo2'},
+    {sel:'#aibar', k:'tr.ipo3'},
+    {sel:'[data-buycard]', k:'tr.ipo4'}]},
   buy:{steps:[
-    {sel:'.gzBaht', t:'เลือกเป็นจำนวนเงิน', d:'แตะ 500 1,000 หรือ 2,000 บาท แอปคำนวณจำนวนหุ้นที่ซื้อได้ให้ ถ้าอยากใส่จำนวนหุ้นเองก็พิมพ์ในช่องถัดไปได้'},
-    {sel:'.card.whatif', t:'ถ้าราคาลงล่ะ', d:'เลื่อนแถบดูว่าเงินที่จะลงจะเหลือเท่าไหร่ถ้าราคาลงหรือขึ้น ก่อนตัดสินใจ'},
-    {sel:'.whybox', t:'เขียนเหตุผลที่ซื้อ', d:'อีก 30 วันแอปจะชวนกลับมาอ่านว่าเหตุผลยังจริงอยู่ไหม ดูย้อนหลังได้ที่ทรัพย์สิน'}]},
+    {sel:'.gzBaht', k:'tr.buy1'},
+    {sel:'.card.whatif', k:'tr.buy2'},
+    {sel:'.whybox', k:'tr.buy3'}]},
   market:{steps:[
-    {sel:'.seg.fseg', t:'ตลาด', d:'เลื่อนแถบนี้เพื่อสลับดูหุ้นแนะนำ ตลาดหุ้น ทอง ตราสารหนี้ และหุ้นรายตัว แตะรายการเพื่อดูรายละเอียด'}]},
+    {sel:'.seg.fseg', k:'tr.mkt1'}]},
   funds:{steps:[
-    {sel:'.cats.kinds', t:'เลือกประเภทกองทุน', d:'Term Fund ถือจนครบกำหนด กองทั่วไปซื้อขายได้ทุกวันทำการ'},
-    {sel:'.srow.fr .rk', t:'ระดับความเสี่ยง', d:'เลข 1 ถึง 8 ยิ่งสูงยิ่งเสี่ยง ราคาขึ้นลงแรงขึ้น แตะกองทุนเพื่อดูว่าลงทุนในอะไร'}]},
+    {sel:'.cats.kinds', k:'tr.fund1'},
+    {sel:'.srow.fr .rk', k:'tr.fund2'}]},
   port:{when:() => state.pt === 'all', steps:[
-    {sel:'.seg', t:'ทรัพย์สินแยกตามประเภท', d:'ดูภาพรวม หรือแยกเป็นเงินสด หุ้น กองทุน และทอง แต่ละแบบมีหน้าของตัวเอง'},
-    {sel:'.acts', t:'ปุ่มลัด', d:'เติมเงินจำลอง ไปซื้อหุ้น กองทุน หรือทอง และดูรายการธุรกรรมทั้งหมด'}]},
+    {sel:'.seg', k:'tr.port1'},
+    {sel:'.acts', k:'tr.port2'}]},
   reels:{steps:[
-    {t:'คลิปสั้น', d:'ปัดขึ้นเพื่อดูคลิปถัดไป แตะกลางจอเพื่อหยุด คลิปไหนพูดถึงหุ้น จะมีปุ่มเปิดการ์ดอยู่ด้านขวา'},
-    {sel:'.reel [data-mute]', t:'เปิดหรือปิดเสียง', d:'น้องฮูกพูดสรุปให้ฟัง แตะตรงนี้ถ้าอยู่ในที่ที่เปิดเสียงไม่ได้'}]}
+    {k:'tr.reel1'},
+    {sel:'.reel [data-mute]', k:'tr.reel2'}]}
 };
 const LS_ = {get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }, set(k, v){ try { localStorage.setItem(k, v); } catch(e){} }, del(k){ try { localStorage.removeItem(k); } catch(e){} }};
 const TOUR = {steps:null, kind:null, page:null, i:0, el:null, prevFocus:null};
@@ -79,14 +79,14 @@ function tourRender(){
   if (st.obPick){ const b = typeof obGet === 'function' ? obGet().brands[0] : null; st.sel = b && document.querySelector(`#stocklist [data-open="${b}"]`) ? `#stocklist [data-open="${b}"]` : '#stocklist .srow'; }
   const first = TOUR.steps[0].start ? 1 : 0, n = TOUR.steps.length - first, k = TOUR.i - first + 1, last = TOUR.i === TOUR.steps.length - 1;
   root.querySelector('.tour-card').innerHTML = `
-    ${st.start ? `<img src="${OWL}" alt="" width="64" height="64" class="tour-owl">` : n > 1 ? `<span class="tour-n">${tip ? 'คำแนะนำ ' : ''}${k} / ${n}</span>` : `<span class="tour-n">คำแนะนำ</span>`}
+    ${st.start ? `<img src="${OWL}" alt="" width="64" height="64" class="tour-owl">` : n > 1 ? `<span class="tour-n">${tip ? t('tr.tipN', {k, n}) : k + ' / ' + n}</span>` : `<span class="tour-n">${t('tr.tip')}</span>`}
     <h2 id="tour-t">${esc(st.t)}</h2><p id="tour-d">${esc(st.d)}</p>${st.html ? st.html() : ''}
     <div class="tour-btns">
-      <button type="button" class="tour-skip" data-tour-skip>${last && !tip ? 'ปิด' : 'ข้าม'}</button>
-      ${TOUR.i > first ? '<button type="button" class="ghostbtn" data-tour-prev>ย้อน</button>' : ''}
-      <button type="button" class="btn" data-tour-next>${st.start ? 'ดูวิธีใช้' : last ? (tip ? 'เข้าใจแล้ว' : 'เริ่มใช้งาน') : 'ถัดไป'}</button>
+      <button type="button" class="tour-skip" data-tour-skip>${last && !tip ? t('tr.close') : t('tr.skip')}</button>
+      ${TOUR.i > first ? `<button type="button" class="ghostbtn" data-tour-prev>${t('tr.prev')}</button>` : ''}
+      <button type="button" class="btn" data-tour-next>${st.start ? t('tr.how') : last ? (tip ? t('tr.got') : t('tr.go')) : t('tr.next')}</button>
     </div>
-    ${tip ? '<button type="button" class="tour-off" data-tour-off>ไม่ต้องแสดงคำแนะนำอีก</button>' : ''}`;
+    ${tip ? `<button type="button" class="tour-off" data-tour-off>${t('tr.off')}</button>` : ''}`;
   tourPlace();
   root.querySelector('[data-tour-next]').focus();
 }

@@ -19,7 +19,11 @@ const SNAPSHOT = {
   us:JSON.parse(JSON.stringify(LIVE.us)),
   usIdx:JSON.parse(JSON.stringify(LIVE.usIdx))
 };
-state.mdata = {mode:'demo', status:'ok', note:'ใช้ข้อมูลจำลองสำหรับเดโม (เลขกลมสมมติ)', rejected:[], at:Date.now()};
+/* note: an i18n key (dt.*) with noteV as its values, so it follows the language; a plain message is shown as is */
+state.mdata = {mode:'demo', status:'ok', note:'dt.noteDemo', rejected:[], at:Date.now()};
+const mdNote = m => (m && m.note) ? (t(m.note, m.noteV) || m.note) : t('dt.bDemo');
+/* an Error whose message is an i18n key */
+const keyErr = (k, v) => Object.assign(new Error(k), {v});
 
 function isLocalHost(){ return ['localhost', '127.0.0.1'].includes(location.hostname); }
 function isMockData(){ return !state.mdata || state.mdata.mode === 'demo' || state.mdata.mode === 'mock' || state.mdata.mode === 'snapshot'; }
@@ -30,7 +34,7 @@ function isStockMock(sym){
 }
 function priceNote(sym){
   if (sym ? isStockMock(sym) : isMockData()) return t('demo.price');
-  return state.mdata.mode === 'local' ? `ข้อมูลจริง SETSMART ณ ${LIVE.asof} · ใช้ภายในทีม` : `ราคา ณ ${LIVE.asof} · จาก Trinity API`;
+  return state.mdata.mode === 'local' ? t('dt.pnLocal', {asof:LIVE.asof}) : t('dt.pnApi', {asof:LIVE.asof});
 }
 function thaiShortDate(iso){
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || '').trim());
@@ -52,28 +56,28 @@ function updateDemoBar(){
   const el = document.getElementById('demobar'); if (!el) return;
   const local = state.mdata && state.mdata.mode === 'local';
   const tr = state.mdata && state.mdata.mode === 'trinity';
-  el.textContent = local ? 'ข้อมูลจริง SETSMART · ใช้ภายในทีม (เฉพาะหุ้นไทย)' : tr ? 'ข้อมูลตลาดจาก Trinity API' : t('demo.bar');
+  el.textContent = local ? t('dt.barLocal') : tr ? t('dt.barApi') : t('demo.bar');
   el.classList.toggle('is-local', !!local);
 }
 
 /* the checks: a quote is used only if it is a known ticker, a positive finite price and a move inside SET's ±30% limit */
 function checkContract(d){
   const bad = [], good = {};
-  if (!d || d.v !== 1 || typeof d.quotes !== 'object') return {ok:false, why:'รูปแบบข้อมูลไม่ตรงสัญญา v1'};
-  const t = Date.parse(d.asof);
-  if (!Number.isFinite(t)) return {ok:false, why:'ไม่มีเวลาของข้อมูล (asof)'};
-  if (t > Date.now() + 864e5) return {ok:false, why:'เวลาของข้อมูลอยู่ในอนาคต'};
+  if (!d || d.v !== 1 || typeof d.quotes !== 'object') return {ok:false, why:'dt.w.format'};
+  const ts = Date.parse(d.asof);
+  if (!Number.isFinite(ts)) return {ok:false, why:'dt.w.noAsof'};
+  if (ts > Date.now() + 864e5) return {ok:false, why:'dt.w.future'};
   const fin = x => typeof x === 'number' && Number.isFinite(x);
   Object.entries(d.quotes).forEach(([tk, q]) => {
-    const why = !LIVE.th[tk] ? 'ไม่ใช่หุ้นที่แอปรู้จัก' : !q || !fin(q.last) || q.last <= 0 ? 'ราคาไม่ใช่ตัวเลขบวก'
-      : !fin(q.changePct) || Math.abs(q.changePct) > 30 ? 'เปลี่ยนเกินกรอบ ±30% ของตลาด' : '';
+    const why = !LIVE.th[tk] ? 'dt.w.unknown' : !q || !fin(q.last) || q.last <= 0 ? 'dt.w.notPos'
+      : !fin(q.changePct) || Math.abs(q.changePct) > 30 ? 'dt.w.limit' : '';
     if (why) bad.push([tk, why]); else good[tk] = q;
   });
   const n = Object.keys(good).length;
-  if (!n || bad.length > n) return {ok:false, why:'ข้อมูลเสียเกินครึ่ง จึงไม่ใช้ทั้งชุด', bad};
+  if (!n || bad.length > n) return {ok:false, why:'dt.w.half', bad};
   let gold = null;
-  if (d.gold){ const g = d.gold; if (fin(g.buy) && fin(g.sell) && g.buy > 0 && g.sell >= g.buy) gold = g; else bad.push(['ทองคำ', 'ราคาซื้อขายไม่สมเหตุสมผล']); }
-  return {ok:true, quotes:good, gold, bad, asof:t};
+  if (d.gold){ const g = d.gold; if (fin(g.buy) && fin(g.sell) && g.buy > 0 && g.sell >= g.buy) gold = g; else bad.push(['dt.gold', 'dt.w.gold']); }
+  return {ok:true, quotes:good, gold, bad, asof:ts};
 }
 const thTime = ms => new Date(ms).toLocaleString('th-TH', {day:'numeric', month:'short', year:'2-digit', hour:'2-digit', minute:'2-digit', timeZone:'Asia/Bangkok'}).replace(',', '');
 function applyContract(r, source){
@@ -86,10 +90,10 @@ function applyContract(r, source){
   if (r.gold){ const g = LIVE.gold; g.barBuy = r.gold.buy; g.barSell = r.gold.sell; g.sim = source === 'mock'; if (r.gold.no) g.no = r.gold.no; if (Date.parse(r.gold.asof)) g.t = thTime(Date.parse(r.gold.asof)); }
   LIVE.asof = source === 'mock' ? 'ข้อมูลจำลองสำหรับเดโม (ทดสอบสัญญา)' : thTime(r.asof);
   syncDemoSimPrices();
-  state.mdata = {mode:source, status:'ok', note: source === 'trinity' ? `ใช้ราคาจาก Trinity API ${Object.keys(r.quotes).length} ตัว` : `ทดสอบสัญญาข้อมูลจำลอง ${Object.keys(r.quotes).length} ตัว`, rejected:r.bad, at:Date.now()};
+  state.mdata = {mode:source, status:'ok', note: source === 'trinity' ? 'dt.noteApi' : 'dt.noteMock', noteV:{n:Object.keys(r.quotes).length}, rejected:r.bad, at:Date.now()};
   updateDemoBar();
 }
-function restoreSnapshot(note, mode){
+function restoreSnapshot(note, mode, noteV){
   LIVE.asof = SNAPSHOT.asof; LIVE.bondAsof = SNAPSHOT.bondAsof; LIVE.usAsof = SNAPSHOT.usAsof;
   LIVE.idx = JSON.parse(JSON.stringify(SNAPSHOT.idx));
   LIVE.names = {...SNAPSHOT.names};
@@ -106,7 +110,7 @@ function restoreSnapshot(note, mode){
   delete LIVE.hist;
   resetSwingChecks();
   syncDemoSimPrices();
-  state.mdata = {mode:mode || 'demo', status:note ? 'fallback' : 'ok', note:note || 'ใช้ข้อมูลจำลองสำหรับเดโม (เลขกลมสมมติ)', rejected:state.mdata.rejected || [], at:Date.now()};
+  state.mdata = {mode:mode || 'demo', status:note ? 'fallback' : 'ok', note:note || 'dt.noteDemo', noteV, rejected:state.mdata.rejected || [], at:Date.now()};
   updateDemoBar();
 }
 function mockContract(broken){
@@ -214,7 +218,7 @@ function applyLocalCsv(text){
   Object.values(IPOS).forEach(s => { const arr = bySym[s.ticker]; if (arr && arr.length) LIVE.hist[s.ticker] = arr.filter(x => x.close > 0).map(x => ({d:x.d, v:x.close})); });
   LIVE.asof = asof;
   syncDemoSimPrices();
-  state.mdata = {mode:'local', status:'ok', note:`ใช้ข้อมูลจริง SETSMART ในเครื่อง (${updated} หุ้น · ขาด MAJOR ที่อยู่นอก SET100 · ณ ${asof})`, rejected:[], at:Date.now()};
+  state.mdata = {mode:'local', status:'ok', note:'dt.noteLocal', noteV:{n:updated, asof}, rejected:[], at:Date.now()};
   updateDemoBar();
 }
 
@@ -228,11 +232,11 @@ async function refreshMarket(){
       if (!r.ok){ state.mdata.rejected = r.bad || []; throw new Error(r.why); }
       applyContract(r, 'mock');
     } else if (mode === 'trinity'){
-      if (typeof AI_ENDPOINT === 'undefined' || !AI_ENDPOINT) throw new Error('ยังไม่ได้ตั้ง Worker');
+      if (typeof AI_ENDPOINT === 'undefined' || !AI_ENDPOINT) throw keyErr('dt.e.noWorker');
       const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), MARKET_TIMEOUT);
       const res = await fetch(AI_ENDPOINT.replace(/\/+$/, '') + '/market', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({tickers:Object.keys(LIVE.th), gold:true}), signal:ctl.signal}).finally(() => clearTimeout(tm));
-      if (res.status === 501 || res.status === 400) throw new Error('ยังไม่ได้ต่อ Trinity API');
-      if (!res.ok) throw new Error('API ตอบกลับ ' + res.status);
+      if (res.status === 501 || res.status === 400) throw keyErr('dt.e.noApi');
+      if (!res.ok) throw keyErr('dt.e.status', {s:res.status});
       const d = await res.json(), r = checkContract(d);
       if (!r.ok){ state.mdata.rejected = r.bad || []; throw new Error(r.why); }
       applyContract(r, 'trinity');
@@ -245,29 +249,29 @@ async function refreshMarket(){
       restoreSnapshot('', 'demo');
     }
   } catch(e){
-    const msg = e.name === 'AbortError' ? 'API ช้าเกิน 5 วินาที' : (mode === 'trinity' || mode === 'mock-bad') ? (e instanceof TypeError ? 'เชื่อมต่อ API ไม่ได้' : e.message) : '';
-    restoreSnapshot(msg, 'demo');
+    const msg = e.name === 'AbortError' ? 'dt.e.slow' : (mode === 'trinity' || mode === 'mock-bad') ? (e instanceof TypeError ? 'dt.e.conn' : e.message) : '';
+    restoreSnapshot(msg, 'demo', e.v);
   }
   if (!['buy', 'fundbuy', 'goldbuy', 'quiz'].includes(state.screen)) rerender(true);
 }
 /* one line every price label can use */
 function srcLine(){
   const m = state.mdata;
-  if (m.mode === 'local') return `ข้อมูลจริง SETSMART ณ ${LIVE.asof} · ใช้ภายในทีม (ทอง พันธบัตร หุ้นสหรัฐฯ ยังเป็นข้อมูลจำลอง)`;
-  if (m.mode === 'trinity') return `ราคา ณ ${LIVE.asof} · จาก Trinity API`;
-  if (m.mode === 'mock') return 'ข้อมูลจำลองสำหรับเดโม · ทดสอบสัญญาข้อมูล';
-  return 'ข้อมูลจำลองสำหรับเดโม (เลขกลมสมมติ · P/E ยังไม่ผูกกำไรจริง)';
+  if (m.mode === 'local') return t('dt.slLocal', {asof:LIVE.asof});
+  if (m.mode === 'trinity') return t('dt.pnApi', {asof:LIVE.asof});
+  if (m.mode === 'mock') return t('dt.slMock');
+  return t('dt.slDemo');
 }
 function dataSourceHTML(){
   const m = state.mdata, local = m.mode === 'local', tr = m.mode === 'trinity';
-  const badge = m.status === 'loading' ? 'กำลังตรวจ…' : local ? 'ข้อมูลจริง SETSMART · ใช้ภายในทีม' : tr ? 'Trinity API' : m.mode === 'mock' ? 'ทดสอบสัญญาจำลอง' : 'ข้อมูลจำลองสำหรับเดโม';
+  const badge = m.status === 'loading' ? t('dt.bLoading') : local ? t('dt.bLocal') : tr ? 'Trinity API' : m.mode === 'mock' ? t('dt.bMock') : t('dt.bDemo');
   return `<div class="card dsrc">
-    <div class="dtop"><b>แหล่งข้อมูลราคา</b><span class="chip ${local || tr ? 'c-good' : 'sim'}">${badge}</span></div>
-    <p class="small" style="margin:6px 0 0">${esc(m.note || 'ใช้ข้อมูลจำลองสำหรับเดโม')}</p>
-    ${m.rejected.length ? `<p class="small" style="margin:8px 0 0;color:var(--crit)">ไม่ใช้ ${m.rejected.length} รายการที่ไม่ผ่านการตรวจ (ใช้ข้อมูลจำลองแทน): ${m.rejected.map(([k, w]) => `${esc(k)} (${esc(w)})`).join(', ')}</p>` : ''}
-    <p class="small muted" style="margin:8px 0 0">บนเว็บสาธารณะใช้ตัวเลขจำลองเสมอ · ถ้าเปิดบนเครื่องผ่าน localhost และมีไฟล์ SET100 ในโฟลเดอร์ local-data/ แอปจะสลับมาใช้ข้อมูลจริง SETSMART สำหรับทดสอบภายในทีม</p>
-    <button class="ghostbtn" type="button" data-mrefresh style="margin-top:10px;width:100%">ตรวจข้อมูลใหม่</button></div>`;
+    <div class="dtop"><b>${t('dt.title')}</b><span class="chip ${local || tr ? 'c-good' : 'sim'}">${badge}</span></div>
+    <p class="small" style="margin:6px 0 0">${esc(mdNote(m))}</p>
+    ${m.rejected.length ? `<p class="small" style="margin:8px 0 0;color:var(--crit)">${t('dt.rejected', {n:m.rejected.length})} ${m.rejected.map(([k, w]) => `${esc(t(k) || k)} (${esc(t(w) || w)})`).join(', ')}</p>` : ''}
+    <p class="small muted" style="margin:8px 0 0">${t('dt.howto')}</p>
+    <button class="ghostbtn" type="button" data-mrefresh style="margin-top:10px;width:100%">${t('dt.refresh')}</button></div>`;
 }
-document.addEventListener('click', e => { if (e.target.closest('[data-mrefresh]')){ toast('กำลังตรวจแหล่งข้อมูล…'); refreshMarket().then(() => toast(state.mdata.note || 'ใช้ข้อมูลจำลองสำหรับเดโม')); } });
+document.addEventListener('click', e => { if (e.target.closest('[data-mrefresh]')){ toast(t('dt.checking')); refreshMarket().then(() => toast(mdNote(state.mdata))); } });
 resetSwingChecks();
 refreshMarket();

@@ -65,7 +65,7 @@ function bind(){
       let shown = 0;
       app.querySelectorAll('#stocklist .srow').forEach(t => { const hit = (!q || t.dataset.find.includes(q)) && (cat === 'all' || t.dataset.cat === cat || (cat === 'watch' && state.watchS.includes(t.dataset.open))); t.hidden = !hit; if (hit) shown++; });
       const nr = document.getElementById('noresult'); nr.hidden = shown > 0;
-      nr.innerHTML = cat === 'watch' && !q ? 'ยังไม่ได้ติดตามหุ้นตัวไหน<br><small>เปิดการ์ดหุ้นแล้วกดรูปดาวมุมขวาบน หุ้นจะมาอยู่ที่นี่</small>' : 'ยังไม่มีหุ้นนี้ในเดโม ลองพิมพ์ชื่อแบรนด์อื่น';
+      nr.innerHTML = cat === 'watch' && !q ? t('ap.noWatch') + '<br><small>' + t('ap.noWatchHow') + '</small>' : t('ap.noResult');
       /* show matches right under the box, so typing gives an answer without scrolling */
       const box = document.getElementById('findres');
       if (box){
@@ -73,8 +73,8 @@ function bind(){
         else {
           const hits = [...app.querySelectorAll('#stocklist .srow')].filter(t => !t.hidden).slice(0, 4).map(t => IPOS[t.dataset.open]).filter(Boolean);
           box.hidden = false;
-          box.innerHTML = hits.length ? hits.map(s => `<button type="button" data-open="${s.id}"><b>${esc(s.ticker)}</b><span>${esc(s.brand.split(' · ')[0])}</span>${CHEV}</button>`).join('') + (shown > 4 ? `<small>และอีก ${shown - 4} ตัวในรายการด้านล่าง</small>` : '')
-                                     : '<small>ยังไม่มีหุ้นนี้ในเดโม ลองพิมพ์ชื่อแบรนด์อื่น เช่น เซเว่น หรือ AIS</small>';
+          box.innerHTML = hits.length ? hits.map(s => `<button type="button" data-open="${s.id}"><b>${esc(s.ticker)}</b><span>${esc(s.brand.split(' · ')[0])}</span>${CHEV}</button>`).join('') + (shown > 4 ? `<small>${t('ap.more', {n:shown - 4})}</small>` : '')
+                                     : `<small>${t('ap.noHit')}</small>`;
           box.querySelectorAll('[data-open]').forEach(b => b.addEventListener('click', () => go({screen:'ipo', ipo:b.dataset.open, tab:'summary'})));
         }
       }
@@ -123,12 +123,12 @@ function bindMore(app){
   on('[data-mt]', b => { state.mt = b.dataset.mt; rerender(); const hd = app.querySelector('.fseg'); if (hd && app.scrollTop > hd.offsetTop) app.scrollTop = hd.offsetTop; });
   on('[data-sf]', b => { state.sf = b.dataset.sf; rerender(true); });
   on('[data-gofunds]', b => { const v = b.dataset.gofunds; go(v === 'watch' ? {screen:'funds', ft:'watch'} : {screen:'funds', ft:'ipo', fv:v}); });
-  on('[data-todo]', b => toast(b.dataset.todo + ' ยังไม่เปิดใช้ในเดโมนี้'));
+  on('[data-todo]', b => toast(t('ap.todo', {x:b.dataset.todo})));
   on('[data-askai]', () => openSheet());
   app.querySelectorAll('[data-ana]').forEach(b => b.addEventListener('click', () => { if (ana.running && ana.id === b.dataset.ana){ anaStop(); return; } anaStop(); voice.unlocked = true; unlockAudio(); anaPlay(b.dataset.ana, 0); }));
   on('[data-about]', () => { const n = document.getElementById('aboutbox'); n.hidden = !n.hidden; });
   on('[data-theme-set]', b => { setTheme(b.dataset.themeSet); rerender(true); });
-  on('[data-pref]', b => { const p = getPrefs(); p[b.dataset.pref] = !p[b.dataset.pref]; try { localStorage.setItem('owly.prefs', JSON.stringify(p)); } catch(e){} rerender(true); toast(p[b.dataset.pref] ? 'เปิดการเตือนแล้ว (เดโมยังไม่ส่งแจ้งเตือนจริง)' : 'ปิดการเตือนแล้ว'); });
+  on('[data-pref]', b => { const p = getPrefs(); p[b.dataset.pref] = !p[b.dataset.pref]; try { localStorage.setItem('owly.prefs', JSON.stringify(p)); } catch(e){} rerender(true); toast(p[b.dataset.pref] ? t('ap.alertOn') : t('ap.alertOff')); });
   on('[data-amt]', b => { state.amt = +b.dataset.amt; rerender(true); });
   on('[data-way]', b => { state.way = +b.dataset.way; rerender(true); });
   const amt = document.getElementById('amt');
@@ -149,9 +149,9 @@ function bindMore(app){
     go({pf:'done'});
   });
   on('[data-reset]', () => {
-    if (!state.resetAt || Date.now() - state.resetAt > 5000){ state.resetAt = Date.now(); const t = document.querySelector('[data-reset] .mtx b'); if (t){ t.textContent = 'แตะอีกครั้งเพื่อยืนยันรีเซ็ต'; setTimeout(() => { if (t.isConnected) t.textContent = 'รีเซ็ตข้อมูลเดโม'; }, 5000); } toast('แตะอีกครั้งภายใน 5 วินาทีเพื่อยืนยัน'); return; }
+    if (!state.resetAt || Date.now() - state.resetAt > 5000){ state.resetAt = Date.now(); const lb = document.querySelector('[data-reset] .mtx b'); if (lb){ lb.textContent = t('ap.resetSure'); setTimeout(() => { if (lb.isConnected) lb.textContent = t('ap.reset'); }, 5000); } toast(t('ap.resetToast')); return; }
     state.resetAt = 0; ['owly.wallet', 'owly.watch', 'owly.prefs', 'owly.theme', ...PORT_KEYS].forEach(k => { try { localStorage.removeItem(k); } catch(e){} });
-    state.wallet = null; state.watch = []; state.port = null; state.journal = null; state.watchS = []; setTheme('auto'); rerender(); toast('รีเซ็ตข้อมูลเดโมแล้ว');
+    state.wallet = null; state.watch = []; state.port = null; state.journal = null; state.watchS = []; setTheme('auto'); rerender(); toast(t('ap.resetDone'));
   });
 }
 bindDock();
@@ -162,7 +162,7 @@ function notes(){
   document.querySelectorAll('#steps [data-step]').forEach(b => b.addEventListener('click', () => go({...STEPS[+b.dataset.step].go})));
   const n = NOTES[i];
   const ipo = IPOS[state.ipo];
-  const extra = state.screen === 'ipo' && ipo && !ipo.real ? '<p class="small muted" style="margin:0">ตอนนี้กำลังดูบริษัทสมมติ กดขั้นที่ 2 เพื่อกลับไปที่ PHAT</p>' : '';
+  const extra = state.screen === 'ipo' && ipo && !ipo.real ? `<p class="small muted" style="margin:0">${t('ap.fake')}</p>` : '';
   document.getElementById('notecard').innerHTML = `<div class="crit-tags">${n.tags.map(t => `<span>${t}</span>`).join('')}</div><h2>${n.title}</h2><ul>${n.points.map(p => `<li>${esc(p)}</li>`).join('')}</ul>${extra}`;
 }
 document.addEventListener('keydown', e => {

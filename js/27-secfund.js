@@ -4,7 +4,11 @@
    Kept in memory for this visit; nothing about the user is sent. */
 const SECF = {};
 const secfNum = (v, d = 2) => (v === null || v === undefined || isNaN(v)) ? null : Number(v).toLocaleString('en-US', {minimumFractionDigits:d, maximumFractionDigits:d});
-const secfDate = s => { if (!s) return ''; const [y, m, d] = String(s).slice(0, 10).split('-').map(Number); if (!y) return ''; const th = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.']; return `${d} ${th[m - 1]} ${y + 543}`; };
+const secfDate = s => {
+  if (!s) return ''; const [y, m, d] = String(s).slice(0, 10).split('-').map(Number); if (!y) return '';
+  if (typeof LANG !== 'undefined' && LANG === 'en') return `${d} ${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][m - 1]} ${y}`;
+  const th = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.']; return `${d} ${th[m - 1]} ${y + 543}`;
+};
 
 function secFundCard(f){
   const map = (typeof SEC_PROJ !== 'undefined') && SEC_PROJ[f.id];
@@ -13,23 +17,23 @@ function secFundCard(f){
 }
 function secFundBody(id){
   const d = SECF[id];
-  const head = `<div class="sfh"><b>ตัวเลขจริงจาก ก.ล.ต.</b><span class="chip c-info">ข้อมูลจริง</span></div>`;
-  if (!d || d.loading) return head + '<p class="sfnote">กำลังโหลดข้อมูลจาก SEC Open Data…</p>';
-  if (d.error) return head + '<p class="sfnote sfwarn">ตอนนี้โหลดข้อมูลจาก ก.ล.ต. ไม่ได้ ดูตัวเลขล่าสุดได้ในหนังสือชี้ชวนของกอง</p>';
+  const head = `<div class="sfh"><b>${t('sf.title')}</b><span class="chip c-info">${t('sf.real')}</span></div>`;
+  if (!d || d.loading) return head + `<p class="sfnote">${t('sf.loading')}</p>`;
+  if (d.error) return head + `<p class="sfnote sfwarn">${t('sf.error')}</p>`;
   const cells = [];
-  if (d.nav) cells.push(['NAV ล่าสุด', `${secfNum(d.nav, 4)} <small>บาท/หน่วย</small>`, d.navDate ? 'ณ ' + secfDate(d.navDate) : '']);
-  else if (d.navPending) cells.push(['NAV ล่าสุด', '<small>ยังอ่านประวัติไม่ครบ</small>', 'เปิดหน้านี้อีกครั้งภายหลัง']);
-  if (d.risk) cells.push(['ระดับความเสี่ยง', `${d.risk} <small>จาก 8</small>`, d.riskCode || '']);
-  if (d.ret1y !== undefined && d.ret1y !== null && !isNaN(d.ret1y)) cells.push(['ผลตอบแทนย้อนหลัง 1 ปี', `${d.ret1y > 0 ? '+' : ''}${secfNum(d.ret1y)}%`, '']);
-  else if (d.ret1yNav !== undefined && d.ret1yNav !== null && !isNaN(d.ret1yNav)) cells.push(['NAV เปลี่ยนไปใน 1 ปี', `${d.ret1yNav > 0 ? '+' : ''}${secfNum(d.ret1yNav)}%`, 'คำนวณจาก NAV ไม่รวมปันผลที่จ่ายออก']);
-  if (d.vol1y !== undefined && d.vol1y !== null && !isNaN(d.vol1y)) cells.push(['ความผันผวน 1 ปี', `${secfNum(d.vol1y)}%`, 'ยิ่งสูง ราคายิ่งขึ้นลงแรง']);
-  if (!cells.length) return head + '<p class="sfnote">กองนี้ยังไม่มี NAV หรือผลตอบแทนใน ก.ล.ต. (กองเพิ่งเปิดหรืออยู่ช่วงเสนอขาย)</p>' + secfSrc(d);
+  if (d.nav) cells.push([t('sf.nav'), `${secfNum(d.nav, 4)} <small>${t('sf.perUnit')}</small>`, d.navDate ? t('sf.asOf', {d:secfDate(d.navDate)}) : '']);
+  else if (d.navPending) cells.push([t('sf.nav'), `<small>${t('sf.navPending')}</small>`, t('sf.later')]);
+  if (d.risk) cells.push([t('sf.risk'), t('sf.of8', {n:d.risk}), d.riskCode || '']);
+  if (d.ret1y !== undefined && d.ret1y !== null && !isNaN(d.ret1y)) cells.push([t('sf.ret1y'), `${d.ret1y > 0 ? '+' : ''}${secfNum(d.ret1y)}%`, '']);
+  else if (d.ret1yNav !== undefined && d.ret1yNav !== null && !isNaN(d.ret1yNav)) cells.push([t('sf.navChg'), `${d.ret1yNav > 0 ? '+' : ''}${secfNum(d.ret1yNav)}%`, t('sf.navChgSub')]);
+  if (d.vol1y !== undefined && d.vol1y !== null && !isNaN(d.vol1y)) cells.push([t('sf.vol'), `${secfNum(d.vol1y)}%`, t('sf.volSub')]);
+  if (!cells.length) return head + `<p class="sfnote">${t('sf.none')}</p>` + secfSrc(d);
   const f = FUNDS[id];
-  const mismatch = d.risk && f && f.risk && d.risk !== f.risk ? `<p class="sfnote sfwarn">ระดับความเสี่ยงล่าสุดใน ก.ล.ต. คือ ${d.risk} ต่างจากที่แอปบันทึกไว้ (${f.risk}) ให้ยึดตาม ก.ล.ต.</p>` : '';
+  const mismatch = d.risk && f && f.risk && d.risk !== f.risk ? `<p class="sfnote sfwarn">${t('sf.mismatch', {a:d.risk, b:f.risk})}</p>` : '';
   return head + `<div class="sfgrid">${cells.map(([l, v, s]) => `<div><span>${l}</span><b class="num">${v}</b>${s ? `<small>${esc(s)}</small>` : ''}</div>`).join('')}</div>` + mismatch +
-    `<p class="sfnote">ผลตอบแทนในอดีตไม่ได้บอกผลตอบแทนในอนาคต${d.perfDate ? ' · ความผันผวนจาก Factsheet รอบ ' + secfDate(d.perfDate) : ''}${d.ret1yFrom ? ' · NAV 1 ปีเทียบกับวันที่ ' + secfDate(d.ret1yFrom) : ''}</p>` + secfSrc(d);
+    `<p class="sfnote">${t('sf.past')}${d.perfDate ? t('sf.volFrom', {d:secfDate(d.perfDate)}) : ''}${d.ret1yFrom ? t('sf.navFrom', {d:secfDate(d.ret1yFrom)}) : ''}</p>` + secfSrc(d);
 }
-const secfSrc = d => `<p class="sfnote">ที่มา: <a href="https://secopendata.sec.or.th/">SEC Open Data (ก.ล.ต.)</a> · ${esc(d.proj || '')}</p>`;
+const secfSrc = d => `<p class="sfnote">${t('sf.src')} <a href="https://secopendata.sec.or.th/">${t('sf.srcName')}</a> · ${esc(d.proj || '')}</p>`;
 
 async function secFundLoad(id){
   if (SECF[id] && !SECF[id].error) return;

@@ -77,6 +77,7 @@ button.srow:active{background:var(--track)}
 .wbtns .btn{background:#ECCB88;color:#1A1527;border:0}
 .wbtns .ghost{background:transparent;color:#FFFFFF;border:1px solid rgba(247,244,238,.35)}
 .wbtns .ghost:hover{background:rgba(247,244,238,.12)}
+@media (max-width:360px){html[lang="en"] .wbtns button svg{display:none}} /* English labels are longer: drop the icons on small phones so the 3 buttons fit */
 .pfstats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .pfstats>*{display:grid;gap:2px;justify-items:center;padding:12px 6px;border-radius:14px;background:var(--surface);border:1px solid var(--line);font:inherit;color:var(--ink)}
 .pfstats button{cursor:pointer} .pfstats button:hover{border-color:var(--brand)}
