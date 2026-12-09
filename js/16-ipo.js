@@ -1,22 +1,22 @@
 function ipoScreen(ipo){
-  const tabs = [['summary','สรุป'],['fin','งบ'],['news','ข่าว'],['ai','ถาม AI']];
+  const tabs = ['summary', 'fin', 'news', 'ai'].map(k => [k, t('tab.' + k)]);
   return `
-    <div class="topbar"><button class="back" type="button" data-back aria-label="กลับหน้าแรก"><svg width="20" height="20" viewBox="0 0 18 18" aria-hidden="true"><path d="M11 3L5 9l6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="tbr"><span class="chip c-info">งบจริงปี 2568</span>${(on => `<button type="button" class="star" data-watchs="${ipo.id}" aria-pressed="${on}" aria-label="${on ? 'เลิกติดตาม ' : 'ติดตาม '}${ipo.ticker}">${starIcon(on)}</button>`)(state.watchS.includes(ipo.id))}</span></div>
+    <div class="topbar"><button class="back" type="button" data-back aria-label="${t('ipo.back')}"><svg width="20" height="20" viewBox="0 0 18 18" aria-hidden="true"><path d="M11 3L5 9l6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="tbr">${typeof langBtn === 'function' ? langBtn() : ''}<span class="chip c-info">${t('ipo.realFin')}</span>${(on => `<button type="button" class="star" data-watchs="${ipo.id}" aria-pressed="${on}" aria-label="${on ? t('ipo.unwatch') : t('ipo.watch')} ${ipo.ticker}">${starIcon(on)}</button>`)(state.watchS.includes(ipo.id))}</span></div>
     <div class="ipohead">
-      <div class="m">${esc(ipo.brand)} · ${ipo.ticker} · ${ipo.market} · หมวด${esc(ipo.sector)}</div>
+      <div class="m">${esc(ipo.brand)} · ${ipo.ticker} · ${ipo.market} · ${t('ipo.sector')}${esc(ipo.sector)}</div>
       <h2>${esc(ipo.name)}</h2>
       <div class="m">${ipo.when}</div>
-      ${(q => q ? `<div class="pxrow"><b class="num">${nf(q.l)}</b><span class="u">บาท</span><span class="chg num ${q.p < 0 ? 'dn' : q.p > 0 ? 'up' : ''}">${q.p > 0 ? '+' : ''}${nf(q.p)}%</span><small>${typeof priceNote === "function" ? priceNote(ipo.ticker) : "ราคาจำลองสำหรับเดโม · ไม่ใช่ราคาตลาดจริง"}</small></div>` : '')(LIVE.th[ipo.ticker])}
+      ${(q => q ? `<div class="pxrow"><b class="num">${nf(q.l)}</b><span class="u">${t('ipo.baht')}</span><span class="chg num ${q.p < 0 ? 'dn' : q.p > 0 ? 'up' : ''}">${q.p > 0 ? '+' : ''}${nf(q.p)}%</span><small>${typeof priceNote === "function" ? priceNote(ipo.ticker) : "ราคาจำลองสำหรับเดโม · ไม่ใช่ราคาตลาดจริง"}</small></div>` : '')(LIVE.th[ipo.ticker])}
     </div>
-    <div class="seg"><div class="track" role="tablist" aria-label="หัวข้อในการ์ด">${tabs.map(([k, l]) => `<button role="tab" type="button" data-tab="${k}" aria-selected="${state.tab === k}">${l}</button>`).join('')}</div></div>
+    <div class="seg"><div class="track" role="tablist" aria-label="${t('ipo.tabsAria')}">${tabs.map(([k, l]) => `<button role="tab" type="button" data-tab="${k}" aria-selected="${state.tab === k}">${l}</button>`).join('')}</div></div>
     ${state.tab === 'ai' ? '' : `<div class="ipohead ipofacts">
       ${state.tab === 'summary' ? ringCard(ipo) : ''}
       <div class="kv">${ipo.kv.map(([l, v, u]) => `<div><span>${l}</span><b class="num">${v} <small>${u}</small></b></div>`).join('')}</div>
     </div>
-    <p class="srcline">ที่มาของตัวเลขงบ: ${esc(ipo.fin.src)}</p>`}
+    <p class="srcline">${t('ipo.finSrc')}: ${esc(ipo.fin.src)}</p>`}
     <div class="tab">${({summary, fin, news, ai})[state.tab](ipo)}</div>
-    <p class="disclaimer">การ์ดนี้ให้ข้อมูลประกอบการตัดสินใจ ไม่ใช่คำแนะนำให้ซื้อหรือไม่ซื้อ</p>
-    ${state.tab === 'ai' ? '' : `<div class="buybar"><div class="tusum"><span>${(typeof isStockMock === "function" && !isStockMock(ipo.ticker)) ? "ซื้อจำลอง · อ้างอิง SETSMART ใช้ภายในทีม" : "ราคาจำลอง · เงินจำลอง ไม่ใช่การซื้อขายจริง"}</span><b class="num">${nf(ipo.simPrice)} <small>บาท/หุ้น</small></b></div><button class="btn tubtn" type="button" data-buycard="${ipo.id}">ซื้อจำลอง</button></div>`}`;
+    <p class="disclaimer">${t('ipo.disclaimer')}</p>
+    ${state.tab === 'ai' ? '' : `<div class="buybar"><div class="tusum"><span>${(typeof isStockMock === "function" && !isStockMock(ipo.ticker)) ? t('ipo.buyLocal') : t('ipo.buyMock')}</span><b class="num">${nf(ipo.simPrice)} <small>${t('ipo.perShare')}</small></b></div><button class="btn tubtn" type="button" data-buycard="${ipo.id}">${t('ipo.buy')}</button></div>`}`;
 }
 
 const SIG_ICON = {
@@ -31,19 +31,19 @@ const CHECK_TOPIC = {growth:'การเติบโตของกำไร', 
 function dataUpTo(sg){ const m = sg && /ถึง ([ก-๙.]+ ?\d{4})/.exec(sg.text); return m ? m[1] : ''; }
 function checkLine(ipo, k){
   const st = ipo.checks[k.key], sg = ipo.signals.find(x => x.key === k.key), upto = dataUpTo(sg);
-  if (st === 'ok') return `<li class="r-ok"><i aria-hidden="true"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M2.5 6.3l2.3 2.3L9.5 3.8" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></i><span class="sr-only">ผ่าน: </span><span>${CHECK_OK[k.key]}</span></li>`;
-  if (st === 'na') return `<li class="r-na"><i aria-hidden="true">–</i><span class="sr-only">ไม่มีข้อมูล: </span><span>${CHECK_TOPIC[k.key]}: ยังไม่มีข้อมูล</span></li>`;
-  return `<li class="r-${st}"><i aria-hidden="true">!</i><span><span class="sr-only">${st === 'crit' ? 'รุนแรง' : 'ควรระวัง'}: </span>${esc(sg ? sg.title : k.label)}${upto ? ` <small class="upto">ข้อมูลถึง ${upto}</small>` : ''}</span></li>`;
+  if (st === 'ok') return `<li class="r-ok"><i aria-hidden="true"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M2.5 6.3l2.3 2.3L9.5 3.8" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></i><span class="sr-only">${t('chk.pass')}: </span><span>${t('ok.' + k.key) || CHECK_OK[k.key]}</span></li>`;
+  if (st === 'na') return `<li class="r-na"><i aria-hidden="true">–</i><span class="sr-only">${t('chk.na')}: </span><span>${t('top.' + k.key) || CHECK_TOPIC[k.key]}: ${t('chk.naText')}</span></li>`;
+  return `<li class="r-${st}"><i aria-hidden="true">!</i><span><span class="sr-only">${st === 'crit' ? t('chk.crit') : t('chk.warn')}: </span>${esc(sg ? sg.title : k.label)}${upto ? ` <small class="upto">${t('chk.upto', {d:upto})}</small>` : ''}</span></li>`;
 }
 function ringCard(ipo){
   const n = foundCount(ipo), v = Object.values(ipo.checks), nc = v.filter(x => x === 'crit').length, na = v.filter(x => x === 'na').length;
   return `    <div class="card ringcard">
       <div class="verdict">${ring(ipo, 84)}<div>
-        <div class="count">${n ? `<b class="num">${n}</b> เรื่องต้องระวัง` : 'ยังไม่เจอเรื่องต้องระวัง'}</div>
-        <div class="label">จาก 6 เรื่องที่ตรวจ${nc ? ` · <span class="nw">รุนแรง ${nc}</span>` : ''}${na ? ` · <span class="nw">ยังไม่มีข้อมูล ${na}</span>` : ''}</div></div></div>
+        <div class="count">${n ? `<b class="num">${n}</b> ${t('chk.count')}` : t('chk.none')}</div>
+        <div class="label">${t('chk.of6')}${nc ? ` · <span class="nw">${t('chk.critN', {n:nc})}</span>` : ''}${na ? ` · <span class="nw">${t('chk.naN', {n:na})}</span>` : ''}</div></div></div>
       <ul class="results">${CHECKS.map(k => checkLine(ipo, k)).join('')}</ul>
       <p class="summary-text clamp" id="sumtext-${ipo.id}">${esc(ipo.summary)}</p>
-      <button class="textbtn moretext" type="button" data-more="sumtext-${ipo.id}" aria-expanded="false" aria-controls="sumtext-${ipo.id}">อ่านสรุปเต็ม</button>
+      <button class="textbtn moretext" type="button" data-more="sumtext-${ipo.id}" aria-expanded="false" aria-controls="sumtext-${ipo.id}">${t('chk.more')}</button>
     </div>`;
 }
 function fold(id, title, count, body){
@@ -52,18 +52,22 @@ function fold(id, title, count, body){
 function summary(ipo){
   const n = foundCount(ipo), v = Object.values(ipo.checks), nc = v.filter(x => x === 'crit').length, na = v.filter(x => x === 'na').length;
   return `
+    ${typeof trendFor === 'function' ? trendFor(ipo) : ''}
     ${anaCard(ipo)}
+    ${typeof priceChartCard === 'function' ? priceChartCard('stock', ipo.ticker) : ''}
+    ${typeof whatIfCard === 'function' ? whatIfCard({}) : ''}
+    ${typeof scenarioCard === 'function' ? scenarioCard() : ''}
     ${ipo.after ? `<div class="card outcome"><h3>หลังเข้าตลาดจริง</h3><p class="small muted" style="margin:2px 0 0">การ์ดใช้เฉพาะข้อมูลก่อนวันจอง ${ipo.when.replace('จอง ', '')} ส่วนนี้คือสิ่งที่เกิดขึ้นจริง</p><ul class="timeline">${ipo.after.map(a => `<li>${esc(a.text)} <a class="small" href="${SRC[a.src].url}">${SRC[a.src].outlet}</a></li>`).join('')}</ul></div>` : ''}
-    ${fold('sec-what', 'บริษัทนี้ทำอะไร', '', `<div class="card about"><p>${esc(ipo.what)}</p>
+    ${fold('sec-what', t('fold.what'), '', `<div class="card about"><p>${esc(ipo.what)}</p>
       <ul class="money">${ipo.how.map(([a, b]) => `<li><i></i><b>${esc(a)}</b><span>${esc(b)}</span></li>`).join('')}</ul></div>`)}
-    ${fold('sec-good', 'จุดแข็ง', ipo.strengths.length, `<div class="card strong"><ul class="list">${ipo.strengths.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>`)}
-    ${fold('sec-warn', 'เรื่องที่ต้องระวัง', ipo.signals.length, ipo.signals.length ? `<div class="group">${ipo.signals.map((sg, i) => `<div class="sig ${sg.level}">${SIG_ICON[sg.level] || SIG_ICON.warn}<div><span class="lvl">${sg.level === 'crit' ? 'รุนแรง' : 'ควรระวัง'}</span>${dataUpTo(sg) ? `<span class="upto">ข้อมูลถึง ${dataUpTo(sg)} · ยังไม่ได้อัปเดตถึงวันที่ของราคาบนหน้านี้</span>` : ''}<b>${esc(sg.title)}</b><p>${esc(sg.text)}</p><button class="textbtn" type="button" aria-expanded="false" aria-controls="src-${i}" data-src>${SMALL_CHEV}ดูที่มาของตัวเลข</button><div class="srcnote" id="src-${i}" hidden>${esc(sg.src)}</div></div></div>`).join('')}</div>`
+    ${fold('sec-good', t('fold.good'), ipo.strengths.length, `<div class="card strong"><ul class="list">${ipo.strengths.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>`)}
+    ${fold('sec-warn', t('fold.warn'), ipo.signals.length, ipo.signals.length ? `<div class="group">${ipo.signals.map((sg, i) => `<div class="sig ${sg.level}">${SIG_ICON[sg.level] || SIG_ICON.warn}<div><span class="lvl">${sg.level === 'crit' ? 'รุนแรง' : 'ควรระวัง'}</span>${dataUpTo(sg) ? `<span class="upto">ข้อมูลถึง ${dataUpTo(sg)} · ยังไม่ได้อัปเดตถึงวันที่ของราคาบนหน้านี้</span>` : ''}<b>${esc(sg.title)}</b><p>${esc(sg.text)}</p><button class="textbtn" type="button" aria-expanded="false" aria-controls="src-${i}" data-src>${SMALL_CHEV}${t('ipo.srcBtn')}</button><div class="srcnote" id="src-${i}" hidden>${esc(sg.src)}</div></div></div>`).join('')}</div>`
       : `<div class="group"><div class="calm"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="9.2" fill="var(--good-soft)" stroke="var(--good)" stroke-width="1.6"/><path d="M7 11.3l2.7 2.7L15.2 8.4" fill="none" stroke="var(--good)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>ยังไม่เจอเรื่องที่ต้องระวังจากข้อมูลที่มี${na ? ` แต่ยังมี ${na} เรื่องที่ยังไม่มีข้อมูล` : ''}</span></div></div>`)}
-    ${fold('sec-hold', 'ผู้ถือหุ้นใหญ่', '', holdersHTML(ipo))}
-    ${(h => h ? fold('sec-fund', 'กองทุนที่ถือหุ้นนี้', '', h) : '')(fundsOfStockHTML(ipo))}
-    ${fold('sec-ask', 'คำถามที่ควรถามก่อนตัดสินใจ', ipo.questions.length, `<div class="card"><ol class="list">${ipo.questions.map(x => `<li>${esc(x)}</li>`).join('')}</ol></div>`)}
-    <div class="cardacts"><button class="ghostbtn" type="button" data-compare="${ipo.id}"><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 7h11l-3-3M16 13H5l3 3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>เทียบกับหุ้นอื่น</button><button class="ghostbtn" type="button" data-share="${ipo.id}"><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 12.5V3M6 7l4-4 4 4M4 11v5h12v-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>แชร์การ์ด</button></div>
-    <div class="reellink"><button class="textbtn" type="button" data-reelof="${ipo.id}"><svg width="18" height="18" viewBox="0 0 22 22" aria-hidden="true"><rect x="4" y="2.5" width="14" height="17" rx="3.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 8l5 3-5 3z" fill="currentColor"/></svg>ดูการ์ดนี้เป็นคลิปสั้น</button></div>`;
+    ${fold('sec-hold', t('fold.hold'), '', holdersHTML(ipo))}
+    ${(h => h ? fold('sec-fund', t('fold.fund'), '', h) : '')(fundsOfStockHTML(ipo))}
+    ${fold('sec-ask', t('fold.ask'), ipo.questions.length, `<div class="card"><ol class="list">${ipo.questions.map(x => `<li>${esc(x)}</li>`).join('')}</ol></div>`)}
+    <div class="cardacts"><button class="ghostbtn" type="button" data-compare="${ipo.id}"><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 7h11l-3-3M16 13H5l3 3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>${t('ipo.compare')}</button><button class="ghostbtn" type="button" data-share="${ipo.id}"><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 12.5V3M6 7l4-4 4 4M4 11v5h12v-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>${t('ipo.share')}</button></div>
+    <div class="reellink"><button class="textbtn" type="button" data-reelof="${ipo.id}"><svg width="18" height="18" viewBox="0 0 22 22" aria-hidden="true"><rect x="4" y="2.5" width="14" height="17" rx="3.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 8l5 3-5 3z" fill="currentColor"/></svg>${t('ipo.reel')}</button></div>`;
 }
 
 function profitBars(ipo){

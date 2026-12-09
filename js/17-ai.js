@@ -137,7 +137,7 @@ async function ask(ipo, q){
     return;
   }
   /* buy/sell questions never reach the AI: the app answers them by rule */
-  if (isAdviceQ(q)){ const m = adviceAnswer(ipo); log.push({role:'user', content:q}, m); rerender(); scrollBottom(); auditLog({kind:'rule', where:'การ์ด ' + ipo.ticker + ' · ถาม AI', q, a:m.content, cites:m.checked.cites}); return; }
+  if (isAdviceQ(q)){ const m = adviceAnswer(ipo, q); log.push({role:'user', content:q}, m); rerender(); scrollBottom(); auditLog({kind:'rule', where:'การ์ด ' + ipo.ticker + ' · ถาม AI', q, a:m.content, cites:m.checked.cites}); return; }
   const pre = await getSampler();
   if (pre && pre.provider && !aiConsented() && !(await askConsent(document.getElementById('chatlog'), pre.provider))){
     const st = document.getElementById('aistatus'); if (st) st.textContent = 'ไม่ได้ส่งคำถามไปที่ AI กดคำถามแนะนำเพื่อดูคำตอบจากข้อมูลในการ์ดได้';
@@ -158,7 +158,7 @@ async function ask(ipo, q){
     status.textContent = 'คำตอบตัวอย่าง (โหมดออฟไลน์)'; auditLog({kind:'offline', where:'การ์ด ' + ipo.ticker + ' · ถาม AI', q, a}); return;
   }
   const facts = factsOf(ipo);
-  const sys = 'คุณคือผู้ช่วยในแอป Trinity 2.0 ตอบเป็นภาษาไทย สั้น ไม่เกิน 5 บรรทัด ใช้เฉพาะรายการข้อเท็จจริงด้านล่าง ห้ามเดาหรือใช้ความรู้ภายนอก ห้ามทักทายหรือแนะนำตัว ตอบคำถามเลย ถ้าถามกว้างๆ เช่น เป็นไง หรือ แนะนำหุ้นตัวนี้ หรือ เล่าให้ฟังหน่อย ให้สรุป 2 ถึง 3 ประโยคจากข้อเท็จจริงสำคัญ ได้แก่ ธุรกิจ ยอดขายหรือกำไร และเรื่องที่ต้องระวัง ถ้าไม่มีข้อเท็จจริงข้อไหนตอบคำถามได้ ให้ตอบด้วยประโยคนี้ประโยคเดียว: ' + NOFACT_CARD + ' ห้ามแนะนำให้ซื้อหรือขาย ห้ามคาดการณ์ราคา หมายเหตุ: ราคาบนเว็บสาธารณะเป็นข้อมูลจำลองสำหรับเดโม (P/E จำลองไม่ผูกกับกำไรจริง) ห้ามอ้างราคาจำลองเป็นราคาตลาดจริง ' + CITE_RULE + ' ไม่ต้องเขียนบรรทัดที่มาเอง ห้ามใช้ markdown\n\nข้อเท็จจริงของการ์ด:\n' + factsText(facts);
+  const sys = 'คุณคือผู้ช่วยในแอป Trinity 2.0 ' + t('ai.replyLang') + ' สั้น ไม่เกิน 5 บรรทัด ใช้เฉพาะรายการข้อเท็จจริงด้านล่าง ห้ามเดาหรือใช้ความรู้ภายนอก ห้ามทักทายหรือแนะนำตัว ตอบคำถามเลย ถ้าถามกว้างๆ เช่น เป็นไง หรือ แนะนำหุ้นตัวนี้ หรือ เล่าให้ฟังหน่อย ให้สรุป 2 ถึง 3 ประโยคจากข้อเท็จจริงสำคัญ ได้แก่ ธุรกิจ ยอดขายหรือกำไร และเรื่องที่ต้องระวัง ถ้าไม่มีข้อเท็จจริงข้อไหนตอบคำถามได้ ให้ตอบด้วยประโยคนี้ประโยคเดียว: ' + NOFACT_CARD + ' ห้ามแนะนำให้ซื้อหรือขาย ห้ามทำนายราคาหรือผลตอบแทนในอนาคต ถ้าถูกถามว่าราคาจะขึ้นหรือลง หรือจะได้ผลตอบแทนเท่าไร ให้ตอบว่าไม่มีใครรู้อนาคต แล้วชี้ไปที่การ์ดสถานการณ์จำลองและกราฟราคาย้อนหลังในแอป หมายเหตุ: ราคาบนเว็บสาธารณะเป็นข้อมูลจำลองสำหรับเดโม (P/E จำลองไม่ผูกกับกำไรจริง) ห้ามอ้างราคาจำลองเป็นราคาตลาดจริง ' + CITE_RULE + ' ไม่ต้องเขียนบรรทัดที่มาเอง ห้ามใช้ markdown\n\nข้อเท็จจริงของการ์ด:\n' + factsText(facts);
   const msgs = [{role:'user', content:sys + '\n\nคำถามแรก: ' + log[0].content}];
   for (let i = 1; i < log.length; i++) msgs.push({role:log[i].role, content:log[i].content});
   try {

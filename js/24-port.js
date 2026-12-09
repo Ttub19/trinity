@@ -37,19 +37,19 @@ function noteRecent(id){ if (!IPOS[id]) return; const r = recentIds().filter(x =
 function pathCardHTML(){
   if (LS.get('trinity.path.v1', '') === 'done') return '';
   const q = quizPassed(), n = Math.min(3, buyCount()), ok = q && n >= 3;
-  const steps = [['ด่านมือใหม่', q ? 'ผ่านแล้ว' : '3 ข้อ ไม่ถึง 1 นาที', q], ['ซื้อจำลอง', `${n} / 3 ครั้ง`, n >= 3], ['เปิดบัญชีจริง', ok ? 'ปลดล็อกแล้ว' : 'ปลดล็อกเมื่อครบ 2 ขั้นแรก', false]];
+  const steps = [[t('path.quiz'), q ? t('path.passed') : t('path.quizSub'), q], [t('path.buy'), t('path.buyN', {n}), n >= 3], [t('path.open'), ok ? t('path.unlocked') : t('path.locked'), false]];
   const cur = !q ? 0 : n < 3 ? 1 : 2, done = steps.filter(s => s[2]).length;
-  const cta = cur === 0 ? '<button class="btn" type="button" data-goquiz>เริ่มด่านมือใหม่</button>'
-    : cur === 1 ? '<button class="btn" type="button" data-jump="stocklist">เลือกหุ้นที่จะลองซื้อ</button>'
-    : '<button class="btn" type="button" data-goopen data-pathdone>ดูวิธีเปิดบัญชีจริง</button>';
+  const cta = cur === 0 ? '<button class="btn" type="button" data-goquiz>' + t('path.ctaQuiz') + '</button>'
+    : cur === 1 ? '<button class="btn" type="button" data-jump="stocklist">' + t('path.ctaPick') + '</button>'
+    : '<button class="btn" type="button" data-goopen data-pathdone>' + t('path.ctaOpen') + '</button>';
   return `<section class="pathcard" aria-labelledby="path-h">
-    <div class="path-top"><h2 id="path-h">เส้นทางมือใหม่</h2><span class="num">${done} / 3</span><button type="button" class="path-x" data-pathhide aria-label="ซ่อนการ์ดเส้นทางมือใหม่"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 3l8 8M11 3l-8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div>
-    <ol class="path-steps">${steps.map(([t, s, d], i) => `<li class="${d ? 'ps-ok' : i === cur ? 'ps-cur' : ''}"${i === cur ? ' aria-current="step"' : ''}><i aria-hidden="true">${d ? '<svg width="12" height="12" viewBox="0 0 12 12"><path d="M2.5 6.3l2.3 2.3L9.5 3.8" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>' : i + 1}</i><b>${t}</b><span>${s}</span></li>`).join('')}</ol>
+    <div class="path-top"><h2 id="path-h">${t('path.title')}</h2><span class="num">${done} / 3</span><button type="button" class="path-x" data-pathhide aria-label="${t('path.hide')}"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 3l8 8M11 3l-8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div>
+    <ol class="path-steps">${steps.map(([lbl, s, d], i) => `<li class="${d ? 'ps-ok' : i === cur ? 'ps-cur' : ''}"${i === cur ? ' aria-current="step"' : ''}><i aria-hidden="true">${d ? '<svg width="12" height="12" viewBox="0 0 12 12"><path d="M2.5 6.3l2.3 2.3L9.5 3.8" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>' : i + 1}</i><b>${lbl}</b><span>${s}</span></li>`).join('')}</ol>
     ${cta}</section>`;
 }
 function recentHTML(){
   const r = recentIds(); if (!r.length) return '';
-  return `<section class="recent" aria-labelledby="recent-h"><h2 id="recent-h">ดูล่าสุด</h2><div class="recent-row">${r.map(id => { const s = IPOS[id], q = LIVE.th[s.ticker] || {}; return `<button type="button" data-open="${id}"><b>${s.ticker}</b><span>${esc(s.brand.split(' · ')[0])}</span>${q.l ? `<em class="num">${nf(q.l)} <small class="${q.p < 0 ? 'dn' : q.p > 0 ? 'up' : ''}">${q.p > 0 ? '+' : ''}${nf(q.p)}%</small></em>` : ''}</button>`; }).join('')}</div></section>`;
+  return `<section class="recent" aria-labelledby="recent-h"><h2 id="recent-h">${t('home.recent')}</h2><div class="recent-row">${r.map(id => { const s = IPOS[id], q = LIVE.th[s.ticker] || {}; return `<button type="button" data-open="${id}"><b>${s.ticker}</b><span>${esc(s.brand.split(' · ')[0])}</span>${q.l ? `<em class="num">${nf(q.l)} <small class="${q.p < 0 ? 'dn' : q.p > 0 ? 'up' : ''}">${q.p > 0 ? '+' : ''}${nf(q.p)}%</small></em>` : ''}</button>`; }).join('')}</div></section>`;
 }
 const pxOf = id => (LIVE.th[IPOS[id].ticker] || {}).l || IPOS[id].simPrice;
 const addDays = (iso, n) => new Date(Date.parse(iso) + n * 864e5).toISOString().slice(0, 10);
@@ -123,6 +123,7 @@ function portScreen(){
         <button type="button" data-goto="funds">${ACT_IC.fund}<span>ซื้อกองทุน</span></button>
         <button type="button" data-buygold>${ACT_IC.gold}<span>ออมทอง</span></button>
         <button type="button" data-gotx>${ACT_IC.tx}<span>ธุรกรรม</span></button></div>
+      ${typeof tmEntry === 'function' ? tmEntry() : ''}
       ${due ? `<button type="button" class="duecard" data-gojournal><b>มี ${due} เหตุผลที่ถึงเวลาทบทวน</b><small>ซื้อไปครบ 30 วันแล้ว ลองเช็กว่าเหตุผลยังจริงอยู่ไหม</small>${CHEV}</button>` : ''}
       <h2 class="ash2">แยกตามประเภท</h2>
       <div class="ptlist">${row('cash', 'เงินสด', {v:T.cash, c:T.cash, n:1}, 'เงินจำลองในบัญชี')}${row('stock', 'หุ้น', T.st, T.st.n ? T.st.n + ' ตัว' : 'ซื้อจากการ์ดหุ้น')}${row('fund', 'กองทุน', T.fd, T.fd.n ? T.fd.n + ' กอง' : 'ซื้อจากหน้ากองทุน')}${row('gold', 'ทอง', T.gd, T.gd.n ? nf(p.gold.w, 4) + ' บาททองคำ' : 'ซื้อจากหน้าตลาด > ทอง')}</div>
@@ -293,6 +294,7 @@ function openScreen(){
   return pageTop('เปิดบัญชีหุ้นจริง') + `<div class="openw">
     <div class="card openstat ${ok ? 'ok' : ''}"><img src="${OWL}" alt="" width="44" height="44"><div><b>${ok ? 'ฝึกครบแล้ว พร้อมไปต่อ' : 'ฝึกให้ครบก่อน'}</b>
       <ul class="small"><li class="${n >= 3 ? 'y' : ''}">ซื้อจำลอง ${n}/3 ครั้ง</li><li class="${q ? 'y' : ''}">ผ่านด่านมือใหม่ ${q ? '✓' : ''}</li></ul></div></div>
+    ${typeof parentCard === 'function' ? parentCard() : ''}
     <h3 class="fh">เปิดบัญชีหุ้นจริงต้องมีอะไร</h3>
     <ol class="steps2"><li><b>บัตรประชาชน</b><span>อายุ 20 ปีขึ้นไป ถ้าต่ำกว่านั้นต้องให้ผู้ปกครองยินยอม</span></li><li><b>บัญชีธนาคารชื่อตัวเอง</b><span>ไว้ตัดเงินตอนซื้อ และรับเงินตอนขายหรือได้ปันผล</span></li><li><b>แบบประเมินความเสี่ยง (Suitability Test)</b><span>ตามที่ ก.ล.ต. กำหนด ช่วยบอกว่าการลงทุนแบบไหนเหมาะกับเรา</span></li></ol>
     <p class="small muted" style="margin:0 20px">ขั้นตอนจริงเป็นไปตามที่ <span class="nw">บล.ทรีนีตี้</span> กำหนด · พอร์ตจำลองในแอปไม่ย้ายไปบัญชีจริง</p>

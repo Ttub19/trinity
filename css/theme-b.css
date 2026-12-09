@@ -130,10 +130,6 @@ a{color:var(--ink)}
 /* ---------- buy pages ---------- */
 .whatif .quick,.whybox .quick{margin:10px 0 0}
 .quick button[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
-.wirow{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-top:12px}
-.wirow span{font-size:14px;color:var(--ink-2)}
-.wirow b{font-family:var(--display);font-size:20px;white-space:nowrap}
-.wiloss{text-align:right;color:var(--crit);font-weight:600;font-size:14px}
 .whybox textarea{width:100%;margin-top:10px;padding:12px 14px;border:1px solid var(--line-2);border-radius:14px;background:var(--surface);resize:vertical;font-size:16px;min-height:64px}
 .hintline.bad{color:var(--crit);font-weight:600}
 .riskline{display:grid;gap:2px;background:var(--warn-soft);border-color:transparent}
@@ -487,3 +483,66 @@ a{color:var(--ink)}
 .secfund .sfgrid small{font-size:12px;font-weight:400;color:var(--muted)}
 .secfund .sfnote{font-size:12px;color:var(--muted);margin:10px 0 0;line-height:1.5}
 .secfund .sfwarn{color:var(--warn)}
+
+/* ---------- what-if slider (28-whatif.js) ---------- */
+.whatif{min-width:0}
+.whatif .wiAmt,.whatif .wiLbl{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;font-size:14px;color:var(--ink-2)}
+.whatif .wiAmt input{width:9.5em;max-width:55%;min-width:0;padding:8px 10px;border:1px solid var(--line-2);border-radius:12px;background:var(--surface);color:var(--ink);font-size:16px;text-align:right}
+.whatif .wiLbl output{font-family:var(--display);font-weight:700;font-size:18px;color:var(--ink)}
+.wiRange{display:block;width:100%;margin:8px 0 0;accent-color:var(--ink)}
+.wiScale{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
+.wiOut{margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--track);overflow-wrap:anywhere}
+.wiOut b{font-family:var(--display);font-size:18px}
+.wiOut.dn span{color:var(--crit);font-weight:600}
+.wiOut.up span{color:var(--good);font-weight:600}
+.wiOut.bad b{color:var(--crit);font-size:15px;font-family:inherit}
+
+/* ---------- price chart (29-pricechart.js) ---------- */
+.pcard{min-width:0}
+.pch{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.pcTabs{display:flex;gap:6px;margin:10px 0 6px}
+.pcTabs button{flex:1;min-width:0;padding:6px 4px;border:1px solid var(--line-2);border-radius:999px;background:var(--surface);color:var(--ink);font-size:14px}
+.pcTabs button[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.pchart{display:block;width:100%;height:auto;max-width:100%}
+.pchart path{stroke:var(--slate)}
+.pchart.up path{stroke:var(--good)}
+.pchart.dn path{stroke:var(--crit)}
+.pcax{display:flex;justify-content:space-between;gap:6px;font-size:12px;color:var(--muted)}
+.pcchg{font-weight:700}
+.pcchg.up{color:var(--good)}
+.pcchg.dn{color:var(--crit)}
+.pcmsg{margin:6px 0 0;font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+.pcard .ghostbtn{margin-top:8px;width:100%}
+
+/* ---------- scenario card (30-scenario.js) ---------- */
+.scard{min-width:0}
+.scRow{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
+.scRow b{font-family:var(--display);font-size:16px;white-space:nowrap}
+.scWarn{margin:10px 0 0;padding:8px 10px;border-radius:10px;background:var(--warn-soft);color:var(--ink);font-size:13px;font-weight:600}
+
+/* ---------- TH/EN switch (31-i18n.js) ---------- */
+.langbtn{flex:none;min-width:44px;min-height:32px;padding:4px 10px;border:1px solid var(--line-2);border-radius:999px;background:var(--surface);color:var(--ink);font-size:13px;font-weight:700;margin-left:auto;margin-right:8px}
+.tbr .langbtn,.topbar .langbtn{margin-right:6px}
+.bhead .bbrand,.appbar .bbrand{flex:0 0 auto}
+.bhead .profbtn,.appbar .profbtn{flex:0 1 auto;min-width:0;overflow:hidden}
+@media (max-width:400px){.bhead .wordmark,.appbar .wordmark{font-size:17px}.bhead .profbtn .who b,.appbar .profbtn .who b{font-size:13px}.langbtn{min-width:40px;padding:4px 8px;margin-right:6px}}
+
+/* ===== Gen Z ideas (32-genz.js) ===== */
+.gzBrands,.gzAge{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}
+.gzBrands .chipbtn,.gzAge .chipbtn{border:1px solid var(--line,#ddd);background:var(--surface,#fff);color:inherit;border-radius:999px;padding:6px 12px;font:inherit;font-size:14px;min-height:36px;cursor:pointer}
+.gzBrands .chipbtn[aria-pressed="true"],.gzAge .chipbtn[aria-pressed="true"]{background:var(--brand,#1b5e4a);border-color:var(--brand,#1b5e4a);color:#fff}
+.tour-card .gzBrands{max-height:40vh;overflow:auto}
+.gzBaht .quick button[disabled]{opacity:.45}
+.gzLife{margin:4px 0 0}
+.gzTrend{border-left:4px solid var(--warn,#c77700)}
+.gzTrend.dn{border-left-color:var(--crit,#c0392b)}
+.gzSides{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+.gzSides h4{margin:0 0 4px;font-size:14px}
+.gzSides ul{margin:0;padding-left:18px}
+@media (max-width:360px){.gzSides{grid-template-columns:1fr}}
+.gzParent ol{margin:8px 0;padding-left:20px}
+.gzTm svg.pchart{width:100%;height:auto;display:block;margin:6px 0 10px}
+.gzTm svg.pchart path{fill:none;stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
+.gzTm [data-tmplay]{margin:8px 0}
+.gzTm .neg{color:var(--crit,#c0392b)} .gzTm .pos{color:var(--good,#1b7f4a)}
+.gzTmEntry{margin-top:12px}

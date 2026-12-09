@@ -1,0 +1,18 @@
+const {load, check, done} = require('./_load');
+const c = load(['js/31-i18n.js', 'js/28-whatif.js']);
+const r = c.lossCalc(10000, -20);
+check('10000 at -20% leaves 8000, diff -2000', r && r.left === 8000 && r.diff === -2000);
+check('-100% leaves 0', c.lossCalc(10000, -100).left === 0);
+check('amount 0 is null', c.lossCalc(0, -10) === null);
+check('NaN is null', c.lossCalc(NaN, 5) === null);
+check('-101% is null', c.lossCalc(10000, -101) === null);
+check('negative amount is null', c.lossCalc(-5, -10) === null);
+check('Infinity is null', c.lossCalc(Infinity, -10) === null);
+check('string amount is null', c.lossCalc('100', -10) === null);
+check('+10% gains', c.lossCalc(10000, 10).left === 11000);
+const html = c.whatIfCard({});
+check('card has range -50..50 step 5', /type="range"[^>]*min="-50"[^>]*max="50"[^>]*step="5"/.test(html));
+check('card says not a prediction', html.includes('ไม่ใช่การทำนาย'));
+check('card default amount 10,000', html.includes('10,000'));
+check('parseAmount handles commas and junk', c.wiParse('12,500') === 12500 && c.wiParse('') === null && c.wiParse('abc') === null && c.wiParse('-3') === null && c.wiParse('1e400') === null);
+done();

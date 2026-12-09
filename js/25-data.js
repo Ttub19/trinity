@@ -29,7 +29,7 @@ function isStockMock(sym){
   return false;
 }
 function priceNote(sym){
-  if (sym ? isStockMock(sym) : isMockData()) return 'ราคาจำลองสำหรับเดโม · ไม่ใช่ราคาตลาดจริง';
+  if (sym ? isStockMock(sym) : isMockData()) return t('demo.price');
   return state.mdata.mode === 'local' ? `ข้อมูลจริง SETSMART ณ ${LIVE.asof} · ใช้ภายในทีม` : `ราคา ณ ${LIVE.asof} · จาก Trinity API`;
 }
 function thaiShortDate(iso){
@@ -52,7 +52,7 @@ function updateDemoBar(){
   const el = document.getElementById('demobar'); if (!el) return;
   const local = state.mdata && state.mdata.mode === 'local';
   const tr = state.mdata && state.mdata.mode === 'trinity';
-  el.textContent = local ? 'ข้อมูลจริง SETSMART · ใช้ภายในทีม (เฉพาะหุ้นไทย)' : tr ? 'ข้อมูลตลาดจาก Trinity API' : 'ข้อมูลจำลองสำหรับเดโม · ไม่ใช่ราคาตลาดจริง';
+  el.textContent = local ? 'ข้อมูลจริง SETSMART · ใช้ภายในทีม (เฉพาะหุ้นไทย)' : tr ? 'ข้อมูลตลาดจาก Trinity API' : t('demo.bar');
   el.classList.toggle('is-local', !!local);
 }
 
@@ -103,6 +103,7 @@ function restoreSnapshot(note, mode){
   LIVE.bonds = JSON.parse(JSON.stringify(SNAPSHOT.bonds));
   LIVE.us = JSON.parse(JSON.stringify(SNAPSHOT.us));
   LIVE.usIdx = JSON.parse(JSON.stringify(SNAPSHOT.usIdx));
+  delete LIVE.hist;
   resetSwingChecks();
   syncDemoSimPrices();
   state.mdata = {mode:mode || 'demo', status:note ? 'fallback' : 'ok', note:note || 'ใช้ข้อมูลจำลองสำหรับเดโม (เลขกลมสมมติ)', rejected:state.mdata.rejected || [], at:Date.now()};
@@ -208,6 +209,9 @@ function applyLocalCsv(text){
     }
   });
 
+  /* daily closes for the price chart (29-pricechart.js), stock cards only */
+  LIVE.hist = {};
+  Object.values(IPOS).forEach(s => { const arr = bySym[s.ticker]; if (arr && arr.length) LIVE.hist[s.ticker] = arr.filter(x => x.close > 0).map(x => ({d:x.d, v:x.close})); });
   LIVE.asof = asof;
   syncDemoSimPrices();
   state.mdata = {mode:'local', status:'ok', note:`ใช้ข้อมูลจริง SETSMART ในเครื่อง (${updated} หุ้น · ขาด MAJOR ที่อยู่นอก SET100 · ณ ${asof})`, rejected:[], at:Date.now()};
