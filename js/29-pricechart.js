@@ -47,6 +47,7 @@ function fundState(id){
   if (!d && !has) return {series:[]};
   if (!d || d.loading) return {loading:true};
   if (d.error) return {error:true};
+  if (d.navPending && !(d.navSeries && d.navSeries.length)) return {pending:true};
   return {series:(d.navSeries || []).filter(x => x && x[1] > 0).map(([dd, v]) => ({d:dd, v})), src:t('pc.srcSec')};
 }
 const pcMoney = n => Number(n).toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:n < 100 ? 4 : 2});
@@ -56,6 +57,7 @@ function pcBody(kind, id){
   const tabs = `<div class="pcTabs" role="group" aria-label="${t('pc.range')}">${[['1M', t('pc.1M')], ['6M', t('pc.6M')], ['1Y', t('pc.1Y')]].map(([k, l]) => `<button type="button" data-pcr="${k}" aria-pressed="${k === range}">${l}</button>`).join('')}</div>`;
   const st = kind === 'fund' ? fundState(id) : stockSeries(id);
   if (st.loading) return head + '</div>' + tabs + `<p class="pcmsg">${t('pc.loading')}</p>`;
+  if (st.pending) return head + '</div>' + tabs + `<p class="pcmsg">${t('pc.pending')}</p>`;
   if (st.error) return head + '</div>' + tabs + `<p class="pcmsg">${t('pc.error')}</p><button type="button" class="ghostbtn" data-pcretry>${t('pc.retry')}</button>`;
   const pts = sliceRange(st.series, range);
   const chip = st.mock ? `<span class="chip sim">${t('pc.mock')}</span>` : '';

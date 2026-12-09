@@ -23,6 +23,6 @@ function scenarioCard(){
 }
 
 /* questions that ask what will happen to a price or a return are answered by rule, never by the AI */
-const FORECAST_Q = /(?:จะ|น่าจะ)\s?(?:ขึ้น|ลง(?!ทุน)|ได้กำไร|ขาดทุน|ไปถึง|แตะ)|ปีหน้า.{0,20}(?:ขึ้น|ลง(?!ทุน)|ได้|เท่าไร|กี่)|ผลตอบแทน.{0,20}(?:จะ|ปีหน้า|อนาคต)|(?:จะ)?ได้(?:ผลตอบแทน|กำไร)?กี่\s?(?:%|เปอร์เซ็นต์)|ทำนาย|พยากรณ์|คาดการณ์|forecast|predict|will .{0,20}(?:go up|go down|rise|fall)/i;
+const FORECAST_Q = /(?:จะ|น่าจะ)\s?(?:ขึ้น(?!อยู่)|ลง(?!ทุน)|ไปถึง|แตะ)|(?:จะ|น่าจะ)\s?(?:ได้กำไร|ขาดทุน)\s?(?:ไหม|มั้ย|หรือเปล่า|เท่าไร|กี่)|ปีหน้า.{0,20}(?:ขึ้น(?!อยู่)|ลง(?!ทุน)|ราคา|ผลตอบแทน)|ผลตอบแทน(?!ย้อนหลัง).{0,20}(?:ปีหน้า|อนาคต|จะได้)|(?:จะ)?ได้(?:ผลตอบแทน|กำไร)?\s?กี่\s?(?:%|เปอร์เซ็นต์)|ทำนาย|พยากรณ์|คาดการณ์|\b(?:predict|forecast)\b|will .{0,20}(?:go up|go down|rise|fall)/i;
 function isForecastQ(q){ return FORECAST_Q.test(String(q || '')); }
 function forecastMsg(){ return t('ai.forecast'); }

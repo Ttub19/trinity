@@ -51,7 +51,7 @@ th:{
   'wi.down':'ลด', 'wi.up':'เพิ่ม', 'wi.needNum':'กรอกจำนวนเงินเป็นตัวเลขมากกว่า 0',
   'wi.note':'ตัวอย่างคำนวณ ไม่ใช่การทำนาย ราคาจริงอาจลงมากกว่านี้ และไม่รวมค่าธรรมเนียม',
   'pc.title':'กราฟราคาย้อนหลัง', 'pc.titleFund':'กราฟ NAV ย้อนหลัง', 'pc.range':'ช่วงเวลา', 'pc.1M':'1 เดือน', 'pc.6M':'6 เดือน', 'pc.1Y':'1 ปี',
-  'pc.loading':'กำลังโหลด NAV จาก ก.ล.ต.…', 'pc.error':'ตอนนี้โหลดข้อมูลไม่ได้', 'pc.retry':'ลองใหม่', 'pc.mock':'ข้อมูลจำลอง',
+  'pc.loading':'กำลังโหลด NAV จาก ก.ล.ต.…', 'pc.error':'ตอนนี้โหลดข้อมูลไม่ได้', 'pc.retry':'ลองใหม่', 'pc.pending':'ยังอ่านประวัติ NAV ไม่ครบ เปิดหน้านี้อีกครั้งภายหลัง', 'pc.mock':'ข้อมูลจำลอง',
   'pc.notEnough':'ข้อมูลยังไม่พอสำหรับวาดกราฟช่วงนี้ (เช่น กองเพิ่งเปิด)', 'pc.aria':'กราฟช่วง', 'pc.lohi':'ต่ำสุด', 'pc.hi':'สูงสุด',
   'pc.past':'ราคาในอดีตไม่ได้บอกราคาในอนาคต', 'pc.src':'ที่มา', 'pc.srcMock':'ข้อมูลจำลองสำหรับเดโม ไม่ใช่ราคาตลาดจริง',
   'pc.srcSet':'ราคาปิดรายวัน SETSMART ในเครื่อง · ใช้ภายในทีม', 'pc.srcSec':'NAV ต่อหน่วยจาก SEC Open Data (ก.ล.ต.)',
@@ -109,7 +109,7 @@ en:{
   'wi.down':'down', 'wi.up':'up', 'wi.needNum':'Enter an amount, a number above 0',
   'wi.note':'A worked example, not a prediction. Real prices can fall further than this. Fees not included.',
   'pc.title':'Past price chart', 'pc.titleFund':'Past NAV chart', 'pc.range':'Time range', 'pc.1M':'1 month', 'pc.6M':'6 months', 'pc.1Y':'1 year',
-  'pc.loading':'Loading NAV from the SEC…', 'pc.error':'Could not load the data right now', 'pc.retry':'Try again', 'pc.mock':'Demo data',
+  'pc.loading':'Loading NAV from the SEC…', 'pc.error':'Could not load the data right now', 'pc.retry':'Try again', 'pc.pending':'Still reading the NAV history. Open this page again later.', 'pc.mock':'Demo data',
   'pc.notEnough':'Not enough data to draw this range yet (for example, a new fund)', 'pc.aria':'Chart for', 'pc.lohi':'Low', 'pc.hi':'High',
   'pc.past':'Past prices do not tell future prices', 'pc.src':'Source', 'pc.srcMock':'Demo data, not real market prices',
   'pc.srcSet':'Daily SETSMART closes on this computer · team use only', 'pc.srcSec':'NAV per unit from SEC Open Data (Thailand SEC)',
@@ -139,6 +139,11 @@ function setLang(lang){
   if (lang !== 'th' && lang !== 'en') return;
   LANG = lang;
   try { localStorage.setItem('trinity.lang', lang); } catch(e){}
+  /* keep what the user typed on home (search + category) across the rebuild */
+  if (typeof document !== 'undefined' && document.getElementById && typeof state === 'object'){
+    const f = document.getElementById('find'), c = document.querySelector && document.querySelector('[data-cat-btn][aria-pressed="true"]');
+    if (f) state.langKeep = {find:f.value, cat:c ? c.dataset.catBtn : 'all'};
+  }
   i18nStatic();
   if (typeof rerender === 'function') rerender(true);
 }

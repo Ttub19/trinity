@@ -32,4 +32,10 @@ check('fund error shows retry button', c.priceChartCard('fund', 'f2').includes('
 c.SECF.f3 = {navSeries:[['2026-10-01', 10], ['2026-10-02', 10.5], ['2026-11-01', 11]]};
 const f3 = c.priceChartCard('fund', 'f3');
 check('fund with series draws path, no mock label', /<path d="M/.test(f3) && !f3.includes('ข้อมูลจำลอง'));
+c.SECF.f4 = {nav:10, navPending:true};
+const f4 = c.priceChartCard('fund', 'f4');
+check('fund still reading history says so, not "new fund"', f4.includes('ยังอ่านประวัติ') && !f4.includes('กองเพิ่งเปิด'));
+const tr = load(['js/31-i18n.js', 'js/29-pricechart.js'], {isStockMock:() => false, LIVE:{th:{CPALL:{l:50}}}, SECF:{}, SEC_PROJ:{}, state:{mdata:{mode:'trinity'}}});
+const trh = tr.priceChartCard('stock', 'CPALL');
+check('trinity mode without history does not claim SETSMART source', !trh.includes('SETSMART'));
 done();

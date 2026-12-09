@@ -15,4 +15,8 @@ check('card shows 12,762.82', h.includes('12,762.82'));
 check('forecast question detected', c.isForecastQ('หุ้น CPALL ปีหน้าจะขึ้นไหม') && c.isForecastQ('กองนี้ผลตอบแทนปีหน้าเท่าไร') && c.isForecastQ('ช่วยทำนายราคาหน่อย'));
 check('normal question not forecast', !c.isForecastQ('บริษัทนี้หาเงินจากไหน') && !c.isForecastQ('ปันผลปีที่แล้วเท่าไร') && !c.isForecastQ('ถ้าจะลงทุน 1000 บาท ซื้อได้กี่หุ้น'));
 check('forecast answer refuses and points to scenario card', /ไม่มีใครรู้|ไม่ทำนาย/.test(c.forecastMsg()) && c.forecastMsg().includes('สถานการณ์จำลอง'));
+['ราคาจะขึ้นอยู่กับอะไร', 'บริษัทนี้จะได้กำไรจากธุรกิจไหน', 'ผลตอบแทนย้อนหลังจะดูตรงไหน', 'ปีหน้าบริษัทได้ปันผลกี่บาท', 'what is predicted revenue'].forEach(q =>
+  check('fact question not forecast: ' + q, !c.isForecastQ(q)));
+['หุ้นนี้จะขึ้นไหม', 'ปีหน้าราคาจะลงไหม', 'ถือ 5 ปีจะได้กำไรไหม', 'จะได้ผลตอบแทนกี่ %', 'will CPALL go up next year?', 'predict the price'].forEach(q =>
+  check('forecast question caught: ' + q, c.isForecastQ(q)));
 done();

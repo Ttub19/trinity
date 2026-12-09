@@ -80,6 +80,12 @@ function bind(){
       }
     };
     find.addEventListener('input', filter);
+    if (state.langKeep){ /* language switch: put back the search and category */
+      const k = state.langKeep; delete state.langKeep;
+      find.value = k.find || ''; cat = k.cat || 'all';
+      app.querySelectorAll('[data-cat-btn]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.catBtn === cat)));
+      filter();
+    }
     app.querySelectorAll('[data-cat-btn]').forEach(b => b.addEventListener('click', () => {
       cat = b.dataset.catBtn;
       app.querySelectorAll('[data-cat-btn]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
