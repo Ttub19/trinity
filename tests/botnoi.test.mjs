@@ -22,10 +22,10 @@ const ask = (text, e = env) => worker.fetch(new Request('https://w.example/tts',
 
 let r = await ask('สวัสดีครับ น้องฮูกเอง');
 check('Botnoi answers with mp3', r.status === 200 && r.headers.get('Content-Type') === 'audio/mpeg' && r.headers.get('X-TTS-Engine') === 'botnoi');
-const b = calls.find(c => c.url.includes('generate_audio_v2'));
+const b = calls.find(c => c.url.includes('generate_audio_v4'));
 check('key sent in botnoi-token header (server side only)', b && b.init.headers['botnoi-token'] === 'test-token');
 const body = JSON.parse(b.init.body);
-check('request: Thai, mp3, default speaker 64, speed 1', body.language === 'th' && body.type_media === 'mp3' && body.speaker === '64' && body.speed === 1 && body.save_file === 'True');
+check('request: V4, Thai, mp3, default speaker 7 (Alan), volume 100%', body.language === 'th' && body.type_media === 'mp3' && body.speaker === '7' && body.speed === 1 && body.volume === 100 && body.save_file === 'true');
 check('audio bytes passed through', (await r.arrayBuffer()).byteLength === 6);
 
 calls = [];
@@ -49,6 +49,11 @@ check('over 400 chars refused', r.status === 413);
 r = await ask('ใช้ Gemini', {GEMINI_API_KEY:'g', ALLOWED_ORIGINS:'https://ttub19.github.io'});
 check('no Botnoi token → Gemini as before', r.status === 200 && r.headers.get('Content-Type') === 'audio/wav');
 r = await ask('ตั้งเสียงเอง', {...env, BOTNOI_SPEAKER:'8', BOTNOI_SPEED:'5'});
-const b2 = JSON.parse(calls.filter(c => c.url.includes('generate_audio_v2')).pop().init.body);
+const b2 = JSON.parse(calls.filter(c => c.url.includes('generate_audio_v4')).pop().init.body);
 check('speaker and speed from settings (speed capped at 2)', b2.speaker === '8' && b2.speed === 2);
+calls = [];
+r = await ask('ใช้เสียงรุ่น V2', {...env, BOTNOI_VERSION:'v2'});
+const b3 = calls.find(c => c.url.includes('generate_audio_v2'));
+const v2 = b3 && JSON.parse(b3.init.body);
+check('BOTNOI_VERSION v2 → V2 route, default speaker 64, volume 1', r.status === 200 && v2 && v2.speaker === '64' && v2.volume === 1 && v2.save_file === 'True');
 console.log(fails ? fails + ' failed' : 'all passed'); process.exit(fails ? 1 : 0);

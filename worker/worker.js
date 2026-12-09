@@ -8,8 +8,9 @@
 //   TTS_VOICE        (var)     optional, default "Achird" (friendly; others: Puck, Charon, Kore, Zephyr ...)
 //   BOTNOI_TOKEN     (secret)  optional: Botnoi Voice API key (https://voice.botnoi.ai/developer/api). When set, /tts uses
 //                              Botnoi's Thai voices first and falls back to Gemini if Botnoi is out of points or busy
-//   BOTNOI_SPEAKER   (var)     optional, default "64" (Teddy V2: gentle young male, fits "น้องฮูก"). Others: 13 Neo, 37 Nick, 4 Smoke, 76 tee,
-//                              8 Ava, 32 Aunty Grace, 65 Ngam (female). Full list: GET https://api-voice.botnoi.ai/openapi/v1/get_speaker_data_v2
+//   BOTNOI_VERSION   (var)     optional, default "v4" (newest voices). "v2" uses the V2 voice list instead
+//   BOTNOI_SPEAKER   (var)     optional. Default for v4: "7" (Alan: young male, storyteller / news, lively).
+//                              Default for v2: "64" (Teddy). Voice IDs differ between versions: see https://voice.botnoi.ai
 //   BOTNOI_SPEED     (var)     optional, default "1" (0.5 to 2.0)
 //   SEC_API_KEY      (secret)  optional: SEC Open Data (ก.ล.ต.) subscription key, used only by the /sec route
 //   ALLOWED_ORIGINS  (var)     comma-separated, e.g. "https://ttub19.github.io,http://localhost:5500"
@@ -125,21 +126,24 @@ async function tts(request, env, cors, ctx) {
   return new Response(wav(pcm, 24000), { status: 200, headers: { ...cors, 'Content-Type': 'audio/wav', 'Cache-Control': 'public, max-age=86400' } });
 }
 
-// Botnoi Voice (Thai company, natural Thai voices). Calls V2, which answers with a link to an mp3; the Worker downloads
+// Botnoi Voice (Thai company, natural Thai voices). Calls V4 (or V2), which answers with a link to an mp3; the Worker downloads
 // it and sends the audio itself, so the page never needs the key or a second request. Each line is kept in the
 // Cloudflare cache for 30 days, so replaying a clip does not spend Botnoi points again. Returns null on any problem
 // (no points: 404, busy: 429, engine error: 5xx), and the caller falls back to Gemini.
 async function botnoiTTS(text, env, ctx) {
-  const speaker = String(env.BOTNOI_SPEAKER || '64'), speed = Math.min(2, Math.max(0.5, Number(env.BOTNOI_SPEED) || 1));
-  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(speaker + '|' + speed + '|' + text));
+  const v4 = String(env.BOTNOI_VERSION || 'v4').toLowerCase() !== 'v2';
+  const speaker = String(env.BOTNOI_SPEAKER || (v4 ? '7' : '64')), speed = Math.min(2, Math.max(0.5, Number(env.BOTNOI_SPEED) || 1));
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode((v4 ? 'v4' : 'v2') + '|' + speaker + '|' + speed + '|' + text));
   const key = new Request('https://tts-cache.invalid/botnoi/' + [...new Uint8Array(digest)].map(b => b.toString(16).padStart(2, '0')).join(''));
   const cache = typeof caches !== 'undefined' ? caches.default : null;
   if (cache) { const hit = await cache.match(key); if (hit) return { body: await hit.arrayBuffer(), type: hit.headers.get('Content-Type') || 'audio/mpeg' }; }
   try {
-    const res = await fetch('https://api-voice.botnoi.ai/openapi/v1/generate_audio_v2', {
+    // V4: volume is a percent and save_file is lower case; V2: volume is a multiplier and save_file "True"
+    const res = await fetch('https://api-voice.botnoi.ai/openapi/v1/' + (v4 ? 'generate_audio_v4' : 'generate_audio_v2'), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'botnoi-token': env.BOTNOI_TOKEN },
-      body: JSON.stringify({ text, speaker, volume: 1, speed, type_media: 'mp3', save_file: 'True', language: 'th' })
+      body: JSON.stringify(v4 ? { text, speaker, volume: 100, speed, type_media: 'mp3', save_file: 'true', language: 'th' }
+                              : { text, speaker, volume: 1, speed, type_media: 'mp3', save_file: 'True', language: 'th' })
     });
     if (!res.ok) return null;
     const data = await res.json();
