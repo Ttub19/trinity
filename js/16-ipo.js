@@ -53,6 +53,9 @@ function summary(ipo){
   const n = foundCount(ipo), v = Object.values(ipo.checks), nc = v.filter(x => x === 'crit').length, na = v.filter(x => x === 'na').length;
   return `
     ${anaCard(ipo)}
+    ${typeof priceChartCard === 'function' ? priceChartCard('stock', ipo.ticker) : ''}
+    ${typeof whatIfCard === 'function' ? whatIfCard({}) : ''}
+    ${typeof scenarioCard === 'function' ? scenarioCard() : ''}
     ${ipo.after ? `<div class="card outcome"><h3>หลังเข้าตลาดจริง</h3><p class="small muted" style="margin:2px 0 0">การ์ดใช้เฉพาะข้อมูลก่อนวันจอง ${ipo.when.replace('จอง ', '')} ส่วนนี้คือสิ่งที่เกิดขึ้นจริง</p><ul class="timeline">${ipo.after.map(a => `<li>${esc(a.text)} <a class="small" href="${SRC[a.src].url}">${SRC[a.src].outlet}</a></li>`).join('')}</ul></div>` : ''}
     ${fold('sec-what', 'บริษัทนี้ทำอะไร', '', `<div class="card about"><p>${esc(ipo.what)}</p>
       <ul class="money">${ipo.how.map(([a, b]) => `<li><i></i><b>${esc(a)}</b><span>${esc(b)}</span></li>`).join('')}</ul></div>`)}

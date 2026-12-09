@@ -49,10 +49,8 @@ function buyScreen(ipo){
         <div class="budget" id="budget" role="img"><i></i></div>
         <p class="hintline" id="budgetnote"></p>
       </div>
-      <div class="card whatif"><b>ถ้าราคาลง เงินก้อนนี้จะเหลือเท่าไหร่</b>
-        <div class="quick" role="group" aria-label="เลือกว่าราคาลงกี่เปอร์เซ็นต์">${[10, 20, 30].map(p => `<button type="button" data-wi="${p}" aria-pressed="${(state.wi || 20) === p}">ลง ${p}%</button>`).join('')}${ipo.low52 ? `<button type="button" data-wi="low" aria-pressed="${state.wi === 'low'}">ต่ำสุดรอบปี</button>` : ''}</div>
-        <div class="wirow"><span id="wilabel"></span><b class="num" id="wival"></b></div><div class="wiloss num" id="wiloss"></div>
-        <p class="hintline">คิดจากราคา × จำนวนหุ้น ไม่รวมค่าธรรมเนียม${ipo.low52 ? ` · ราคาต่ำสุดรอบปีที่การ์ดอ้างอิงคือ ${nf(ipo.low52)} บาท` : ''} ตัวเลขนี้ไม่ใช่การคาดการณ์ว่าราคาจะลง</p></div>
+      ${typeof whatIfCard === 'function' ? whatIfCard({amount:t.gross, fixed:true}) : ''}
+      ${ipo.low52 ? `<p class="hintline" style="margin:-4px 4px 0">ราคาต่ำสุดรอบปีที่การ์ดอ้างอิงคือ ${nf(ipo.low52)} บาท</p>` : ''}
       ${whyBox(' ' + ipo.ticker)}
       <label class="ack"><input type="checkbox" id="ack" ${state.ack ? 'checked' : ''}><span>ฉันอ่านเรื่องที่ควรรู้ของ ${ipo.ticker} แล้ว และเข้าใจว่าราคาหุ้นขึ้นลงได้ อาจขาดทุนได้</span></label>
       <button class="btn confirm" type="button" id="confirmbuy" disabled>ส่งคำสั่งซื้อจำลอง</button>
@@ -77,10 +75,7 @@ function bindBuy(){
     document.getElementById('oddlot').textContent = q < 100 ? 'ซื้อต่ำกว่า 100 หุ้นจะเป็นหุ้นเศษ (odd lot) ซึ่งซื้อขายแยกกระดาน' : 'ครบ 100 หุ้นขึ้นไป ซื้อขายในกระดานปกติ';
     const short = !balanceOK(t.total);
     if (short) document.getElementById('budgetnote').textContent = shortMsg(t.total) + ' เติมเงินได้ที่หน้าโปรไฟล์';
-    const wi = state.wi || 20, after = wi === 'low' ? q * ipo.low52 : t.gross * (1 - wi / 100);
-    document.getElementById('wilabel').textContent = wi === 'low' ? `ถ้าลงไปเท่าราคาต่ำสุดรอบปี (${nf(ipo.low52)}) เหลือ` : `ถ้าราคาลง ${wi}% เหลือ`;
-    document.getElementById('wival').textContent = nf(after) + ' บาท';
-    document.getElementById('wiloss').textContent = 'หายไป ' + nf(t.gross - after) + ' บาท';
+    if (typeof wiSetAmount === 'function') wiSetAmount(t.gross);
     btn.disabled = !(ack.checked && q >= 1) || short;
   };
   const setQ = n => { state.qty = Math.max(1, Math.min(100000, Math.floor(n) || 1)); input.value = state.qty; paintTotals(); };
@@ -94,7 +89,6 @@ function bindBuy(){
     recordBuy({t:'stock', id:ipo.id, name:ipo.ticker, q:state.qty, unitLabel:'หุ้น', amt:Math.round(t.total * 100) / 100, why:document.getElementById('why').value});
     state.done = true; rerender(); });
   bindWhy(app);
-  app.querySelectorAll('[data-wi]').forEach(b => b.addEventListener('click', () => { state.wi = b.dataset.wi === 'low' ? 'low' : +b.dataset.wi; app.querySelectorAll('[data-wi]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); paintTotals(); }));
   paintTotals();
 }
 
