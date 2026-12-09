@@ -3,7 +3,7 @@ function ring(ipo, size){
   const r = size * 0.38, c = size / 2, C = 2 * Math.PI * r, seg = C / 6, gap = size > 60 ? 6 : 4;
   const col = {crit:'var(--crit)', warn:'var(--warn-fill)', ok:'var(--good)', na:'var(--na)'};
   const found = CHECKS.filter(k => ['crit','warn'].includes(ipo.checks[k.key])).length;
-  let s = `<svg class="ring" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" role="img" aria-label="มี ${found} เรื่องต้องระวัง จาก 6 เรื่องที่ตรวจ">`;
+  let s = `<svg class="ring" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" role="img" aria-label="${t('pz.ringAria', {n:found})}">`;
   CHECKS.forEach((k, i) => {
     s += `<circle cx="${c}" cy="${c}" r="${r}" fill="none" stroke="${col[ipo.checks[k.key]]}" stroke-width="${size * 0.11}" stroke-dasharray="${seg - gap} ${C - seg + gap}" stroke-dashoffset="${-i * seg}" transform="rotate(-90 ${c} ${c})" stroke-linecap="butt"/>`;
   });
@@ -13,7 +13,7 @@ function ring(ipo, size){
 function foundCount(ipo){ return CHECKS.filter(k => ['crit','warn'].includes(ipo.checks[k.key])).length; }
 function levelChip(ipo){
   const n = foundCount(ipo), crit = Object.values(ipo.checks).includes('crit');
-  return `<span class="chip ${n === 0 ? 'c-good' : crit ? 'c-crit' : 'c-warn'}">${n ? 'พบ ' + n + ' สัญญาณ' : 'ยังไม่เจอเรื่องต้องระวัง'}</span>`;
+  return `<span class="chip ${n === 0 ? 'c-good' : crit ? 'c-crit' : 'c-warn'}">${n ? t('pz.signals', {n}) : t('sgn.okLong')}</span>`;
 }
 
 function bars(ipo){
@@ -21,7 +21,7 @@ function bars(ipo){
   if (f.kind === 'quarters'){
     const vals = f.profit, max = Math.max(...vals), min = Math.min(...vals, 0), span = max - min, h = 130, top = 26;
     const base = top + h * (max / span), colW = (W - 10) / vals.length;
-    let s = `<svg class="bars" viewBox="0 0 ${W} 200" width="100%" role="img" aria-label="กำไรสุทธิรายไตรมาสของ ${ipo.ticker}">`;
+    let s = `<svg class="bars" viewBox="0 0 ${W} 200" width="100%" role="img" aria-label="${t('pz.barsQ', {tk:ipo.ticker})}">`;
     s += `<defs><pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" stroke="var(--muted)" stroke-width="2"/></pattern></defs>`;
     s += `<line x1="0" x2="${W}" y1="${base}" y2="${base}" stroke="var(--line)"/>`;
     vals.forEach((v, i) => {
@@ -43,8 +43,8 @@ function bars(ipo){
     });
     return o;
   };
-  let s = `<svg class="bars" viewBox="0 0 ${W} 220" width="100%" role="img" aria-label="รายได้และกำไรสุทธิ 5 ปีของ ${ipo.ticker}">`;
-  s += row(f.revenue, 18, 60, 'รายได้', false) + row(f.profit, 112, 60, 'กำไรสุทธิ', true);
+  let s = `<svg class="bars" viewBox="0 0 ${W} 220" width="100%" role="img" aria-label="${t('pz.bars5', {tk:ipo.ticker})}">`;
+  s += row(f.revenue, 18, 60, t('pz.revenue'), false) + row(f.profit, 112, 60, t('pz.profit'), true);
   const colW = (W - 60) / f.labels.length;
   f.labels.forEach((l, i) => { s += `<text x="${60 + i * colW + colW / 2}" y="214" font-size="11" text-anchor="middle">${l}</text>`; });
   return s + '</svg>';
@@ -54,10 +54,10 @@ function bars(ipo){
 /* ================= shared pieces: rows, header, wallet ================= */
 const TRI = {up:'<svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M5 1.5L9 8H1z" fill="currentColor"/></svg>', down:'<svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M5 8.5L1 2h8z" fill="currentColor"/></svg>', flat:'<svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 5h7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>'};
 const CHEV = '<svg class="chev" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M5 2.5L9.5 7 5 11.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-const flag = k => '' && `<i class="flag ${k.toLowerCase()}" role="img" aria-label="${k === 'TH' ? 'ไทย' : 'สหรัฐฯ'}"></i>`;
+const flag = k => '' && `<i class="flag ${k.toLowerCase()}" role="img" aria-label="${k === 'TH' ? t('pz.flagTH') : t('pz.flagUS')}"></i>`;
 function chgHTML(p){
   const k = p > 0.004 ? 'up' : p < -0.004 ? 'down' : 'flat';
-  return `<span class="chg ${k}" aria-label="${k === 'up' ? 'เพิ่มขึ้น' : k === 'down' ? 'ลดลง' : 'ไม่เปลี่ยน'} ${nf(Math.abs(p))} เปอร์เซ็นต์">${TRI[k]}<span class="num">${nf(Math.abs(p))} %</span></span>`;
+  return `<span class="chg ${k}" aria-label="${t('pz.chg.' + k, {p:nf(Math.abs(p))})}">${TRI[k]}<span class="num">${nf(Math.abs(p))} %</span></span>`;
 }
 /* one row of the market-style list: ticker + flag/subtitle | change | price | chevron */
 /* a Thai quote: the full snapshot row, or the short one from today's movers lists (price, %, value only) */
@@ -75,7 +75,7 @@ function qrow({sym, mkt, sub, sub2, p, last, cur, open, badge, pre, sim}){
   const body = `
     <span class="sr-id"><b>${pre || ''}${esc(sym)}${badge || ''}</b><span class="sub">${flag(mkt)}<em>${esc(sub || mkt)}</em></span>${sub2 ? `<span class="sub2 num">${esc(sub2)}</span>` : ''}</span>
     ${chgHTML(p)}
-    <span class="sr-px"><b class="num">${nf(last)}</b> <small>${cur}</small>${(sim !== undefined ? sim : (typeof isStockMock === 'function' ? (mkt === 'US' ? isMockData() : isStockMock(sym)) : true)) ? '<span class="simpx">จำลอง</span>' : ''}</span>
+    <span class="sr-px"><b class="num">${nf(last)}</b> <small>${cur}</small>${(sim !== undefined ? sim : (typeof isStockMock === 'function' ? (mkt === 'US' ? isMockData() : isStockMock(sym)) : true)) ? `<span class="simpx">${t('pz.sim')}</span>` : ''}</span>
     ${open ? CHEV : '<span></span>'}`;
   if (open) return `<button type="button" class="srow" data-open="${open}" data-find="${esc((sym + ' ' + (sub || '')).toLowerCase())}">${body}</button>`;
   /* no Trinity card yet: still tappable, opens a plain quote page */
@@ -92,16 +92,27 @@ function stockRow(id){
   const html = q ? qrow({sym:s.ticker, mkt:'TH', sub, p:q.p, last:q.l, cur:'THB', open:id, badge, sim}) : qrow({sym:s.ticker, mkt:'TH', sub, p:0, last:s.simPrice, cur:'THB', open:id, badge, sim:true});
   return html.replace('class="srow"', `class="srow" data-cat="${s.cat}"`);
 }
+/* fund dates and status in the chosen language (fmtD / fmtP / fundStatus in 09 stay Thai for other callers) */
+const EN_M = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const fmtDL = iso => LANG === 'en' ? `${+iso.slice(8, 10)} ${EN_M[+iso.slice(5, 7) - 1]} ${iso.slice(0, 4)}` : fmtD(iso);
+function fmtPL(f){
+  if (LANG !== 'en') return fmtP(f);
+  const a = f.from, b = f.to;
+  return a.slice(0, 7) === b.slice(0, 7) ? `${+a.slice(8, 10)} – ${fmtDL(b)}` : `${+a.slice(8, 10)} ${EN_M[+a.slice(5, 7) - 1]} – ${fmtDL(b)}`;
+}
+function fundLabel(st, f){
+  return st.s === 'soon' ? t('pz.fSoon', {d:fmtDL(f.from)}) : st.s === 'closed' ? t('pz.fClosed') : st.left === 0 ? t('pz.fToday') : t('pz.fLeftLong', {n:st.left});
+}
 function fundShort(f){
   const st = fundStatus(f); if (!st) return '';
-  return st.s === 'closed' ? 'ปิดขายแล้ว' : st.s === 'soon' ? 'เปิด ' + fmtD(f.from) : st.left === 0 ? 'ปิดขายวันนี้' : 'ปิดใน ' + st.left + ' วัน';
+  return st.s === 'closed' ? t('pz.fClosed') : st.s === 'soon' ? t('pz.fOpens', {d:fmtDL(f.from)}) : st.left === 0 ? t('pz.fToday') : t('pz.fLeft', {n:st.left});
 }
 function fundRow(id){
   const f = FUNDS[id], st = fundStatus(f);
-  const right = f.type === 'general' ? `<b>${f.kind === 'ETF' ? 'ETF' : 'กองดัชนี'}</b><small>ตาม ${f.index}</small>` : `<span class="chip ${st.cls}">${fundShort(f)}</span><small>${f.min ? 'ขั้นต่ำ ' + f.min.toLocaleString('en-US') : f.term || ''}</small>`;
+  const right = f.type === 'general' ? `<b>${f.kind === 'ETF' ? 'ETF' : t('pz.indexFund')}</b><small>${t('pz.tracks', {ix:f.index})}</small>` : `<span class="chip ${st.cls}">${fundShort(f)}</span><small>${f.min ? t('pz.min', {n:f.min.toLocaleString('en-US')}) : f.term || ''}</small>`;
   return `<div class="srow-wrap"><button type="button" class="srow fr" data-fund="${id}" data-find="${esc((f.code + ' ' + f.name).toLowerCase())}">
     <span class="sr-id"><b>${f.code}</b><span class="sub"><em>${esc(f.type === 'general' ? f.amc.replace('บลจ.', '') + ' · ' + f.name.replace(/^กองทุนเปิด\s*/, '') : f.tag)}</em></span></span>
-    <span class="rk"><small>เสี่ยง</small><b class="num">${f.risk || '–'}</b></span>
+    <span class="rk"><small>${t('pz.risk')}</small><b class="num">${f.risk || '–'}</b></span>
     <span class="fr-r">${right}</span>
   </button>${starBtn(id)}</div>`;
 }
@@ -109,7 +120,7 @@ function appbar(){
   const w = walletState();
   return `<header class="appbar">
     <span class="bbrand"><img src="${MARK}" alt="" width="30" height="30"><b class="wordmark">Trinity 2.0</b></span>
-    <button class="profbtn" type="button" data-profile aria-label="เปิดโปรไฟล์ เติมเงิน และตั้งค่า เงินพร้อมลงทุน ${nf(w.bal)} บาท">
+    <button class="profbtn" type="button" data-profile aria-label="${t('home.profile', {bal:nf(w.bal)})}">
       <span class="av" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 22 22"><circle cx="11" cy="7.5" r="3.6" fill="currentColor"/><path d="M3.8 19c.6-4 3.5-6 7.2-6s6.6 2 7.2 6" fill="currentColor"/></svg></span>
       <span class="who"><b class="num">฿${nf(w.bal)}</b></span>
     </button>

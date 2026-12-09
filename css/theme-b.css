@@ -546,3 +546,14 @@ a{color:var(--ink)}
 .gzTm [data-tmplay]{margin:8px 0}
 .gzTm .neg{color:var(--crit,#c0392b)} .gzTm .pos{color:var(--good,#1b7f4a)}
 .gzTmEntry{margin-top:12px}
+
+/* ===== auto-save (33-autosave.js) ===== */
+.asHead{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.asCard .asAmt{width:100%;box-sizing:border-box;font:inherit;font-size:18px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);margin:4px 0 8px}
+.asCard .themeseg{margin:10px 0}
+.asCard .asDay{display:flex;align-items:center;gap:8px;margin:0 0 6px}
+.asCard select{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink)}
+.asCard #as-msg.bad{color:var(--crit)}
+.asPlan .asBtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.asCheer{margin:8px 0 0;padding:8px 10px;border-radius:10px;background:var(--good-soft);color:var(--good);font-weight:600;font-size:14px}
+.asEntry{margin-top:12px}

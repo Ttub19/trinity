@@ -1,5 +1,5 @@
 const {load, check, done} = require('./_load');
-const c = load(['js/31-i18n.js'], {rerender:() => { c.rerendered = (c.rerendered || 0) + 1; }});
+const c = load(['js/31-i18n.js', 'js/i18n-ai.js'], {rerender:() => { c.rerendered = (c.rerendered || 0) + 1; }});
 const th = c.I18N.th, en = c.I18N.en;
 const missing = Object.keys(en).filter(k => !(k in th));
 check('every en key exists in th ' + missing.join(','), missing.length === 0);

@@ -4,6 +4,8 @@
    t(key, vars): English when chosen and present, else Thai; '' for an unknown key (never the key name). */
 var I18N = {
 th:{
+  'sh.notes':'โน้ตสำหรับการนำเสนอ', 'sh.fab':'คุยกับน้องฮูก AI', 'sh.fabTitle':'คุยกับน้องฮูก · ลากไปวางที่ไหนก็ได้', 'sh.menu':'เมนูหลัก', 'sh.sheet':'คุยกับน้องฮูก', 'sh.back':'กลับ',
+  'sh.title':'คุยกับน้องฮูก (AI)', 'sh.icPre':'อยากได้คำแนะนำเฉพาะตัว', 'sh.ic':'คุยกับผู้เชี่ยวชาญ (IC)', 'sh.input':'พิมพ์คำถามถึงน้องฮูก', 'sh.inputPh':'ถามเรื่องหุ้นหรือกองทุน', 'sh.send':'ส่งคำถาม',
   'lang.switch':'EN', 'lang.switchAria':'Switch to English',
   'nav.home':'หน้าแรก', 'nav.market':'ตลาด', 'nav.funds':'กองทุน', 'nav.port':'ทรัพย์สิน', 'nav.reels':'คลิปสั้น',
   'demo.bar':'ข้อมูลจำลองสำหรับเดโม · ไม่ใช่ราคาตลาดจริง', 'demo.price':'ราคาจำลองสำหรับเดโม · ไม่ใช่ราคาตลาดจริง',
@@ -62,6 +64,8 @@ th:{
   'ai.replyLang':'ตอบเป็นภาษาไทย'
 },
 en:{
+  'sh.notes':'Presentation notes', 'sh.fab':'Chat with Nong Hook AI', 'sh.fabTitle':'Chat with Nong Hook · drag it anywhere', 'sh.menu':'Main menu', 'sh.sheet':'Chat with Nong Hook', 'sh.back':'Back',
+  'sh.title':'Chat with Nong Hook (AI)', 'sh.icPre':'Want advice for you personally?', 'sh.ic':'Talk to an expert (IC)', 'sh.input':'Type a question for Nong Hook', 'sh.inputPh':'Ask about stocks or funds', 'sh.send':'Send question',
   'lang.switch':'ไทย', 'lang.switchAria':'เปลี่ยนเป็นภาษาไทย',
   'nav.home':'Home', 'nav.market':'Market', 'nav.funds':'Funds', 'nav.port':'Assets', 'nav.reels':'Clips',
   'demo.bar':'Demo data · not real market prices', 'demo.price':'Demo price · not a real market price',
@@ -154,6 +158,9 @@ function i18nStatic(){
   if (typeof document === 'undefined' || !document.querySelectorAll) return;
   if (document.documentElement) document.documentElement.lang = LANG;
   document.querySelectorAll('[data-i18n]').forEach(el => { const s = t(el.dataset.i18n); if (s) el.textContent = s; });
+  [['i18nAria', 'aria-label'], ['i18nTitle', 'title'], ['i18nPh', 'placeholder']].forEach(([k, attr]) => {
+    document.querySelectorAll('[data-' + k.replace(/[A-Z]/g, c => '-' + c.toLowerCase()) + ']').forEach(el => { const s = t(el.dataset[k]); if (s) el.setAttribute(attr, s); });
+  });
 }
 const langBtn = () => `<button type="button" class="langbtn" data-lang="${LANG === 'en' ? 'th' : 'en'}" aria-label="${t('lang.switchAria')}">${t('lang.switch')}</button>`;
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-lang]'); if (b) setLang(b.dataset.lang); });

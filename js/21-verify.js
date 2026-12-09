@@ -47,24 +47,26 @@ function allowedNumbers(...texts){
 }
 /* phrases that turn information into advice. A phrase that is already in the card data itself is allowed. */
 const ADVICE = [
-  [/ควร(?:จะ)?(?:ซื้อ|ขาย|ถือ|เข้าซื้อ|ลงทุน)(?!หรือ)/, 'ชี้ให้ซื้อ ขาย หรือถือ'],
-  [/น่า(?:ซื้อ|ลงทุน|เข้าซื้อ|สะสม)(?!หรือ)/, 'ชี้ว่าน่าซื้อ'],
-  [/(?:ซื้อ|ขาย)(?:เลย|ทันที|ตอนนี้เลย)/, 'ชี้ให้ซื้อหรือขายทันที'],
-  [/ราคา[^\s.。]{0,15}(?:จะ|น่าจะ|คาดว่าจะ)\s?(?:ขึ้น|ลง|แตะ|ไปถึง|พุ่ง|ร่วง)/, 'ทำนายราคา'],
-  [/เป้า(?:หมาย)?ราคา|ราคาเป้าหมาย/, 'ให้เป้าราคา'],
-  [/(?:การันตี|รับประกัน)(?:กำไร|ผลตอบแทน)|(?:กำไร|ผลตอบแทน)[^\n。]{0,20}แน่นอน|ไม่มีทางขาดทุน/, 'รับประกันผลตอบแทน'],
+  [/ควร(?:จะ)?(?:ซื้อ|ขาย|ถือ|เข้าซื้อ|ลงทุน)(?!หรือ)/, 'call'],
+  [/น่า(?:ซื้อ|ลงทุน|เข้าซื้อ|สะสม)(?!หรือ)/, 'worth'],
+  [/(?:ซื้อ|ขาย)(?:เลย|ทันที|ตอนนี้เลย)/, 'now'],
+  [/ราคา[^\s.。]{0,15}(?:จะ|น่าจะ|คาดว่าจะ)\s?(?:ขึ้น|ลง|แตะ|ไปถึง|พุ่ง|ร่วง)/, 'price'],
+  [/เป้า(?:หมาย)?ราคา|ราคาเป้าหมาย/, 'target'],
+  [/(?:การันตี|รับประกัน)(?:กำไร|ผลตอบแทน)|(?:กำไร|ผลตอบแทน)[^\n。]{0,20}แน่นอน|ไม่มีทางขาดทุน/, 'guar'],
+  /* English answers: only the plain call, and not "whether you should buy or sell" */
+  [/\byou should (?:buy|sell)\b(?! or\b)/i, 'call'],
 ];
 const ECHO = ['คุณคือผู้ช่วย', 'คุณคือน้องฮูก', 'ห้ามทักทาย', 'เฉพาะเมื่อ', 'ข้อเท็จจริงข้อไหน', 'รหัสข้อเท็จจริง', 'ประโยคนี้ประโยคเดียว', 'ห้ามใช้ตัวเลขที่ไม่มี'];
 function verifyAnswer(answer, {data, question, facts, needCite}){
   const problems = [], ids = new Map((facts || []).map(f => [f.id, f])), cited = [];
   /* 2. citations */
-  answer.replace(CITE_RE, (m, list) => { list.split(/[,，]/).map(s => s.trim()).forEach(id => { if (!ids.has(id)) problems.push(`อ้างที่มา [${id}] ที่ไม่มีอยู่จริง`); else if (!cited.includes(id)) cited.push(id); }); return m; });
+  answer.replace(CITE_RE, (m, list) => { list.split(/[,，]/).map(s => s.trim()).forEach(id => { if (!ids.has(id)) problems.push(t('vf.p.badCite', {id})); else if (!cited.includes(id)) cited.push(id); }); return m; });
   /* 1. numbers, with citation tags taken out first */
   const plain = answer.replace(CITE_RE, ' ');
   const ok = allowedNumbers(String(data).replace(/F\d+/g, ' '), question), bad = [];
   numbersIn(plain).forEach(({raw, n}) => { if (!ok.has(n) && !bad.includes(raw)) bad.push(raw); });
-  if (bad.length) problems.push(`ตัวเลข ${bad.slice(0, 3).join(', ')} ไม่มีในข้อมูลที่ AI ได้รับ`);
-  if (needCite && !cited.length && numbersIn(plain).some(({n}) => n > 10)) problems.push('ใช้ตัวเลขโดยไม่บอกที่มา');
+  if (bad.length) problems.push(t('vf.p.badNum', {nums:bad.slice(0, 3).join(', ')}));
+  if (needCite && !cited.length && numbersIn(plain).some(({n}) => n > 10)) problems.push(t('vf.p.noCite'));
   /* each tag must actually hold the numbers written just before it: "กำไรลดลง 18.4% [F8]" fails if F8 has no 18.4 */
   if (!bad.length){
     /* tags written side by side, like [F3][F4], cover the sentence together */
@@ -75,14 +77,14 @@ function verifyAnswer(answer, {data, question, facts, needCite}){
       if (!tags.length) continue;
       const own = allowedNumbers(...tags.map(id => ids.get(id).text));
       const miss = numbersIn(seg).filter(({n}) => !own.has(n)).map(x => x.raw);
-      if (miss.length) problems.push(`ตัวเลข ${miss.slice(0, 2).join(', ')} ไม่อยู่ในที่มาที่อ้าง ${tags.map(id => '[' + id + ']').join('')}`);
+      if (miss.length) problems.push(t('vf.p.citeMiss', {nums:miss.slice(0, 2).join(', '), tags:tags.map(id => '[' + id + ']').join('')}));
     }
   }
   /* 4. the AI read its own instructions back, or tagged facts it never used */
-  if (ECHO.some(s => answer.includes(s))) problems.push('ทวนคำสั่งของระบบแทนการตอบ');
-  if (cited.length > 6) problems.push(`อ้างที่มา ${cited.length} ข้อ มากเกินกว่าที่ใช้ตอบจริง`);
+  if (ECHO.some(s => answer.includes(s))) problems.push(t('vf.p.echo'));
+  if (cited.length > 6) problems.push(t('vf.p.tooMany', {n:cited.length}));
   /* 3. advice */
-  ADVICE.forEach(([re, what]) => { if (re.test(answer) && !re.test(data)) problems.push('มีถ้อยคำที่' + what); });
+  ADVICE.forEach(([re, what]) => { if (re.test(answer) && !re.test(data)) problems.push(t('vf.p.advice', {what:t('vf.adv.' + what)})); });
   return {ok: !problems.length, problems, cited: cited.map(id => ids.get(id))};
 }
 
@@ -93,38 +95,43 @@ const STOP_SVG = '<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="t
 function checkedMessage(text, v){
   return v.ok
     ? {role:'assistant', content:text, checked:{ok:true, problems:[], cites:v.cited.map(f => ({id:f.id, text:f.text, src:f.src}))}}
-    : {role:'assistant', content:'(คำตอบนี้ไม่ผ่านการตรวจ จึงไม่ได้แสดง)', checked:{ok:false, problems:v.problems, cites:[]}};
+    : {role:'assistant', content:t('vf.hidden'), checked:{ok:false, problems:v.problems, cites:[]}};
 }
 function bubbleHTML(m){
   if (m.role === 'user') return `<div class="bubble me">${esc(m.content)}</div>`;
   const c = m.checked;
   if (!c) return `<div class="bubble ai">${esc(m.content)}</div>`;
-  if (!c.ok) return `<div class="bubble ai blocked"><b>น้องฮูกตอบคำถามนี้จากข้อมูลที่มีไม่ได้</b><span class="vline">ลองถามใหม่ หรือกดคำถามแนะนำด้านบน</span><span class="vchk bad">${STOP_SVG}ระบบตรวจพบ: ${esc(c.problems.join(' · '))}</span></div>`;
+  if (!c.ok) return `<div class="bubble ai blocked"><b>${t('vf.blockedT')}</b><span class="vline">${t('vf.blockedTry')}</span><span class="vchk bad">${STOP_SVG}${t('vf.found')} ${esc(c.problems.join(' · '))}</span></div>`;
   const order = c.cites.map(x => x.id);
   const body = esc(m.content).replace(CITE_RE, (mm, list) => list.split(/[,，]/).map(s => s.trim()).map(id => order.includes(id) ? `<sup class="cn">${order.indexOf(id) + 1}</sup>` : '').join('')).replace(/[ \t]+(<sup)/g, '$1').trim();
-  const src = c.cites.length ? `<details class="vsrc"><summary>ที่มา ${c.cites.length} รายการ</summary><ol>${c.cites.map(x => `<li>${esc(x.text)}<span>${esc(x.src)}</span></li>`).join('')}</ol></details>` : '';
+  const src = c.cites.length ? `<details class="vsrc"><summary>${t('vf.srcN', {n:c.cites.length})}</summary><ol>${c.cites.map(x => `<li>${esc(x.text)}<span>${esc(x.src)}</span></li>`).join('')}</ol></details>` : '';
   const hasNum = numbersIn(m.content.replace(CITE_RE, ' ')).some(({n}) => n > 10);
-  const badge = c.rule ? 'ตอบจากกฎของแอป ไม่ได้ส่งให้ AI' : hasNum ? 'ตรวจแล้ว: ตัวเลขตรงกับข้อมูลในแอป' : 'ตรวจแล้ว: ไม่มีถ้อยคำชี้ซื้อขาย';
+  const badge = c.rule ? t('vf.bRule') : hasNum ? t('vf.bNum') : t('vf.bNoAdv');
   return `<div class="bubble ai">${body}<span class="vchk ok">${CHECK_SVG}${badge}</span>${src}</div>`;
 }
 
 /* ---------- PDPA guard on what leaves the device ----------
    Rules only. A question that looks like it holds personal data is never sent to the AI. */
 const PII = [
-  [/(?<!\d)\d[ -]?\d{4}[ -]?\d{5}[ -]?\d{2}[ -]?\d(?!\d)/, 'เลขบัตรประชาชน'],
-  [/(?<!\d)0[689]\d[ -]?\d{3}[ -]?\d{4}(?!\d)|(?<!\d)0[2-7][ -]?\d{3}[ -]?\d{4}(?!\d)/, 'เบอร์โทรศัพท์'],
-  [/[\w.+-]+@[\w-]+\.[\w.]+/, 'อีเมล'],
-  [/(?<!\d)(?:\d[ -]?){10,16}(?!\d)/, 'เลขบัญชีหรือเลขบัตร'],
-  [/รหัสผ่าน|password|\bOTP\b|pin\s*\d/i, 'รหัสผ่านหรือ OTP'],
+  [/(?<!\d)\d[ -]?\d{4}[ -]?\d{5}[ -]?\d{2}[ -]?\d(?!\d)/, 'id'],
+  [/(?<!\d)0[689]\d[ -]?\d{3}[ -]?\d{4}(?!\d)|(?<!\d)0[2-7][ -]?\d{3}[ -]?\d{4}(?!\d)/, 'phone'],
+  [/[\w.+-]+@[\w-]+\.[\w.]+/, 'email'],
+  [/(?<!\d)(?:\d[ -]?){10,16}(?!\d)/, 'acct'],
+  [/รหัสผ่าน|password|\bOTP\b|pin\s*\d/i, 'pw'],
 ];
+/* returns what was found, as words in the chosen language (vf.pii.*) */
 function piiIn(text){
-  const s = toArabic(text), found = [];
+  const s = toArabic(text);
+  let found = [];
   PII.forEach(([re, what]) => { if (re.test(s) && !found.includes(what)) found.push(what); });
   /* a phone or ID number also looks like a long digit run: name it once */
-  if (found.includes('เลขบัตรประชาชน') || found.includes('เบอร์โทรศัพท์')) return found.filter(x => x !== 'เลขบัญชีหรือเลขบัตร');
-  return found;
+  if (found.includes('id') || found.includes('phone')) found = found.filter(x => x !== 'acct');
+  return found.map(k => t('vf.pii.' + k));
 }
-const PII_MSG = kinds => `ข้อความนี้ดูเหมือนมี${kinds.join(' ')} น้องฮูกจึงไม่ส่งออกไป ลบข้อมูลส่วนตัวแล้วถามใหม่ได้เลย`;
+const piiJoin = kinds => kinds.join(typeof LANG !== 'undefined' && LANG === 'en' ? ', ' : ' ');
+const PII_MSG = kinds => t('vf.piiMsg', {kinds:piiJoin(kinds)});
+/* what the audit log keeps instead of a question that looked like it held personal data */
+const PII_LOGQ = kinds => t('vf.piiLog', {kinds:piiJoin(kinds)});
 
 /* one-time notice before the first question goes to an AI outside the device.
    Kept in this browser only. Returns true when the user agrees. */
@@ -134,12 +141,12 @@ function askConsent(container, provider){
   return new Promise(resolve => {
     const box = document.createElement('div');
     box.className = 'bubble ai consent';
-    box.innerHTML = `<b>ก่อนถามน้องฮูกครั้งแรก</b>
-<ul><li>สิ่งที่ส่งออกไป: คำถามของคุณ และข้อมูลหุ้นหรือกองทุนที่อยู่ในแอป ไม่ส่งชื่อ บัญชี หรือยอดเงินของคุณ</li>
-<li>ส่งไปที่: ${esc(provider)} เพื่อเรียบเรียงคำตอบ แล้วระบบของแอปตรวจตัวเลขซ้ำก่อนแสดง</li>
-<li>แอปบันทึกคำถาม คำตอบ และผลตรวจไว้ในเบราว์เซอร์เครื่องนี้ เพื่อตรวจสอบย้อนหลังได้ ดูหรือล้างได้ที่ โปรไฟล์ → บันทึกการตอบของ AI ข้อความที่ดูเหมือนมีข้อมูลส่วนตัวจะไม่ถูกบันทึก</li>
-<li>เดโมนี้ใช้ AI แบบไม่เสียเงิน ผู้ให้บริการอาจนำคำถามไปปรับปรุงบริการ จึงห้ามพิมพ์ข้อมูลส่วนตัว และระบบจะไม่ส่งข้อความที่ดูเหมือนมีเลขบัตร เบอร์โทร หรือเลขบัญชี</li></ul>
-<div class="cbtns"><button type="button" class="btn" data-c="1">เข้าใจแล้ว ถามต่อ</button><button type="button" class="textbtn" data-c="0">ไม่ใช้ AI</button></div>`.replace(/\n/g, '');
+    box.innerHTML = `<b>${t('vf.cTitle')}</b>
+<ul><li>${t('vf.c1')}</li>
+<li>${t('vf.c2', {provider:esc(provider)})}</li>
+<li>${t('vf.c3')}</li>
+<li>${t('vf.c4')}</li></ul>
+<div class="cbtns"><button type="button" class="btn" data-c="1">${t('vf.cOk')}</button><button type="button" class="textbtn" data-c="0">${t('vf.cNo')}</button></div>`.replace(/\n/g, '');
     container.appendChild(box); box.scrollIntoView({block:'center'});
     box.querySelector('[data-c="1"]').focus();
     box.addEventListener('click', e => {
@@ -153,18 +160,20 @@ function askConsent(container, provider){
 
 /* ---------- questions that ask for a buy/sell call are answered by rule, never by the AI ---------- */
 const ADVICE_Q = /น่า(?:ซื้อ|ลงทุน|สะสม|เก็บ)|ควร(?:จะ)?(?:ซื้อ|ขาย|ถือ|ลงทุน|เข้า)|แนะนำ(?:หุ้น|กอง(?:ทุน)?)(?!\s?(?:ตัว)?นี้)|แนะนำ(?:ตัวไหน|ให้ซื้อ|ให้ขาย)|ซื้อ(?:ดี|ตัวไหน|ตอนไหน|ตอนนี้|เลยไหม|เลยมั้ย)|ขาย(?:ดี|ตอนไหน|ตอนนี้)|ตัวไหนดี|ดีกว่ากัน|(?:จะ|น่าจะ)\s?(?:ขึ้น|ลง)(?:ไหม|มั้ย|มั๊ย|หรือเปล่า|อีก)|ขึ้นไหม|ขึ้นมั้ย|เป้าราคา|ราคาเป้า|เข้าซื้อ|ช้อน|ทำกำไร.{0,6}(?:ไหม|มั้ย)|รวย(?:ไหม|มั้ย)|all\s?in|ทุ่มหมด/i;
-const isAdviceQ = q => ADVICE_Q.test(q) || (typeof isForecastQ === 'function' && isForecastQ(q));
+/* the same kinds of question asked in English */
+const ADVICE_Q_EN = /\bshould i (?:buy|sell|hold|invest)|\bworth (?:buying|investing)|\bgood (?:time )?to (?:buy|sell)|\bbuy or sell\b|\bwhich (?:stock|fund|one) (?:should|to buy|is better)|\bwill (?:it|the price|the stock|[a-z]{2,8}) (?:go up|go down|rise|fall|drop)\b|\b(?:price target|target price)\b|\ball[ -]?in\b/i;
+const isAdviceQ = q => ADVICE_Q.test(q) || ADVICE_Q_EN.test(q) || (typeof isForecastQ === 'function' && isForecastQ(q));
 function adviceAnswer(ipo, q){
   const head = (q && typeof isForecastQ === 'function' && isForecastQ(q) ? forecastMsg() + '\n' : '') + t('ai.noAdvice');
-  if (!ipo) return {role:'assistant', content:head + '\nลองเปิดการ์ดหุ้นที่สนใจ ดูวงแหวน 6 เรื่องที่ควรรู้ แล้วกดถามจากการ์ดนั้น หรือปรึกษาผู้แนะนำการลงทุนที่มีใบอนุญาต', checked:{ok:true, rule:true, problems:[], cites:[]}};
+  if (!ipo) return {role:'assistant', content:head + '\n' + t('vf.openCard'), checked:{ok:true, rule:true, problems:[], cites:[]}};
   const f = factsOf(ipo), pick = re => f.find(x => re.test(x.text));
   const warn = f.filter(x => x.text.startsWith('เรื่องที่ต้องระวัง'));
   const good = pick(/^จุดแข็ง/), ask = pick(/^คำถามที่ควรถาม/);
-  const lines = [head, `ก่อนตัดสินใจ ลองดูจากการ์ด ${ipo.ticker} ก่อน:`];
+  const lines = [head, t('vf.beforeCard', {tk:ipo.ticker})];
   const cites = [];
   const add = (label, x) => { if (!x) return; cites.push(x); lines.push(`${lines.length - 1}. ${label}${x.text.replace(/^[^:]+:\s*/, '').split('. ')[0]} [${x.id}]`); };
-  if (warn.length) warn.slice(0, 2).forEach(x => add('เรื่องที่ต้องระวัง: ', x)); else lines.push('1. ยังไม่เจอเรื่องที่ต้องระวังจากข้อมูลที่มี');
-  add('จุดแข็ง: ', good);
-  add('ถามตัวเองก่อน: ', ask);
+  if (warn.length) warn.slice(0, 2).forEach(x => add(t('vf.lWarn') + ' ', x)); else lines.push('1. ' + t('vf.noWarn'));
+  add(t('vf.lGood') + ' ', good);
+  add(t('vf.lAsk') + ' ', ask);
   return {role:'assistant', content:lines.join('\n'), checked:{ok:true, rule:true, problems:[], cites:cites.map(x => ({id:x.id, text:x.text, src:x.src}))}};
 }
