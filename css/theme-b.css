@@ -519,3 +519,10 @@ a{color:var(--ink)}
 .scRow{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
 .scRow b{font-family:var(--display);font-size:16px;white-space:nowrap}
 .scWarn{margin:10px 0 0;padding:8px 10px;border-radius:10px;background:var(--warn-soft);color:var(--ink);font-size:13px;font-weight:600}
+
+/* ---------- TH/EN switch (31-i18n.js) ---------- */
+.langbtn{flex:none;min-width:44px;min-height:32px;padding:4px 10px;border:1px solid var(--line-2);border-radius:999px;background:var(--surface);color:var(--ink);font-size:13px;font-weight:700;margin-left:auto;margin-right:8px}
+.tbr .langbtn,.topbar .langbtn{margin-right:6px}
+.bhead .bbrand,.appbar .bbrand{flex:0 0 auto}
+.bhead .profbtn,.appbar .profbtn{flex:0 1 auto;min-width:0;overflow:hidden}
+@media (max-width:400px){.bhead .wordmark,.appbar .wordmark{font-size:17px}.bhead .profbtn .who b,.appbar .profbtn .who b{font-size:13px}.langbtn{min-width:40px;padding:4px 8px;margin-right:6px}}

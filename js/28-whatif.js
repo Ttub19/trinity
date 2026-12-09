@@ -10,21 +10,20 @@ function lossCalc(amount, pct){
 }
 /* "12,500" → 12500; empty, not a number, ≤ 0 or absurdly large → null */
 function wiParse(s){
-  const t = String(s == null ? '' : s).replace(/[,\s฿]/g, '');
-  if (!/^\d+(\.\d+)?$/.test(t)) return null;
-  const n = Number(t);
+  const raw = String(s == null ? '' : s).replace(/[,\s฿]/g, '');
+  if (!/^\d+(\.\d+)?$/.test(raw)) return null;
+  const n = Number(raw);
   return Number.isFinite(n) && n > 0 && n <= WI_MAX ? n : null;
 }
 const wiMoney = n => Number(n).toLocaleString('en-US', {maximumFractionDigits:2});
-const wiT = (k, th) => (typeof t === 'function' && t(k)) || th;
 function wiText(amount, pct){
-  if (amount === null) return {main:wiT('wi.needNum', 'กรอกจำนวนเงินเป็นตัวเลขมากกว่า 0'), sub:'', cls:'bad'};
+  if (amount === null) return {main:t('wi.needNum'), sub:'', cls:'bad'};
   const r = lossCalc(amount, pct);
-  if (!r) return {main:wiT('wi.needNum', 'กรอกจำนวนเงินเป็นตัวเลขมากกว่า 0'), sub:'', cls:'bad'};
-  const money = wiMoney(r.left) + ' ' + wiT('wi.baht', 'บาท');
-  if (pct < 0) return {main:wiT('wi.left', 'เงินเหลือ') + ' ' + money, sub:'(' + wiT('wi.down', 'ลด') + ' ' + wiMoney(-r.diff) + ' ' + wiT('wi.baht', 'บาท') + ')', cls:'dn'};
-  if (pct > 0) return {main:wiT('wi.become', 'เงินเป็น') + ' ' + money, sub:'(' + wiT('wi.up', 'เพิ่ม') + ' ' + wiMoney(r.diff) + ' ' + wiT('wi.baht', 'บาท') + ')', cls:'up'};
-  return {main:wiT('wi.same', 'เงินเท่าเดิม') + ' ' + money, sub:'', cls:''};
+  if (!r) return {main:t('wi.needNum'), sub:'', cls:'bad'};
+  const money = wiMoney(r.left) + ' ' + t('wi.baht');
+  if (pct < 0) return {main:t('wi.left') + ' ' + money, sub:'(' + t('wi.down') + ' ' + wiMoney(-r.diff) + ' ' + t('wi.baht') + ')', cls:'dn'};
+  if (pct > 0) return {main:t('wi.become') + ' ' + money, sub:'(' + t('wi.up') + ' ' + wiMoney(r.diff) + ' ' + t('wi.baht') + ')', cls:'up'};
+  return {main:t('wi.same') + ' ' + money, sub:'', cls:''};
 }
 /* opts.amount: start amount; opts.fixed: amount follows the order on the buy screen (no input box) */
 function whatIfCard(opts){
@@ -35,14 +34,14 @@ function whatIfCard(opts){
   const shown = amt === null || amt === undefined ? '' : wiMoney(amt);
   const out = wiText(opts.fixed ? (amt > 0 ? amt : null) : wiParse(shown), pct);
   return `<div class="card whatif" data-wi2${opts.fixed ? ` data-amount="${amt}"` : ''}>
-    <b>${wiT('wi.title', 'ถ้าราคาลง เงินเหลือเท่าไร')}</b>
-    ${opts.fixed ? `<p class="hintline" style="margin:4px 0 0">${wiT('wi.fromOrder', 'คิดจากราคา × จำนวนหุ้นที่เลือก')} <b class="num" data-wiamtshow>${shown}</b> ${wiT('wi.baht', 'บาท')}</p>`
-      : `<label class="wiAmt"><span>${wiT('wi.amount', 'เงินที่ลงทุน (บาท)')}</span><input type="text" inputmode="decimal" data-wiamt value="${shown}" aria-describedby="wiout"></label>`}
-    <label class="wiLbl"><span>${wiT('wi.change', 'ราคาเปลี่ยน')}</span><output class="num" data-wipct>${pct > 0 ? '+' : ''}${pct}%</output></label>
-    <input class="wiRange" type="range" min="-50" max="50" step="5" value="${pct}" data-wirange aria-label="${wiT('wi.slider', 'เลื่อนเพื่อเลือกว่าราคาขึ้นหรือลงกี่เปอร์เซ็นต์')}">
+    <b>${t('wi.title')}</b>
+    ${opts.fixed ? `<p class="hintline" style="margin:4px 0 0">${t('wi.fromOrder')} <b class="num" data-wiamtshow>${shown}</b> ${t('wi.baht')}</p>`
+      : `<label class="wiAmt"><span>${t('wi.amount')}</span><input type="text" inputmode="decimal" data-wiamt value="${shown}" aria-describedby="wiout"></label>`}
+    <label class="wiLbl"><span>${t('wi.change')}</span><output class="num" data-wipct>${pct > 0 ? '+' : ''}${pct}%</output></label>
+    <input class="wiRange" type="range" min="-50" max="50" step="5" value="${pct}" data-wirange aria-label="${t('wi.slider')}">
     <div class="wiScale" aria-hidden="true"><span>-50%</span><span>0</span><span>+50%</span></div>
     <div class="wiOut ${out.cls}" id="wiout" data-wiout aria-live="polite"><b class="num">${out.main}</b> <span class="num">${out.sub}</span></div>
-    <p class="hintline">${wiT('wi.note', 'ตัวอย่างคำนวณ ไม่ใช่การทำนาย ราคาจริงอาจลงมากกว่านี้ และไม่รวมค่าธรรมเนียม')}</p>
+    <p class="hintline">${t('wi.note')}</p>
   </div>`;
 }
 function wiPaint(card){

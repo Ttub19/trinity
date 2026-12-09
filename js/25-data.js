@@ -29,7 +29,7 @@ function isStockMock(sym){
   return false;
 }
 function priceNote(sym){
-  if (sym ? isStockMock(sym) : isMockData()) return 'ราคาจำลองสำหรับเดโม · ไม่ใช่ราคาตลาดจริง';
+  if (sym ? isStockMock(sym) : isMockData()) return t('demo.price');
   return state.mdata.mode === 'local' ? `ข้อมูลจริง SETSMART ณ ${LIVE.asof} · ใช้ภายในทีม` : `ราคา ณ ${LIVE.asof} · จาก Trinity API`;
 }
 function thaiShortDate(iso){
@@ -52,7 +52,7 @@ function updateDemoBar(){
   const el = document.getElementById('demobar'); if (!el) return;
   const local = state.mdata && state.mdata.mode === 'local';
   const tr = state.mdata && state.mdata.mode === 'trinity';
-  el.textContent = local ? 'ข้อมูลจริง SETSMART · ใช้ภายในทีม (เฉพาะหุ้นไทย)' : tr ? 'ข้อมูลตลาดจาก Trinity API' : 'ข้อมูลจำลองสำหรับเดโม · ไม่ใช่ราคาตลาดจริง';
+  el.textContent = local ? 'ข้อมูลจริง SETSMART · ใช้ภายในทีม (เฉพาะหุ้นไทย)' : tr ? 'ข้อมูลตลาดจาก Trinity API' : t('demo.bar');
   el.classList.toggle('is-local', !!local);
 }
 

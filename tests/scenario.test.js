@@ -1,5 +1,5 @@
 const {load, check, done} = require('./_load');
-const c = load(['js/30-scenario.js']);
+const c = load(['js/31-i18n.js', 'js/30-scenario.js']);
 check('10000 at 5% for 5y ≈ 12762.82', c.scenarioCalc(10000, 5, 5) === 12762.82);
 check('0% keeps 10000', c.scenarioCalc(10000, 0, 5) === 10000);
 check('negative amount is null', c.scenarioCalc(-1, 5, 5) === null);
@@ -14,5 +14,5 @@ check('card never says คาดว่า/คาดการณ์', !/คาด
 check('card shows 12,762.82', h.includes('12,762.82'));
 check('forecast question detected', c.isForecastQ('หุ้น CPALL ปีหน้าจะขึ้นไหม') && c.isForecastQ('กองนี้ผลตอบแทนปีหน้าเท่าไร') && c.isForecastQ('ช่วยทำนายราคาหน่อย'));
 check('normal question not forecast', !c.isForecastQ('บริษัทนี้หาเงินจากไหน') && !c.isForecastQ('ปันผลปีที่แล้วเท่าไร') && !c.isForecastQ('ถ้าจะลงทุน 1000 บาท ซื้อได้กี่หุ้น'));
-check('forecast answer refuses and points to scenario card', /ไม่มีใครรู้|ไม่ทำนาย/.test(c.FORECAST_MSG) && c.FORECAST_MSG.includes('สถานการณ์จำลอง'));
+check('forecast answer refuses and points to scenario card', /ไม่มีใครรู้|ไม่ทำนาย/.test(c.forecastMsg()) && c.forecastMsg().includes('สถานการณ์จำลอง'));
 done();

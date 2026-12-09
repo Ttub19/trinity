@@ -3,7 +3,6 @@
    labeled "ข้อมูลจำลอง"; in local team mode the SETSMART closes from local-data/ (LIVE.hist).
    Funds: NAV history from the team Worker (/fund → navSeries, SEC Open Data). */
 const PC_DAYS = {'1M':30, '6M':182, '1Y':365};
-const pcT = (k, th) => (typeof t === 'function' && t(k)) || th;
 
 /* SVG path "M x y L x y ..." for values in a w × h box; '' when fewer than 2 numbers */
 function chartPath(values, w, h){
@@ -38,9 +37,9 @@ function mockSeries(sym, last){
 }
 function stockSeries(sym){
   const mock = typeof isStockMock === 'function' ? isStockMock(sym) : true;
-  if (!mock) return {series:(typeof LIVE !== 'undefined' && LIVE.hist && LIVE.hist[sym]) || [], mock:false, src:pcT('pc.srcSet', 'ราคาปิดรายวัน SETSMART ในเครื่อง · ใช้ภายในทีม')};
+  if (!mock) return {series:(typeof LIVE !== 'undefined' && LIVE.hist && LIVE.hist[sym]) || [], mock:false, src:t('pc.srcSet')};
   const q = typeof LIVE !== 'undefined' && LIVE.th && LIVE.th[sym];
-  return {series:q ? mockSeries(sym, q.l) : [], mock:true, src:pcT('pc.srcMock', 'ข้อมูลจำลองสำหรับเดโม ไม่ใช่ราคาตลาดจริง')};
+  return {series:q ? mockSeries(sym, q.l) : [], mock:true, src:t('pc.srcMock')};
 }
 function fundState(id){
   const has = typeof SEC_PROJ !== 'undefined' && SEC_PROJ[id];
@@ -48,29 +47,29 @@ function fundState(id){
   if (!d && !has) return {series:[]};
   if (!d || d.loading) return {loading:true};
   if (d.error) return {error:true};
-  return {series:(d.navSeries || []).filter(x => x && x[1] > 0).map(([dd, v]) => ({d:dd, v})), src:pcT('pc.srcSec', 'NAV ต่อหน่วยจาก SEC Open Data (ก.ล.ต.)')};
+  return {series:(d.navSeries || []).filter(x => x && x[1] > 0).map(([dd, v]) => ({d:dd, v})), src:t('pc.srcSec')};
 }
 const pcMoney = n => Number(n).toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:n < 100 ? 4 : 2});
 function pcBody(kind, id){
   const range = PC_DAYS[(typeof state === 'object' && state && state.pcRange) || ''] ? state.pcRange : '6M';
-  const head = `<div class="pch"><b>${kind === 'fund' ? pcT('pc.titleFund', 'กราฟ NAV ย้อนหลัง') : pcT('pc.title', 'กราฟราคาย้อนหลัง')}</b>`;
-  const tabs = `<div class="pcTabs" role="group" aria-label="${pcT('pc.range', 'ช่วงเวลา')}">${[['1M', pcT('pc.1M', '1 เดือน')], ['6M', pcT('pc.6M', '6 เดือน')], ['1Y', pcT('pc.1Y', '1 ปี')]].map(([k, l]) => `<button type="button" data-pcr="${k}" aria-pressed="${k === range}">${l}</button>`).join('')}</div>`;
+  const head = `<div class="pch"><b>${kind === 'fund' ? t('pc.titleFund') : t('pc.title')}</b>`;
+  const tabs = `<div class="pcTabs" role="group" aria-label="${t('pc.range')}">${[['1M', t('pc.1M')], ['6M', t('pc.6M')], ['1Y', t('pc.1Y')]].map(([k, l]) => `<button type="button" data-pcr="${k}" aria-pressed="${k === range}">${l}</button>`).join('')}</div>`;
   const st = kind === 'fund' ? fundState(id) : stockSeries(id);
-  if (st.loading) return head + '</div>' + tabs + `<p class="pcmsg">${pcT('pc.loading', 'กำลังโหลด NAV จาก ก.ล.ต.…')}</p>`;
-  if (st.error) return head + '</div>' + tabs + `<p class="pcmsg">${pcT('pc.error', 'ตอนนี้โหลดข้อมูลไม่ได้')}</p><button type="button" class="ghostbtn" data-pcretry>${pcT('pc.retry', 'ลองใหม่')}</button>`;
+  if (st.loading) return head + '</div>' + tabs + `<p class="pcmsg">${t('pc.loading')}</p>`;
+  if (st.error) return head + '</div>' + tabs + `<p class="pcmsg">${t('pc.error')}</p><button type="button" class="ghostbtn" data-pcretry>${t('pc.retry')}</button>`;
   const pts = sliceRange(st.series, range);
-  const chip = st.mock ? `<span class="chip sim">${pcT('pc.mock', 'ข้อมูลจำลอง')}</span>` : '';
-  if (pts.length < 2) return head + chip + '</div>' + tabs + `<p class="pcmsg">${pcT('pc.notEnough', 'ข้อมูลยังไม่พอสำหรับวาดกราฟช่วงนี้ (เช่น กองเพิ่งเปิด)')}</p>`;
+  const chip = st.mock ? `<span class="chip sim">${t('pc.mock')}</span>` : '';
+  if (pts.length < 2) return head + chip + '</div>' + tabs + `<p class="pcmsg">${t('pc.notEnough')}</p>`;
   const first = pts[0].v, last = pts[pts.length - 1].v, chg = (last / first - 1) * 100;
   const cls = chg > 0 ? 'up' : chg < 0 ? 'dn' : '';
   const vals = pts.map(x => x.v), lo = Math.min(...vals), hi = Math.max(...vals);
   const d = chartPath(vals, 312, 112);
   const fmtD = s => (typeof secfDate === 'function' && !(typeof LANG !== 'undefined' && LANG === 'en')) ? secfDate(s) : s;
   return head + chip + '</div>' + tabs +
-    `<svg class="pchart ${cls}" viewBox="0 0 320 120" width="100%" role="img" aria-label="${pcT('pc.aria', 'กราฟช่วง')} ${range}: ${pcMoney(first)} → ${pcMoney(last)}"><g transform="translate(4 4)"><path d="${d}" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></g></svg>
+    `<svg class="pchart ${cls}" viewBox="0 0 320 120" width="100%" role="img" aria-label="${t('pc.aria')} ${range}: ${pcMoney(first)} → ${pcMoney(last)}"><g transform="translate(4 4)"><path d="${d}" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></g></svg>
     <div class="pcax num"><span>${esc(fmtD(pts[0].d))}</span><span class="pcchg ${cls}">${chg > 0 ? '+' : ''}${chg.toFixed(2)}%</span><span>${esc(fmtD(pts[pts.length - 1].d))}</span></div>
-    <p class="pcmsg num">${pcT('pc.lohi', 'ต่ำสุด')} ${pcMoney(lo)} · ${pcT('pc.hi', 'สูงสุด')} ${pcMoney(hi)} · ${pcT('pc.past', 'ราคาในอดีตไม่ได้บอกราคาในอนาคต')}</p>
-    <p class="pcmsg">${pcT('pc.src', 'ที่มา')}: ${esc(st.src || '')}</p>`;
+    <p class="pcmsg num">${t('pc.lohi')} ${pcMoney(lo)} · ${t('pc.hi')} ${pcMoney(hi)} · ${t('pc.past')}</p>
+    <p class="pcmsg">${t('pc.src')}: ${esc(st.src || '')}</p>`;
 }
 function priceChartCard(kind, id){
   return `<div class="card pcard" data-pchart="${kind}" data-pcid="${esc(id)}" aria-live="polite">${pcBody(kind, id)}</div>`;

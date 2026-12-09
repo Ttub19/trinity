@@ -86,7 +86,7 @@ function stockRow(id){
   const s = IPOS[id], q = LIVE.th[s.ticker], n = foundCount(s), crit = Object.values(s.checks).includes('crit');
   const lv = n === 0 ? 'ok' : crit ? 'crit' : 'warn';
   /* shape as well as colour, so the level reads without colour vision */
-  const badge = `<span class="sgn ${lv}">${SGN_ICON[lv]}ควรรู้ ${n}<span class="sr-only">${lv === 'ok' ? ' ยังไม่เจอเรื่องต้องระวัง' : lv === 'crit' ? ' มีเรื่องรุนแรง' : ' มีเรื่องควรระวัง'}</span></span>`;
+  const badge = `<span class="sgn ${lv}">${SGN_ICON[lv]}${t('sgn.know', {n})}<span class="sr-only"> ${lv === 'ok' ? t('sgn.okLong') : lv === 'crit' ? t('sgn.crit') : t('sgn.warn')}</span></span>`;
   const sub = s.brand.split(' · ')[0];
   const sim = typeof isStockMock === 'function' ? isStockMock(s.ticker) : true;
   const html = q ? qrow({sym:s.ticker, mkt:'TH', sub, p:q.p, last:q.l, cur:'THB', open:id, badge, sim}) : qrow({sym:s.ticker, mkt:'TH', sub, p:0, last:s.simPrice, cur:'THB', open:id, badge, sim:true});
@@ -109,7 +109,7 @@ function appbar(){
   const w = walletState();
   return `<header class="appbar">
     <span class="bbrand"><img src="${MARK}" alt="" width="30" height="30"><b class="wordmark">Trinity 2.0</b></span>
-    <button class="profbtn" type="button" data-profile aria-label="เปิดโปรไฟล์ เติมเงิน และตั้งค่า เงินพร้อมลงทุน ${nf(w.bal)} บาท">
+    ${typeof langBtn === 'function' ? langBtn() : ''}<button class="profbtn" type="button" data-profile aria-label="เปิดโปรไฟล์ เติมเงิน และตั้งค่า เงินพร้อมลงทุน ${nf(w.bal)} บาท">
       <span class="av" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 22 22"><circle cx="11" cy="7.5" r="3.6" fill="currentColor"/><path d="M3.8 19c.6-4 3.5-6 7.2-6s6.6 2 7.2 6" fill="currentColor"/></svg></span>
       <span class="who"><b class="num">฿${nf(w.bal)}</b></span>
     </button>

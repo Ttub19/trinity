@@ -1,5 +1,5 @@
 const {load, check, done} = require('./_load');
-const c = load(['js/28-whatif.js']);
+const c = load(['js/31-i18n.js', 'js/28-whatif.js']);
 const r = c.lossCalc(10000, -20);
 check('10000 at -20% leaves 8000, diff -2000', r && r.left === 8000 && r.diff === -2000);
 check('-100% leaves 0', c.lossCalc(10000, -100).left === 0);

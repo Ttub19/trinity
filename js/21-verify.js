@@ -155,7 +155,7 @@ function askConsent(container, provider){
 const ADVICE_Q = /น่า(?:ซื้อ|ลงทุน|สะสม|เก็บ)|ควร(?:จะ)?(?:ซื้อ|ขาย|ถือ|ลงทุน|เข้า)|แนะนำ(?:หุ้น|กอง(?:ทุน)?)(?!\s?(?:ตัว)?นี้)|แนะนำ(?:ตัวไหน|ให้ซื้อ|ให้ขาย)|ซื้อ(?:ดี|ตัวไหน|ตอนไหน|ตอนนี้|เลยไหม|เลยมั้ย)|ขาย(?:ดี|ตอนไหน|ตอนนี้)|ตัวไหนดี|ดีกว่ากัน|(?:จะ|น่าจะ)\s?(?:ขึ้น|ลง)(?:ไหม|มั้ย|มั๊ย|หรือเปล่า|อีก)|ขึ้นไหม|ขึ้นมั้ย|เป้าราคา|ราคาเป้า|เข้าซื้อ|ช้อน|ทำกำไร.{0,6}(?:ไหม|มั้ย)|รวย(?:ไหม|มั้ย)|all\s?in|ทุ่มหมด/i;
 const isAdviceQ = q => ADVICE_Q.test(q) || (typeof isForecastQ === 'function' && isForecastQ(q));
 function adviceAnswer(ipo, q){
-  const head = (q && typeof isForecastQ === 'function' && isForecastQ(q) ? FORECAST_MSG + '\n' : '') + 'น้องฮูกบอกไม่ได้ว่าควรซื้อหรือขาย เพราะเป็นการตัดสินใจของคุณ และแอปนี้ไม่ใช่ผู้แนะนำการลงทุน';
+  const head = (q && typeof isForecastQ === 'function' && isForecastQ(q) ? forecastMsg() + '\n' : '') + t('ai.noAdvice');
   if (!ipo) return {role:'assistant', content:head + '\nลองเปิดการ์ดหุ้นที่สนใจ ดูวงแหวน 6 เรื่องที่ควรรู้ แล้วกดถามจากการ์ดนั้น หรือปรึกษาผู้แนะนำการลงทุนที่มีใบอนุญาต', checked:{ok:true, rule:true, problems:[], cites:[]}};
   const f = factsOf(ipo), pick = re => f.find(x => re.test(x.text));
   const warn = f.filter(x => x.text.startsWith('เรื่องที่ต้องระวัง'));

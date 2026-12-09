@@ -1,5 +1,5 @@
 const {load, check, done} = require('./_load');
-const c = load(['js/29-pricechart.js'], {isStockMock:() => true, LIVE:{th:{CPALL:{l:50}}}, SECF:{}, SEC_PROJ:{}});
+const c = load(['js/31-i18n.js', 'js/29-pricechart.js'], {isStockMock:() => true, LIVE:{th:{CPALL:{l:50}}}, SECF:{}, SEC_PROJ:{}});
 const p = c.chartPath([1, 2, 3], 100, 50);
 check('path starts with M', p.startsWith('M'));
 check('path has 3 points', (p.match(/[ML]/g) || []).length === 3);
