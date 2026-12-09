@@ -153,7 +153,7 @@ document.querySelectorAll('[data-nav]').forEach(b => b.addEventListener('click',
 function notes(){
   const i = stepIndex();
   document.getElementById('steps').innerHTML = STEPS.map((s, k) => `<li><button type="button" data-step="${k}" ${k === i ? 'aria-current="step"' : ''}><span class="n">${k + 1}</span><span>${s.label}</span></button></li>`).join('');
-  document.querySelectorAll('[data-step]').forEach(b => b.addEventListener('click', () => go({...STEPS[+b.dataset.step].go})));
+  document.querySelectorAll('#steps [data-step]').forEach(b => b.addEventListener('click', () => go({...STEPS[+b.dataset.step].go})));
   const n = NOTES[i];
   const ipo = IPOS[state.ipo];
   const extra = state.screen === 'ipo' && ipo && !ipo.real ? '<p class="small muted" style="margin:0">ตอนนี้กำลังดูบริษัทสมมติ กดขั้นที่ 2 เพื่อกลับไปที่ PHAT</p>' : '';
