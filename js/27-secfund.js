@@ -44,7 +44,8 @@ async function secFundLoad(id){
     SECF[id] = await r.json();
     /* a fund with a long NAV history is read over a few calls; the Worker remembers where it stopped */
     for (let i = 0; i < 4 && SECF[id].navPending; i++){
-      const r2 = await fetch(AI_ENDPOINT.replace(/\/+$/, '') + '/fund', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({proj, cls})});
+      const ctl2 = new AbortController(), t2 = setTimeout(() => ctl2.abort(), 25000);
+      const r2 = await fetch(AI_ENDPOINT.replace(/\/+$/, '') + '/fund', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({proj, cls}), signal:ctl2.signal}).finally(() => clearTimeout(t2));
       if (!r2.ok) break;
       SECF[id] = await r2.json();
     }

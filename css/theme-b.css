@@ -496,3 +496,20 @@ a{color:var(--ink)}
 .wiOut.dn span{color:var(--crit);font-weight:600}
 .wiOut.up span{color:var(--good);font-weight:600}
 .wiOut.bad b{color:var(--crit);font-size:15px;font-family:inherit}
+
+/* ---------- price chart (29-pricechart.js) ---------- */
+.pcard{min-width:0}
+.pch{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.pcTabs{display:flex;gap:6px;margin:10px 0 6px}
+.pcTabs button{flex:1;min-width:0;padding:6px 4px;border:1px solid var(--line-2);border-radius:999px;background:var(--surface);color:var(--ink);font-size:14px}
+.pcTabs button[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.pchart{display:block;width:100%;height:auto;max-width:100%}
+.pchart path{stroke:var(--slate)}
+.pchart.up path{stroke:var(--good)}
+.pchart.dn path{stroke:var(--crit)}
+.pcax{display:flex;justify-content:space-between;gap:6px;font-size:12px;color:var(--muted)}
+.pcchg{font-weight:700}
+.pcchg.up{color:var(--good)}
+.pcchg.dn{color:var(--crit)}
+.pcmsg{margin:6px 0 0;font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+.pcard .ghostbtn{margin-top:8px;width:100%}

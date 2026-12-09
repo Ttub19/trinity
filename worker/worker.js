@@ -214,7 +214,7 @@ async function fundSummary(request, env, cors){
   let body; try { body = await request.json(); } catch { return json({ error: 'invalid JSON' }, 400, cors); }
   const proj = String(body.proj || ''), cls = String(body.cls || 'main');
   if (!/^M\d{4}_\d{4}$/.test(proj) || !/^[A-Za-z0-9\-_.()]{1,40}$/.test(cls)) return json({ error: 'bad fund id' }, 400, cors);
-  const cache = caches.default, key = new Request('https://trinity-cache.local/fund-v4/' + proj + '/' + encodeURIComponent(cls));
+  const cache = caches.default, key = new Request('https://trinity-cache.local/fund-v5/' + proj + '/' + encodeURIComponent(cls));
   const hit = await cache.match(key);
   if (hit) { const h = new Headers(hit.headers); Object.entries(cors).forEach(([k, v]) => h.set(k, v)); return new Response(hit.body, { status: 200, headers: h }); }
   const classOf = r => !r.fund_class_name || cls === 'main' || r.fund_class_name === cls;
@@ -256,6 +256,8 @@ async function fundSummary(request, env, cors){
     await cache.put(posKey, new Response(JSON.stringify({ window, next: nav.next, done, navs }), { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=2592000' } }));
     if (done && maxDate) {
       out.nav = navs[maxDate][0]; out.navDate = maxDate; out.netAsset = navs[maxDate][1];
+      // daily NAV per unit for the price chart (up to 400 days, oldest first): [[date, nav], ...]
+      out.navSeries = Object.keys(navs).sort().map(k => [k, navs[k][0]]);
       // 1-year change of NAV per unit (dividends paid out are not added back)
       const t = new Date(maxDate); t.setUTCDate(t.getUTCDate() - 365); const target = t.toISOString().slice(0, 10);
       const oldDate = Object.keys(navs).filter(k => k <= target).sort().pop();
