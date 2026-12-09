@@ -36,6 +36,7 @@ function buyScreen(ipo){
         ${warn.length ? `<ul>${warn.map(sg => `<li>${esc(sg.title)}</li>`).join('')}</ul>` : `<p class="ok">${t('buy.noWarn')}</p>`}
         ${na ? `<p class="hintline">${t('buy.naN', {n:na})}</p>` : ''}
         <button class="textbtn" type="button" data-open="${ipo.id}" style="margin-top:2px">${t('buy.readCard')}</button></div></div>
+      ${typeof bahtCard === 'function' ? bahtCard(ipo.simPrice, FEE) : ''}
       <div class="card"><label for="qty"><b>${t('buy.qty')}</b></label>
         <div class="qty"><button type="button" data-step="-1" aria-label="${t('buy.less')}">−</button><input id="qty" type="number" inputmode="numeric" min="1" step="1" value="${q}"><button type="button" data-step="1" aria-label="${t('buy.more')}">+</button></div>
         <div class="quick">${[1, 10, 100].map(n => `<button type="button" data-setq="${n}">${t('buy.nShares', {n})}</button>`).join('')}<button type="button" data-setq="${Math.max(1, Math.floor(1000 / ipo.simPrice))}">${t('buy.about1000')}</button></div>
@@ -45,6 +46,7 @@ function buyScreen(ipo){
         <div class="metric"><span>${t('buy.gross')}</span><b class="num" id="t-gross"></b></div>
         <div class="metric"><span>${t('buy.fee')}</span><b class="num" id="t-fee"></b></div>
         <div class="metric"><span><b>${t('buy.total')}</b></span><b class="num" id="t-total" style="font-size:20px"></b></div>
+        <p class="hintline gzLife" id="t-life"></p>
         <p class="hintline" style="margin-top:12px">${t('buy.budget', {b:fmt(BUDGET)})}</p>
         <div class="budget" id="budget" role="img"><i></i></div>
         <p class="hintline" id="budgetnote"></p>
@@ -76,6 +78,7 @@ function bindBuy(){
     const short = !balanceOK(tot.total);
     if (short) document.getElementById('budgetnote').textContent = shortMsg(tot.total) + ' ' + t('buy.topup');
     if (typeof wiSetAmount === 'function') wiSetAmount(tot.gross);
+    if (typeof lifeText === 'function') document.getElementById('t-life').textContent = lifeText(tot.total);
     btn.disabled = !(ack.checked && q >= 1) || short;
   };
   const setQ = n => { state.qty = Math.max(1, Math.min(100000, Math.floor(n) || 1)); input.value = state.qty; paintTotals(); };

@@ -52,6 +52,7 @@ function fold(id, title, count, body){
 function summary(ipo){
   const n = foundCount(ipo), v = Object.values(ipo.checks), nc = v.filter(x => x === 'crit').length, na = v.filter(x => x === 'na').length;
   return `
+    ${typeof trendFor === 'function' ? trendFor(ipo) : ''}
     ${anaCard(ipo)}
     ${typeof priceChartCard === 'function' ? priceChartCard('stock', ipo.ticker) : ''}
     ${typeof whatIfCard === 'function' ? whatIfCard({}) : ''}

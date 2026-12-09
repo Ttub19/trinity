@@ -123,6 +123,7 @@ function portScreen(){
         <button type="button" data-goto="funds">${ACT_IC.fund}<span>ซื้อกองทุน</span></button>
         <button type="button" data-buygold>${ACT_IC.gold}<span>ออมทอง</span></button>
         <button type="button" data-gotx>${ACT_IC.tx}<span>ธุรกรรม</span></button></div>
+      ${typeof tmEntry === 'function' ? tmEntry() : ''}
       ${due ? `<button type="button" class="duecard" data-gojournal><b>มี ${due} เหตุผลที่ถึงเวลาทบทวน</b><small>ซื้อไปครบ 30 วันแล้ว ลองเช็กว่าเหตุผลยังจริงอยู่ไหม</small>${CHEV}</button>` : ''}
       <h2 class="ash2">แยกตามประเภท</h2>
       <div class="ptlist">${row('cash', 'เงินสด', {v:T.cash, c:T.cash, n:1}, 'เงินจำลองในบัญชี')}${row('stock', 'หุ้น', T.st, T.st.n ? T.st.n + ' ตัว' : 'ซื้อจากการ์ดหุ้น')}${row('fund', 'กองทุน', T.fd, T.fd.n ? T.fd.n + ' กอง' : 'ซื้อจากหน้ากองทุน')}${row('gold', 'ทอง', T.gd, T.gd.n ? nf(p.gold.w, 4) + ' บาททองคำ' : 'ซื้อจากหน้าตลาด > ทอง')}</div>
@@ -293,6 +294,7 @@ function openScreen(){
   return pageTop('เปิดบัญชีหุ้นจริง') + `<div class="openw">
     <div class="card openstat ${ok ? 'ok' : ''}"><img src="${OWL}" alt="" width="44" height="44"><div><b>${ok ? 'ฝึกครบแล้ว พร้อมไปต่อ' : 'ฝึกให้ครบก่อน'}</b>
       <ul class="small"><li class="${n >= 3 ? 'y' : ''}">ซื้อจำลอง ${n}/3 ครั้ง</li><li class="${q ? 'y' : ''}">ผ่านด่านมือใหม่ ${q ? '✓' : ''}</li></ul></div></div>
+    ${typeof parentCard === 'function' ? parentCard() : ''}
     <h3 class="fh">เปิดบัญชีหุ้นจริงต้องมีอะไร</h3>
     <ol class="steps2"><li><b>บัตรประชาชน</b><span>อายุ 20 ปีขึ้นไป ถ้าต่ำกว่านั้นต้องให้ผู้ปกครองยินยอม</span></li><li><b>บัญชีธนาคารชื่อตัวเอง</b><span>ไว้ตัดเงินตอนซื้อ และรับเงินตอนขายหรือได้ปันผล</span></li><li><b>แบบประเมินความเสี่ยง (Suitability Test)</b><span>ตามที่ ก.ล.ต. กำหนด ช่วยบอกว่าการลงทุนแบบไหนเหมาะกับเรา</span></li></ol>
     <p class="small muted" style="margin:0 20px">ขั้นตอนจริงเป็นไปตามที่ <span class="nw">บล.ทรีนีตี้</span> กำหนด · พอร์ตจำลองในแอปไม่ย้ายไปบัญชีจริง</p>

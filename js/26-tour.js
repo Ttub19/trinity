@@ -4,26 +4,24 @@
    assets or clips. "ข้าม" on the welcome tour, or "ไม่ต้องแสดงคำแนะนำอีก" on any tip, turns them all off.
    Profile > วิธีใช้แอป turns them back on and replays the tour. Saved in this browser only. */
 const TOUR_KEY = 'trinity.tour.v1', TIPS_KEY = 'trinity.tips.v1';
+/* 3 steps after the welcome (was 8): pick brands -> the 1-minute card + AI note -> demo money + age band.
+   Market, funds, assets, clips and the AI button are explained by each page's own tips the first time it opens. */
 const TOUR_STEPS = [
-  {t:'ยินดีต้อนรับสู่ Trinity 2.0', d:'แอปฝึกอ่านหุ้นจากแบรนด์ที่คุณใช้ทุกวัน ทุกอย่างในนี้ใช้เงินจำลอง ไม่ใช่เงินจริง ดูวิธีใช้สั้น ๆ ไหม', start:true},
-  {sel:'#find', box:'.search', t:'ค้นหาจากแบรนด์', d:'พิมพ์ชื่อร้านหรือแอปที่ใช้ เช่น เซเว่น หรือ AIS แล้วจะเจอหุ้นของบริษัทนั้น'},
-  {sel:'#stocklist .srow', t:'รายการหุ้น', d:'ป้าย "ควรรู้" บอกว่าเจอเรื่องต้องระวังกี่เรื่องจาก 6 เรื่องที่ตรวจ แตะแถวไหนก็ได้เพื่อเปิดการ์ดหุ้น'},
-  {sel:'[data-nav="market"]', t:'ตลาด', d:'ภาพรวมตลาดหุ้นไทย ราคาทอง ตราสารหนี้ และหุ้นต่างประเทศ บนเว็บสาธารณะใช้ตัวเลขจำลองสำหรับเดโม ไม่ใช่ราคาตลาดจริง'},
-  {sel:'[data-nav="funds"]', t:'กองทุน', d:'กองทุนรวมที่เปิดขายอยู่ เหมาะกับคนที่ไม่อยากเลือกหุ้นเอง ซื้อจำลองได้'},
-  {sel:'[data-nav="port"]', t:'ทรัพย์สิน', d:'เงินจำลอง หุ้น กองทุน ทองที่ซื้อไว้ และรายการธุรกรรมทั้งหมดอยู่ที่นี่'},
-  {sel:'[data-nav="reels"]', t:'คลิปสั้น', d:'สรุปหุ้นและบทวิเคราะห์เป็นคลิปสั้นมีเสียง ฟังจบในราว 1 นาที'},
-  {sel:'#aibar', t:'น้องฮูก (AI)', d:'แตะเพื่อถามเรื่องหุ้นและศัพท์การเงิน ลากไปวางตรงไหนก็ได้ ถ้าอยากได้คำแนะนำเฉพาะตัว ในแชทมีปุ่มคุยกับผู้เชี่ยวชาญ (IC)'},
-  {sel:'.profbtn', t:'โปรไฟล์และเงินจำลอง', d:'เติมเงินจำลอง ทำด่านมือใหม่ ตั้งค่า และเปิดดูวิธีใช้นี้อีกครั้งได้ที่นี่'}
+  {t:'ยินดีต้อนรับสู่ Trinity 2.0', d:'แอปฝึกอ่านหุ้นจากแบรนด์ที่คุณใช้ทุกวัน ทุกอย่างในนี้ใช้เงินจำลอง ไม่ใช่เงินจริง ใช้เวลาไม่ถึง 1 นาที', start:true},
+  {k:'gz.ob1', html:() => typeof brandChips === 'function' ? brandChips() : ''},
+  {k:'gz.ob2', sel:'#stocklist .srow', obPick:true},
+  {k:'gz.ob3', html:() => typeof ageBtns === 'function' ? ageBtns() : ''}
 ];
 /* page tips: which screen, when, and what to point at */
 const PAGE_TIPS = {
   ipo:{when:() => state.tab === 'summary', steps:[
     {sel:'.ringcard', t:'การ์ดหุ้น: เรื่องที่ต้องระวัง', d:'วงแหวนนับว่าเจอเรื่องต้องระวังกี่เรื่องจาก 6 เรื่องที่ตรวจ รายการข้างใต้บอกผลแต่ละเรื่อง ✓ คือไม่เจอปัญหา ! คือต้องระวัง'},
     {sel:'.seg', t:'สรุป งบ ข่าว ถาม AI', d:'สลับดูงบการเงินย้อนหลัง ข่าวล่าสุด หรือถามน้องฮูกเรื่องหุ้นตัวนี้ หัวข้อในหน้าสรุปแตะเพื่อเปิดอ่านได้'},
+    {sel:'#aibar', t:'น้องฮูก (AI)', d:'แตะเพื่อถามเรื่องหุ้นตัวนี้หรือศัพท์การเงิน ลากไปวางตรงไหนก็ได้ น้องฮูกให้ข้อมูลทั่วไป ไม่ใช่คำแนะนำการลงทุน'},
     {sel:'[data-buycard]', t:'ซื้อจำลอง', d:'ลองซื้อด้วยเงินจำลอง ไม่ใช่เงินจริง ครั้งแรกต้องผ่านด่านมือใหม่ 3 ข้อก่อน'}]},
   buy:{steps:[
-    {sel:'#qty', box:'.qty', t:'ใส่จำนวนหุ้น', d:'พิมพ์เองหรือกดปุ่มลัดด้านล่าง ซื้อตั้งแต่ 1 หุ้นได้ ครบ 100 หุ้นขึ้นไปจะซื้อขายในกระดานปกติ'},
-    {sel:'.card.whatif', t:'ถ้าราคาลงล่ะ', d:'ดูว่าเงินที่จะลงจะเหลือเท่าไหร่ถ้าราคาลง 10 20 หรือ 30% ก่อนตัดสินใจ'},
+    {sel:'.gzBaht', t:'เลือกเป็นจำนวนเงิน', d:'แตะ 500 1,000 หรือ 2,000 บาท แอปคำนวณจำนวนหุ้นที่ซื้อได้ให้ ถ้าอยากใส่จำนวนหุ้นเองก็พิมพ์ในช่องถัดไปได้'},
+    {sel:'.card.whatif', t:'ถ้าราคาลงล่ะ', d:'เลื่อนแถบดูว่าเงินที่จะลงจะเหลือเท่าไหร่ถ้าราคาลงหรือขึ้น ก่อนตัดสินใจ'},
     {sel:'.whybox', t:'เขียนเหตุผลที่ซื้อ', d:'อีก 30 วันแอปจะชวนกลับมาอ่านว่าเหตุผลยังจริงอยู่ไหม ดูย้อนหลังได้ที่ทรัพย์สิน'}]},
   market:{steps:[
     {sel:'.seg.fseg', t:'ตลาด', d:'เลื่อนแถบนี้เพื่อสลับดูหุ้นแนะนำ ตลาดหุ้น ทอง ตราสารหนี้ และหุ้นรายตัว แตะรายการเพื่อดูรายละเอียด'}]},
@@ -76,10 +74,13 @@ function tourPlace(){
 }
 function tourRender(){
   const st = TOUR.steps[TOUR.i], root = TOUR.el, tip = TOUR.kind === 'tip';
+  if (st.k){ st.t = t(st.k + 't'); st.d = t(st.k + 'd'); }
+  /* step 2: point at the first brand the visitor picked, if it is on the list */
+  if (st.obPick){ const b = typeof obGet === 'function' ? obGet().brands[0] : null; st.sel = b && document.querySelector(`#stocklist [data-open="${b}"]`) ? `#stocklist [data-open="${b}"]` : '#stocklist .srow'; }
   const first = TOUR.steps[0].start ? 1 : 0, n = TOUR.steps.length - first, k = TOUR.i - first + 1, last = TOUR.i === TOUR.steps.length - 1;
   root.querySelector('.tour-card').innerHTML = `
     ${st.start ? `<img src="${OWL}" alt="" width="64" height="64" class="tour-owl">` : n > 1 ? `<span class="tour-n">${tip ? 'คำแนะนำ ' : ''}${k} / ${n}</span>` : `<span class="tour-n">คำแนะนำ</span>`}
-    <h2 id="tour-t">${st.t}</h2><p id="tour-d">${st.d}</p>
+    <h2 id="tour-t">${esc(st.t)}</h2><p id="tour-d">${esc(st.d)}</p>${st.html ? st.html() : ''}
     <div class="tour-btns">
       <button type="button" class="tour-skip" data-tour-skip>${last && !tip ? 'ปิด' : 'ข้าม'}</button>
       ${TOUR.i > first ? '<button type="button" class="ghostbtn" data-tour-prev>ย้อน</button>' : ''}
