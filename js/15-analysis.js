@@ -106,11 +106,12 @@ function anaPlay(id, k){
   const li = el.querySelectorAll('.analines li')[k];
   if (li) li.scrollIntoView({block:'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
   const text = L[k], est = Math.max(2200, text.length * 85), note = el.querySelector('.anan'), w = el.querySelector('.anaowl');
-  if (L[k + 1] && ttsOK()) ttsFetch(L[k + 1]).catch(() => {});
+  /* fetch the next line only after this one arrives: Botnoi takes one request at a time per key */
+  if (L[k + 1] && ttsOK()) ttsFetch(text).catch(() => {}).then(() => { if (token === ana.token && ttsOK()) ttsFetch(L[k + 1]).catch(() => {}); });
   speakLine(text, est, () => token === ana.token, {
     start: () => w.classList.add('talking'),
     end: () => { w.classList.remove('talking'); setTimeout(() => { if (token === ana.token) anaPlay(id, k + 1); }, 300); },
-    mode: m => { const mn = MODE_NOTE[m]; note.hidden = !mn; note.textContent = mn || ''; }
+    mode: m => { const mn = MODE_NOTE(m); note.hidden = !mn; note.textContent = mn || ''; }
   });
 }
 function anaCard(ipo){

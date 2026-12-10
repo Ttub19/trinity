@@ -131,8 +131,8 @@ function fin(ipo){
     </div>
     <div class="card"><h3>${t('ip.keyNums')}</h3>${f.metrics.map(([a, b]) => `<div class="metric"><span>${a}</span><b class="num">${b}</b></div>`).join('')}</div>
     ${ipo.pe ? `<div class="card"><h3>${t('ip.peH')}</h3>
-      <div class="pe-row"><span>${ipo.ticker}</span><div class="pe-bar me" style="width:80%"></div><span class="num">${t('ip.times', {n:ipo.pe})}</span></div>
-      <div class="pe-row"><span>${esc(ipo.peerName)}</span><div class="pe-bar" style="width:80%"></div><span class="num">≈${t('ip.times', {n:ipo.peerPe})}</span></div>
+      <div class="pe-row"><span>${ipo.ticker}</span><div class="pe-bar me" style="width:${peW(ipo.pe, ipo)}%"></div><span class="num">${t('ip.times', {n:ipo.pe})}</span></div>
+      <div class="pe-row"><span>${esc(ipo.peerName)}</span><div class="pe-bar" style="width:${peW(ipo.peerPe, ipo)}%"></div><span class="num">≈${t('ip.times', {n:ipo.peerPe})}</span></div>
       <p class="small muted" style="margin-top:8px">${esc(ipo.peNote)}</p></div>` : `<div class="card"><h3>${t('ip.peH')}</h3><p>${t('ip.noPe')}</p></div>`}`;
 }
 
@@ -159,4 +159,5 @@ function news(ipo){
       <div id="newsresult" class="small" style="margin-top:8px"></div>
     </div>`;
 }
-
+/* P/E bar width: the larger of the stock and its group fills 80%, the other in proportion */
+function peW(v, ipo){ const m = Math.max(+ipo.pe || 0, +ipo.peerPe || 0); return m > 0 && +v > 0 ? Math.max(6, Math.round(+v / m * 80)) : 0; }

@@ -58,7 +58,7 @@ function marketScreen(){
     const g = LIVE.gold, spread = g.barSell - g.barBuy;
     body = `<div class="goldcard"><div class="m">${t('mk.goldBar')}${g.sim ? ' · ' + t('mk.demoData') : ''}</div>
         <div class="gprice"><div><span>${t('mk.goldBuy')}</span><b class="num">${nf(g.barBuy)}</b></div><div><span>${t('mk.goldSell')}</span><b class="num">${nf(g.barSell)}</b></div></div>
-        <div class="vc">${chgHTML(g.barChgDay / g.barSell * 100)}<span class="num down">${t('mk.goldChg', {n:g.barChgDay})}</span></div>
+        <div class="vc">${chgHTML(g.barChgDay / g.barSell * 100)}<span class="num ${g.barChgDay > 0 ? 'up' : g.barChgDay < 0 ? 'down' : 'flat'}">${t('mk.goldChg', {n:g.barChgDay})}</span></div>
         <div class="m" style="margin-top:8px">${t('mk.goldNo', {n:g.no})} · ${g.t}</div></div>
       <div class="goldbuy"><button class="btn" type="button" data-buygold>${t('mk.goldSave')}</button><button class="ghostbtn" type="button" data-goport="gold">${t('mk.goldPort')}</button></div>
       <div class="slist kvlist">
