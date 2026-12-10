@@ -71,9 +71,9 @@ const SGN_ICON = {
   warn:'<svg class="sgi" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M5 1.2L9.2 8.6H.8z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><path d="M5 4v2" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>',
   crit:'<svg class="sgi" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3.3.8h3.4l2.5 2.5v3.4L6.7 9.2H3.3L.8 6.7V3.3z" fill="currentColor"/><path d="M5 2.8v2.6" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/><circle cx="5" cy="7" r=".75" fill="#fff"/></svg>'
 };
-function qrow({sym, mkt, sub, sub2, p, last, cur, open, badge, pre, sim}){
+function qrow({sym, mkt, sub, sub2, p, last, cur, open, badge, pre, sim, title}){
   const body = `
-    <span class="sr-id"><b>${pre || ''}${esc(sym)}${badge || ''}</b><span class="sub">${flag(mkt)}<em>${esc(sub || mkt)}</em></span>${sub2 ? `<span class="sub2 num">${esc(sub2)}</span>` : ''}</span>
+    <span class="sr-id"><b>${pre || ''}${esc(title || sym)}</b>${badge ? `<span class="sr-badge">${badge}</span>` : ''}<span class="sub">${flag(mkt)}<em>${esc(sub || mkt)}</em></span>${sub2 ? `<span class="sub2 num">${esc(sub2)}</span>` : ''}</span>
     ${chgHTML(p)}
     <span class="sr-px"><b class="num">${nf(last)}</b> <small>${cur}</small>${(sim !== undefined ? sim : (typeof isStockMock === 'function' ? (mkt === 'US' ? isMockData() : isStockMock(sym)) : true)) ? `<span class="simpx">${t('pz.sim')}</span>` : ''}</span>
     ${open ? CHEV : '<span></span>'}`;
@@ -86,10 +86,11 @@ function stockRow(id){
   const s = IPOS[id], q = LIVE.th[s.ticker], n = foundCount(s), crit = Object.values(s.checks).includes('crit');
   const lv = n === 0 ? 'ok' : crit ? 'crit' : 'warn';
   /* shape as well as colour, so the level reads without colour vision */
-  const badge = `<span class="sgn ${lv}">${SGN_ICON[lv]}${t('sgn.know', {n})}<span class="sr-only"> ${lv === 'ok' ? t('sgn.okLong') : lv === 'crit' ? t('sgn.crit') : t('sgn.warn')}</span></span>`;
-  const sub = s.brand.split(' · ')[0];
+  const badge = `<span class="sgn ${lv}">${SGN_ICON[lv]}${n ? t('sgn.know', {n}) : t('sgn.okShort')}<span class="sr-only"> ${lv === 'ok' ? t('sgn.okLong') : lv === 'crit' ? t('sgn.crit') : t('sgn.warn')}</span></span>`;
+  /* brand first: people know "7-Eleven", not "CPALL" */
+  const title = s.brand.split(' · ')[0], sub = s.ticker;
   const sim = typeof isStockMock === 'function' ? isStockMock(s.ticker) : true;
-  const html = q ? qrow({sym:s.ticker, mkt:'TH', sub, p:q.p, last:q.l, cur:'THB', open:id, badge, sim}) : qrow({sym:s.ticker, mkt:'TH', sub, p:0, last:s.simPrice, cur:'THB', open:id, badge, sim:true});
+  const html = q ? qrow({sym:s.ticker, title, mkt:'TH', sub, p:q.p, last:q.l, cur:'THB', open:id, badge, sim}) : qrow({sym:s.ticker, title, mkt:'TH', sub, p:0, last:s.simPrice, cur:'THB', open:id, badge, sim:true});
   return html.replace('class="srow"', `class="srow" data-cat="${s.cat}"`);
 }
 /* fund dates and status in the chosen language (fmtD / fmtP / fundStatus in 09 stay Thai for other callers) */

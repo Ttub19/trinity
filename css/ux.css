@@ -1,0 +1,50 @@
+/* Easier to read and use (loads last). Bigger small text, darker grey, brand-first stock rows,
+   the 3-line quick answer, plain meanings under key numbers, quieter AI owl while scrolling. */
+
+/* 8: grey text a step darker, small text a step bigger */
+:root{--muted:#57574F}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){--muted:#B9B9B3} }
+:root[data-theme="dark"]{--muted:#B9B9B3}
+.sr-id .sub,.sr-id .sub2,.kv span,.tusum span{font-size:13px}
+.small{font-size:13px}
+
+/* 1: brand name big, ticker small under it, warning badge on its own line */
+.sr-id b{font-size:17px}
+.sr-badge{display:flex;min-width:0}
+.sr-id .sub em{font-family:var(--display);font-weight:600;letter-spacing:.02em}
+
+/* 5: badge a touch bigger so "ระวัง 2 เรื่อง" reads at a glance */
+.sgn{font-size:12.5px;padding:1px 7px;display:inline-flex;align-items:center;gap:4px}
+
+/* 2: one quiet line for checks without data */
+.results .r-narest small{display:block;font-size:12px;color:var(--muted);margin-top:1px}
+
+/* 3: the 3 questions a beginner asks, answered first */
+.qa3 h3{margin-bottom:8px}
+.qa3 ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.qa3 li{display:grid;grid-template-columns:76px minmax(0,1fr);gap:10px;align-items:start;line-height:1.5}
+.qa3 li b{font-size:13px;font-weight:600;padding:2px 8px;border-radius:999px;text-align:center;white-space:nowrap}
+.qa3 .qa-what b{background:var(--track);color:var(--ink)}
+.qa3 .qa-good b{background:var(--good-soft);color:var(--good)}
+.qa3 .qa-warn b{background:var(--warn-soft);color:var(--warn)}
+.foldsub{margin:0 0 8px}
+
+/* 4: plain meaning under each key number */
+.kv .kvhelp{display:block;margin-top:4px;font-style:normal;font-size:12px;line-height:1.4;color:var(--ink-2)}
+
+/* 7: bottom buy bar: short label, bigger price */
+.buybar .tusum b{font-size:18px}
+
+/* 6: owl steps back while the list scrolls, so it never hides a row */
+.owlfab{transition:opacity .2s ease-out}
+.owlfab.calm{opacity:.25;pointer-events:none}
+@media (prefers-reduced-motion: reduce){ .owlfab{transition:none} }
+
+/* key numbers as rows (label | number, meaning underneath): three narrow columns were too tight for the meanings */
+.ipofacts .kv{grid-template-columns:1fr}
+.ipofacts .kv div{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;align-items:baseline;padding:10px 14px}
+.ipofacts .kv div + div{border-left:0;border-top:1px solid var(--line)}
+.ipofacts .kv span{grid-column:1;grid-row:1}
+.ipofacts .kv b{grid-column:2;grid-row:1;text-align:right}
+.ipofacts .kv b small{display:inline;margin:0 0 0 2px}
+.ipofacts .kv .kvhelp{grid-column:1 / -1;grid-row:2}
