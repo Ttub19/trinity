@@ -9,6 +9,12 @@ function openBuy(id, from, reel, dir){
   const app = document.getElementById('app');
   app.classList.remove('slide-l', 'slide-r'); void app.offsetWidth; app.classList.add(dir === 'r' ? 'slide-r' : 'slide-l');
 }
+/* demo money already spent on buys this calendar month (manual buys and auto-save rounds), so the budget bar counts both */
+function monthSpent(){
+  if (typeof walletState !== 'function') return 0;
+  const m = (typeof todayISO === 'function' ? todayISO() : new Date().toISOString()).slice(0, 7);
+  return Math.round(walletState().tx.filter(x => x.k === 'out' && String(x.d).slice(0, 7) === m).reduce((s, x) => s + (+x.a || 0), 0) * 100) / 100;
+}
 function buyTotals(ipo, q){
   const gross = ipo.simPrice * q, fee = Math.round(gross * FEE * 100) / 100;
   return {gross, fee, total: gross + fee};
@@ -47,7 +53,7 @@ function buyScreen(ipo){
         <div class="metric"><span>${t('buy.fee')}</span><b class="num" id="t-fee"></b></div>
         <div class="metric"><span><b>${t('buy.total')}</b></span><b class="num" id="t-total" style="font-size:20px"></b></div>
         <p class="hintline gzLife" id="t-life"></p>
-        <p class="hintline" style="margin-top:12px">${t('buy.budget', {b:fmt(BUDGET)})}</p>
+        <p class="hintline" style="margin-top:12px">${t('buy.budget', {b:fmt(BUDGET)})}</p>${monthSpent() > 0 ? `<p class="hintline">${t('ux.spent', {n:fmt(monthSpent())})}</p>` : ''}
         <div class="budget" id="budget" role="img"><i></i></div>
         <p class="hintline" id="budgetnote"></p>
       </div>
@@ -70,10 +76,10 @@ function bindBuy(){
     document.getElementById('t-gross').textContent = t('buy.baht', {n:fmt(tot.gross)});
     document.getElementById('t-fee').textContent = t('buy.baht', {n:fmt(tot.fee)});
     document.getElementById('t-total').textContent = t('buy.baht', {n:fmt(tot.total)});
-    const pct = Math.min(100, tot.total / BUDGET * 100), bar = document.getElementById('budget');
-    bar.querySelector('i').style.width = pct + '%'; bar.classList.toggle('over', tot.total > BUDGET);
-    bar.setAttribute('aria-label', t('buy.budgetAria', {p:Math.round(tot.total / BUDGET * 100)}));
-    document.getElementById('budgetnote').textContent = tot.total > BUDGET ? t('buy.over', {n:fmt(tot.total - BUDGET)}) : t('buy.under', {n:fmt(BUDGET - tot.total)});
+    const used = monthSpent() + tot.total, pct = Math.min(100, used / BUDGET * 100), bar = document.getElementById('budget');
+    bar.querySelector('i').style.width = pct + '%'; bar.classList.toggle('over', used > BUDGET);
+    bar.setAttribute('aria-label', t('buy.budgetAria', {p:Math.round(used / BUDGET * 100)}));
+    document.getElementById('budgetnote').textContent = used > BUDGET ? t('buy.over', {n:fmt(used - BUDGET)}) : t('buy.under', {n:fmt(BUDGET - used)});
     document.getElementById('oddlot').textContent = q < 100 ? t('buy.odd') : t('buy.board');
     const short = !balanceOK(tot.total);
     if (short) document.getElementById('budgetnote').textContent = shortMsg(tot.total) + ' ' + t('buy.topup');

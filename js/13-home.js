@@ -5,7 +5,7 @@ function tileHTML(ipo){
   return `<button class="tile" type="button" data-open="${ipo.id}" data-cat="${ipo.cat}" data-find="${esc((ipo.brand + ' ' + ipo.ticker + ' ' + ipo.name).toLowerCase())}">
     <span class="tile-top">${ring(ipo, 40)}<span class="tick">${ipo.ticker}</span></span>
     <b>${esc(ipo.brand)}</b>
-    <span class="tile-what">${esc(ipo.sector)}</span>
+    <span class="tile-what">${esc(dl(ipo.sector))}</span>
     <span class="tile-flag ${tone}"><i></i>${n ? t('sgn.know', {n}) : t('sgn.okShort')}</span>
   </button>`;
 }
@@ -39,11 +39,11 @@ function projectNotesHTML(){
   return `<section class="pnotes" aria-labelledby="pn-h">
     <p class="pn-kick">Future Finance Innovation Hackathon 2026 · Invest Like Gen Z</p>
     <h2 id="pn-h">เกี่ยวกับโปรเจกต์ Trinity 2.0</h2>
-    <p class="pn-pitch">เริ่มจากแบรนด์ที่คุณใช้ทุกวัน แล้วอ่านหุ้นของบริษัทนั้นให้เข้าใจใน 1 นาที</p>
+    <p class="pn-pitch">${t('sh.pitch')}</p>
     <div class="pn-list">${STEPS.map((s, i) => { const n = NOTES[i]; return n ? `<details class="fold"><summary><span><em class="num">${i + 1}</em> ${s.label} · ${esc(n.title)}</span>${SMALL_CHEV}</summary>
       <div class="pn-body"><div class="crit-tags">${n.tags.map(t => `<span>${t}</span>`).join('')}</div><ul>${n.points.map(p => `<li>${esc(p)}</li>`).join('')}</ul>
       <button type="button" class="ghostbtn" data-pnstep="${i}">เปิดหน้านี้ในแอป</button></div></details>` : ''; }).join('')}</div>
-    <p class="pn-foot">ราคาตลาดบนเว็บสาธารณะเป็นข้อมูลจำลองสำหรับเดโม ตัวเลขงบมาจากงบปี 2568 และข่าวที่เผยแพร่ พร้อมลิงก์ที่มา การ์ดไม่ใช่คำแนะนำการลงทุน</p>
+    <p class="pn-foot">${t('sh.foot')}</p>
   </section>`;
 }
 /* home banner: swipe or tap the dots; no autoplay so nothing moves on its own */

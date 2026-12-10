@@ -158,7 +158,7 @@ function i18nStatic(){
   if (typeof document === 'undefined' || !document.querySelectorAll) return;
   if (document.documentElement) document.documentElement.lang = LANG;
   document.querySelectorAll('[data-i18n]').forEach(el => { const s = t(el.dataset.i18n); if (s) el.textContent = s; });
-  [['i18nAria', 'aria-label'], ['i18nTitle', 'title'], ['i18nPh', 'placeholder']].forEach(([k, attr]) => {
+  [['i18nAria', 'aria-label'], ['i18nTitle', 'title'], ['i18nPh', 'placeholder'], ['i18nAlt', 'alt']].forEach(([k, attr]) => {
     document.querySelectorAll('[data-' + k.replace(/[A-Z]/g, c => '-' + c.toLowerCase()) + ']').forEach(el => { const s = t(el.dataset[k]); if (s) el.setAttribute(attr, s); });
   });
 }

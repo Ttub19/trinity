@@ -23,18 +23,18 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bai+Jamjuree:wght@500;600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/tokens.css?v=20261210f1">
-<link rel="stylesheet" href="css/stage.css?v=20261210f1">
-<link rel="stylesheet" href="css/shared.css?v=20261210f1">
-<link rel="stylesheet" href="css/home.css?v=20261210f1">
-<link rel="stylesheet" href="css/ipo.css?v=20261210f1">
-<link rel="stylesheet" href="css/reels.css?v=20261210f1">
-<link rel="stylesheet" href="css/market-profile.css?v=20261210f1">
-<link rel="stylesheet" href="css/polish.css?v=20261210f1">
-<link rel="stylesheet" href="css/fab.css?v=20261210f1">
-<link rel="stylesheet" href="css/verify.css?v=20261210f1">
-<link rel="stylesheet" href="css/theme-b.css?v=20261210f1">
-<link rel="stylesheet" href="css/ux.css?v=20261210f1">
+<link rel="stylesheet" href="css/tokens.css?v=20261210e1">
+<link rel="stylesheet" href="css/stage.css?v=20261210e1">
+<link rel="stylesheet" href="css/shared.css?v=20261210e1">
+<link rel="stylesheet" href="css/home.css?v=20261210e1">
+<link rel="stylesheet" href="css/ipo.css?v=20261210e1">
+<link rel="stylesheet" href="css/reels.css?v=20261210e1">
+<link rel="stylesheet" href="css/market-profile.css?v=20261210e1">
+<link rel="stylesheet" href="css/polish.css?v=20261210e1">
+<link rel="stylesheet" href="css/fab.css?v=20261210e1">
+<link rel="stylesheet" href="css/verify.css?v=20261210e1">
+<link rel="stylesheet" href="css/theme-b.css?v=20261210e1">
+<link rel="stylesheet" href="css/ux.css?v=20261210e1">
 </head>
 <body>
 <div class="stage">
@@ -44,10 +44,10 @@
       <div class="kicker">Future Finance Innovation Hackathon 2026 · Invest Like Gen Z</div>
       <h1 class="brandline"><img data-mark alt="" width="52" height="52"><span class="wordmark">Trinity <i>2.0</i></span></h1>
     </div>
-    <p class="pitch">เริ่มจากแบรนด์ที่คุณใช้ทุกวัน แล้วอ่านหุ้นของบริษัทนั้นให้เข้าใจใน 1 นาที</p>
+    <p class="pitch" data-i18n="sh.pitch">เริ่มจากแบรนด์ที่คุณใช้ทุกวัน อ่านหุ้นของบริษัทนั้นให้เข้าใจใน 1 นาที แล้วฝึกซื้อด้วยเงินจำลอง</p>
     <ol class="steps" id="steps"></ol>
     <div class="notecard" id="notecard" aria-live="polite"></div>
-    <p class="stage-foot">ราคาตลาดบนเว็บสาธารณะเป็นข้อมูลจำลองสำหรับเดโม ตัวเลขงบมาจากงบปี 2568 และข่าวที่เผยแพร่ พร้อมลิงก์ที่มา การ์ดไม่ใช่คำแนะนำการลงทุน</p>
+    <p class="stage-foot" data-i18n="sh.foot">เงินในแอปเป็นเงินจำลอง ไม่ใช่เงินจริง · ราคาตลาดบนเว็บสาธารณะเป็นข้อมูลจำลองสำหรับเดโม ตัวเลขงบมาจากงบปี 2568 และข่าวที่เผยแพร่ พร้อมลิงก์ที่มา การ์ดไม่ใช่คำแนะนำการลงทุน</p>
   </aside>
 
   <div class="phone">
@@ -55,8 +55,8 @@
       <div class="notch" aria-hidden="true"></div>
       <div class="statusbar" aria-hidden="true"><span>9:41</span><span>5G</span></div>
       <div class="demobar" id="demobar" role="status">ข้อมูลจำลองสำหรับเดโม · ไม่ใช่ราคาตลาดจริง</div>
-      <div id="app"></div>
-      <button type="button" class="owlfab" id="aibar" aria-label="คุยกับน้องฮูก AI" title="คุยกับน้องฮูก · ลากไปวางที่ไหนก็ได้" data-i18n-aria="sh.fab" data-i18n-title="sh.fabTitle"><img data-owl alt="" width="52" height="52"><span class="fabtag" aria-hidden="true">AI</span></button>
+      <div id="app"><div class="boot" role="status"><span class="boot-spin" aria-hidden="true"></span><b>กำลังเปิด Trinity 2.0</b><small>Loading…</small></div><noscript><div class="boot"><b>แอปนี้ต้องเปิด JavaScript</b><small>This app needs JavaScript. Please turn it on and reload.</small></div></noscript></div>
+      <button type="button" class="owlfab" id="aibar" aria-label="คุยกับน้องฮูก AI" title="คุยกับน้องฮูก · ลากไปวางที่ไหนก็ได้" data-i18n-aria="sh.fab" data-i18n-title="sh.fabTitle"><img data-owl alt="น้องฮูก AI" data-i18n-alt="ux.owlAlt" width="52" height="52"><span class="fabtag" aria-hidden="true">AI</span></button>
       <nav class="tabbar" aria-label="เมนูหลัก" data-i18n-aria="sh.menu">
         <button type="button" data-nav="home"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M3.5 10L11 4l7.5 6v8a1 1 0 01-1 1h-13a1 1 0 01-1-1z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span data-i18n="nav.home">หน้าแรก</span></button>
         <button type="button" data-nav="market"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M3.5 17.5V4M3.5 17.5h15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M6.5 13.5l3.6-3.8 2.8 2.4 4.6-5.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="nav.market">ตลาด</span></button>
@@ -77,44 +77,45 @@
   </div>
 </div>
 
-<script src="js/31-i18n.js?v=20261210f1"></script><!-- loads first: every screen uses t() -->
-<script src="js/i18n-port.js?v=20261210f1"></script>
-<script src="js/i18n-screens.js?v=20261210f1"></script>
-<script src="js/i18n-ai.js?v=20261210f1"></script>
-<script src="js/i18n-reels.js?v=20261210f1"></script>
-<script src="js/i18n-autosave.js?v=20261210f1"></script>
-<script src="js/i18n-ux.js?v=20261210f1"></script>
-<script src="js/01-brand.js?v=20261210f1"></script>
-<script src="js/02-data-stocks.js?v=20261210f1"></script>
-<script src="js/03-reels-data.js?v=20261210f1"></script>
-<script src="js/04-mascot-voice.js?v=20261210f1"></script>
-<script src="js/05-reels.js?v=20261210f1"></script>
-<script src="js/06-buy.js?v=20261210f1"></script>
-<script src="js/07-state.js?v=20261210f1"></script>
-<script src="js/08-data-market.js?v=20261210f1"></script>
-<script src="js/09-data-funds.js?v=20261210f1"></script>
-<script src="js/10-pieces.js?v=20261210f1"></script>
-<script src="js/11-market.js?v=20261210f1"></script>
-<script src="js/12-profile.js?v=20261210f1"></script>
-<script src="js/13-home.js?v=20261210f1"></script>
-<script src="js/14-funds.js?v=20261210f1"></script>
-<script src="js/15-analysis.js?v=20261210f1"></script>
-<script src="js/16-ipo.js?v=20261210f1"></script>
-<script src="js/17-ai.js?v=20261210f1"></script>
-<script src="js/18-chat.js?v=20261210f1"></script>
-<script src="js/23-holders.js?v=20261210f1"></script>
-<script src="js/24-port.js?v=20261210f1"></script>
-<script src="js/19-app.js?v=20261210f1"></script>
-<script src="js/20-fab.js?v=20261210f1"></script>
-<script src="js/21-verify.js?v=20261210f1"></script>
-<script src="js/22-audit.js?v=20261210f1"></script>
-<script src="js/25-data.js?v=20261210f1"></script>
-<script src="js/26-tour.js?v=20261210f1"></script>
-<script src="js/27-secfund.js?v=20261210f1"></script>
-<script src="js/28-whatif.js?v=20261210f1"></script>
-<script src="js/29-pricechart.js?v=20261210f1"></script>
-<script src="js/30-scenario.js?v=20261210f1"></script>
-<script src="js/32-genz.js?v=20261210f1"></script>
-<script src="js/33-autosave.js?v=20261210f1"></script>
+<script src="js/31-i18n.js?v=20261210e1"></script><!-- loads first: every screen uses t() -->
+<script src="js/i18n-port.js?v=20261210e1"></script>
+<script src="js/i18n-screens.js?v=20261210e1"></script>
+<script src="js/i18n-ai.js?v=20261210e1"></script>
+<script src="js/i18n-reels.js?v=20261210e1"></script>
+<script src="js/i18n-autosave.js?v=20261210e1"></script>
+<script src="js/i18n-ux.js?v=20261210e1"></script>
+<script src="js/01-brand.js?v=20261210e1"></script>
+<script src="js/02-data-stocks.js?v=20261210e1"></script>
+<script src="js/03-reels-data.js?v=20261210e1"></script>
+<script src="js/04-mascot-voice.js?v=20261210e1"></script>
+<script src="js/05-reels.js?v=20261210e1"></script>
+<script src="js/06-buy.js?v=20261210e1"></script>
+<script src="js/07-state.js?v=20261210e1"></script>
+<script src="js/08-data-market.js?v=20261210e1"></script>
+<script src="js/09-data-funds.js?v=20261210e1"></script>
+<script src="js/10-pieces.js?v=20261210e1"></script>
+<script src="js/11-market.js?v=20261210e1"></script>
+<script src="js/12-profile.js?v=20261210e1"></script>
+<script src="js/13-home.js?v=20261210e1"></script>
+<script src="js/14-funds.js?v=20261210e1"></script>
+<script src="js/15-analysis.js?v=20261210e1"></script>
+<script src="js/16-ipo.js?v=20261210e1"></script>
+<script src="js/17-ai.js?v=20261210e1"></script>
+<script src="js/18-chat.js?v=20261210e1"></script>
+<script src="js/23-holders.js?v=20261210e1"></script>
+<script src="js/24-port.js?v=20261210e1"></script>
+<script src="js/19-app.js?v=20261210e1"></script>
+<script src="js/20-fab.js?v=20261210e1"></script>
+<script src="js/21-verify.js?v=20261210e1"></script>
+<script src="js/22-audit.js?v=20261210e1"></script>
+<script src="js/25-data.js?v=20261210e1"></script>
+<script src="js/26-tour.js?v=20261210e1"></script>
+<script src="js/27-secfund-snap.js?v=20261210e1"></script>
+<script src="js/27-secfund.js?v=20261210e1"></script>
+<script src="js/28-whatif.js?v=20261210e1"></script>
+<script src="js/29-pricechart.js?v=20261210e1"></script>
+<script src="js/30-scenario.js?v=20261210e1"></script>
+<script src="js/32-genz.js?v=20261210e1"></script>
+<script src="js/33-autosave.js?v=20261210e1"></script>
 </body>
 </html>

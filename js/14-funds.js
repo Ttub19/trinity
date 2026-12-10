@@ -14,9 +14,9 @@ function fundCard(id){
     : `
     <span class="fund-m">${esc(f.amc)}</span>
     <span class="fund-tag">${esc(f.tag)}</span>
-    <span class="fund-n">${f.min ? t('fd.minBaht', {n:`<b class="num">${f.min.toLocaleString('en-US')}</b>`}) : t('fd.minSee')} · ${f.risk ? t('fd.riskOf8', {n:`<b class="num">${f.risk}</b>`}) : t('fd.riskSee')}${f.term ? ` · ${t('fd.term')} <b>${f.term}</b>` : ''}</span>`;
+    <span class="fund-n">${f.min ? t('fd.minBaht', {n:`<b class="num">${f.min.toLocaleString('en-US')}</b>`}) : t('fd.minSee')} · ${f.risk ? t('fd.riskOf8', {n:`<b class="num">${f.risk}</b>`}) : t('fd.riskSee')}${f.term ? ` · ${t('fd.term')} <b>${dl(f.term)}</b>` : ''}</span>`;
   return `<div class="fundwrap"><button type="button" class="fund" data-fund="${id}">
-    <span class="fund-top"><span class="fcode">${f.code}</span><span class="chip c-info">${f.kind}</span></span>
+    <span class="fund-top"><span class="fcode">${f.code}</span><span class="chip c-info">${dl(f.kind)}</span></span>
     <b>${esc(f.name)}</b>${body}
     ${st ? `<span class="fund-st"><span class="chip ${st.cls}">${fundLabel(st, f)}</span><span>${t('fd.offer', {p:fmtPL(f)})}</span></span>` : ''}
   </button>${starBtn(id)}</div>`;
@@ -54,7 +54,7 @@ function fundsScreen(){
     <p class="ftintro">${t('fd.intro.' + fv)}</p>
     <div class="slist">${ids.map(fundRow).join('')}</div>
     ${fv !== 'term' ? `<div class="sec-title"><h2>${t('fd.whatIx')}</h2><em>${t('fd.whatIxSub')}</em></div>
-    <div class="group gloss">${Object.values(INDEXES).map(ix => `<details><summary>${ix.name} <span>${esc(ix.plain)}</span></summary><p>${t('fd.ixReview')} ${ix.stocks.map(s => IPOS[s].ticker).join(', ')} <a href="${ix.url}">${t('fd.ixSeeAll')}</a></p></details>`).join('')}</div>` : ''}
+    <div class="group gloss">${Object.values(INDEXES).map(ix => `<details><summary>${ix.name} <span>${esc(dl(ix.plain))}</span></summary><p>${t('fd.ixReview')} ${ix.stocks.map(s => IPOS[s].ticker).join(', ')} <a href="${ix.url}">${t('fd.ixSeeAll')}</a></p></details>`).join('')}</div>` : ''}
     <p class="disclaimer">${fv !== 'term' ? ixAsof() + ' ' + t('fd.ixDisc') + ' ' : ''}${fv !== 'general' ? t('fd.offerDisc') + ' ' : ''}${t('fd.notAdvice')}</p>`;
   }
   return `
@@ -72,8 +72,8 @@ function fundScreen(f){
   const ix = f.index ? INDEXES[f.index] : null, st = fundStatus(f), on = state.watch.includes(f.id);
   const kv = f.type === 'general'
     ? [[t('fd.kvTracks'), t('fd.kvIndex', {ix:f.index})], [t('fd.kvRisk'), t('fd.kvOf8', {n:f.risk})], [t('fd.kvHow'), f.kind === 'ETF' ? t('fd.kvOnSet') : t('fd.kvInApp')]]
-    : [[f.term ? t('fd.kvTerm') : t('fd.kvClose'), f.term || fmtDL(f.to)], [t('fd.kvMin'), f.min ? f.min.toLocaleString('en-US') + ` <small>${t('fd.baht')}</small>` : `<small>${t('fd.kvSee')}</small>`], [t('fd.kvRisk'), f.risk ? t('fd.kvOf8', {n:f.risk}) : `<small>${t('fd.kvSee')}</small>`]];
-  const about = ix ? t('fd.about', {kind:ix.name === 'SETHD' ? t('fd.aboutHd') : t('fd.aboutIx'), ix:ix.name, plain:esc(ix.plain)}) + (f.what ? ' ' + esc(f.what) : '') : esc(f.what);
+    : [[f.term ? t('fd.kvTerm') : t('fd.kvClose'), dl(f.term) || fmtDL(f.to)], [t('fd.kvMin'), f.min ? f.min.toLocaleString('en-US') + ` <small>${t('fd.baht')}</small>` : `<small>${t('fd.kvSee')}</small>`], [t('fd.kvRisk'), f.risk ? t('fd.kvOf8', {n:f.risk}) : `<small>${t('fd.kvSee')}</small>`]];
+  const about = ix ? t('fd.about', {kind:ix.name === 'SETHD' ? t('fd.aboutHd') : t('fd.aboutIx'), ix:ix.name, plain:esc(dl(ix.plain))}) + (f.what ? ' ' + esc(f.what) : '') : esc(f.what);
   const riskTxt = f.risk && RISK_TXT[f.risk] ? (t('fd.riskTxt' + f.risk) || RISK_TXT[f.risk]) : t('fd.riskScale');
   const riskLi = f.risk ? `<li><i></i><b>${t('fd.riskLv', {n:f.risk})}</b><span>${riskTxt}</span></li>` : `<li><i></i><b>${t('fd.riskLvNone')}</b><span>${t('fd.riskLvSee')}</span></li>`;
   const howLi = f.type === 'general' ? `<li><i></i><b>${esc(f.how)}</b><span>${f.kind === 'ETF' ? t('fd.howEtf') : t('fd.howNav')}</span></li>` : `<li><i></i><b>${esc(f.how)}</b><span>${f.type === 'term' ? t('fd.howTerm') : t('fd.howIpo')}</span></li>`;
@@ -86,7 +86,7 @@ function fundScreen(f){
     <div class="topbar"><button class="back" type="button" data-backfunds aria-label="${t('fd.back')}"><svg width="20" height="20" viewBox="0 0 18 18" aria-hidden="true"><path d="M11 3L5 9l6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="tbr"><span class="chip c-info">${f.kind}</span>${starBtn(f.id)}</span></div>
     <div class="ipohead">
       <div class="m">${f.code} · ${esc(f.amc)}</div>
-      <h2>${esc(f.name)}</h2>
+      <h2>${esc(f.name)}</h2>${thaiNote()}
       ${st ? `<div class="m" style="margin-top:6px"><span class="chip ${st.cls}">${fundLabel(st, f)}</span> ${t('fd.offer', {p:fmtPL(f)})}</div>` : ''}
       <div class="kv">${kv.map(([l, v]) => `<div><span>${l}</span><b class="num" style="font-size:${v.length > 12 ? 13 : 16}px">${v}</b></div>`).join('')}</div>
       <button type="button" class="ghostbtn watchbtn ${on ? 'on' : ''}" data-watch="${f.id}" aria-pressed="${on}">${starIcon(on)}<span>${on ? t('fd.watchingBtn') : t('fd.watchBtn')}</span></button>
