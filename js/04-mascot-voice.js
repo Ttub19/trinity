@@ -149,7 +149,8 @@ function speakLine(text, est, alive, cb){
     }).catch(() => { tts.failUntil = Date.now() + 60000; device(); });
   } else device();
 }
-const MODE_NOTE = {gemini:'', device:'', muted:t('rl.muted'), nothai:t('rl.noThai')};
+/* read at show time so the note follows the TH/EN switch */
+const MODE_NOTE = m => m === 'muted' ? t('rl.muted') : m === 'nothai' ? t('rl.noThai') : '';
 function anchorPlay(i, k){
   const r = REELS[i]; if (!r || k >= r.lines.length){ player.running = false; talking(i, false); const el = anchorEl(i); if (el){ el.querySelector('.tapstart').hidden = false; el.querySelector('.lower').hidden = true; el.querySelector('.tapstart span').textContent = t('rl.again'); } return; }
   anaStop();
@@ -162,7 +163,7 @@ function anchorPlay(i, k){
   speakLine(text, est, () => token === player.token, {
     start: () => talking(i, true),
     end: () => { talking(i, false); setTimeout(() => { if (token === player.token) anchorPlay(i, k + 1); }, 380); },
-    mode: m => { const t = MODE_NOTE[m]; note.hidden = !t; note.textContent = t || ''; }
+    mode: m => { const t = MODE_NOTE(m); note.hidden = !t; note.textContent = t || ''; }
   });
 }
 function anchorStop(){ player.token++; player.running = false; stopSpeech(); talking(player.reel, false); }
