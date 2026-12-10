@@ -97,6 +97,7 @@ function profileScreen(){
       <div class="themeseg" role="radiogroup" aria-label="${t('pf.themeTitle')}">${['auto', 'light', 'dark'].map(k => `<button type="button" role="radio" aria-checked="${th === k}" data-theme-set="${k}">${t('pf.theme.' + k)}</button>`).join('')}</div>
       <div class="mrow static"><span class="mic">${IC.chat}</span><span class="mtx"><b>${t('pf.lang')}</b><small>${LANG === 'en' ? 'English' : 'ไทย'}</small></span></div>
       <div class="themeseg two" role="radiogroup" aria-label="ภาษา Language">${[['th', 'ไทย'], ['en', 'English']].map(([k, l]) => `<button type="button" role="radio" aria-checked="${LANG === k}" data-lang="${k}" lang="${k}">${l}</button>`).join('')}</div>
+      ${typeof ageBtns === 'function' ? `<div class="mrow static"><span class="mic">${IC.clock}</span><span class="mtx"><b>${t('ux.ageTitle')}</b><small>${t('ux.ageSub')}</small></span></div>${ageBtns()}` : ''}
       <div class="mrow static"><span class="mic">${IC.bell}</span><span class="mtx"><b>${t('pf.notify')}</b><small>${t('pf.notifySub')}</small></span><button type="button" class="switch" role="switch" aria-checked="${!!prefs.notify}" data-pref="notify" aria-label="${t('pf.notify')}"><i></i></button></div>
       ${mrow('lock', t('pf.pin'), t('pf.pinSub'), '', `data-todo="${esc(t('pf.todoPin'))}"`)}</div>
     <div class="mgroup"><h3>${t('pf.gData')}</h3>${typeof dataSourceHTML === "function" ? dataSourceHTML() : ""}</div>

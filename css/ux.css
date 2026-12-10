@@ -48,3 +48,17 @@
 .ipofacts .kv b{grid-column:2;grid-row:1;text-align:right}
 .ipofacts .kv b small{display:inline;margin:0 0 0 2px}
 .ipofacts .kv .kvhelp{grid-column:1 / -1;grid-row:2}
+
+/* English mode: note that long data text is Thai */
+.thnote{margin:6px 0 0;font-size:12.5px;line-height:1.45;color:var(--muted);background:var(--chip-bg, rgba(127,127,127,.1));border-radius:8px;padding:6px 10px}
+
+/* first paint before the scripts run, and the no-JavaScript message */
+.boot{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:60vh;padding:24px;text-align:center;color:var(--muted)}
+.boot b{font-size:16px;color:var(--ink, inherit)}
+.boot small{font-size:13px}
+.boot-spin{width:34px;height:34px;border-radius:50%;border:3px solid rgba(127,127,127,.25);border-top-color:#C9A24A}
+@media (prefers-reduced-motion: no-preference){ .boot-spin{animation:bootspin .9s linear infinite} }
+@keyframes bootspin{to{transform:rotate(360deg)}}
+
+/* fund page facts: long English values ("SETHD index") wrap instead of running into the next column */
+.ipohead:not(.ipofacts) .kv b{white-space:normal;overflow-wrap:anywhere;line-height:1.2}

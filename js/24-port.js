@@ -196,7 +196,7 @@ function fundBuyScreen(f){
   const st = fundStatus(f), closed = st && st.s !== 'open', min = f.min || DEMO_MIN, amt = state.famt ?? Math.max(min, 1000);
   if (state.fdone) return pageTop(t('pt.act.fund'), t('pt.sim')) + `<div class="buywrap"><div class="card done">${DONE_SVG}<h3>${t('pt.fDone')}</h3><p class="num">${f.code} ${nf(state.fdone)} ${t('pt.baht')}</p><p class="small muted">${t('pt.fDoneSub')}</p><button class="btn" type="button" data-goport="fund">${t('pt.fSeePort')}</button><button class="textbtn" type="button" data-goback>${t('pt.fBack')}</button></div></div>`;
   return pageTop(t('pt.act.fund'), t('pt.sim')) + `
-    <div class="buyhead"><div class="m">${esc(f.amc)} · ${f.kind}</div><h2>${t('pt.buyX', {x:f.code})}</h2><div class="price"><span>${esc(f.name)}</span></div></div>
+    <div class="buyhead"><div class="m">${esc(f.amc)} · ${esc(dl(f.kind))}</div><h2>${t('pt.buyX', {x:f.code})}</h2><div class="price"><span>${esc(f.name)}</span></div></div>
     <div class="buywrap">
       ${closed ? `<div class="card"><b>${st.label}</b><p class="small" style="margin:4px 0 0">${t('pt.fClosed', {p:fmtP(f)})}</p></div>` : ''}
       <div class="card riskline"><b>${t('pt.fRisk', {n:f.risk || '–'})}</b><span>${esc(RISK_TXT[f.risk] || t('pt.fRiskSee'))}</span></div>
@@ -397,7 +397,7 @@ async function storyPNG(ipo){
 
   /* who */
   let y = 316; text(ipo.ticker, L, y, 700, 104, INK, 'd');
-  y += 60; x.font = font(500, 34); text(clampLines(x, `${ipo.brand.split(' · ')[0]} · ${ipo.sector || ipo.market || ''} · ${ipo.when}`.replace(/ · ·/g, ' ·'), CW, 1)[0], L, y, 500, 34, MUTE);
+  y += 60; x.font = font(500, 34); text(clampLines(x, `${ipo.brand.split(' · ')[0]} · ${dl(ipo.sector || ipo.market || '')} · ${dl(ipo.when)}`.replace(/ · ·/g, ' ·'), CW, 1)[0], L, y, 500, 34, MUTE);
 
   /* what it does */
   y += 76; label(t('pt.pWhat'), y); y += 54; x.font = font(500, 38);
@@ -438,7 +438,7 @@ async function storyPNG(ipo){
 
   /* what to watch out for, then strengths */
   const nf6 = foundCount(ipo), hd = typeof HOLDERS !== 'undefined' && HOLDERS[ipo.id], BOTTOM = H - 344 - (hd ? 142 : 0);
-  y += 62; label(nf6 ? t('pt.pWarnN', {n:nf6}) : t('pt.pWarn0', {w:ipo.when}), y); y += 18;
+  y += 62; label(nf6 ? t('pt.pWarnN', {n:nf6}) : t('pt.pWarn0', {w:dl(ipo.when)}), y); y += 18;
   const risk = ipo.signals.length ? [] : [['!', t('pt.pRisk'), WARN]];
   const items = [...ipo.signals.slice(0, 2).map(s => ['!', s.title, s.level === 'crit' ? CRIT : WARN]), ...risk, ...ipo.strengths.slice(0, 4 - Math.min(2, Math.max(1, ipo.signals.length))).map(z => ['+', z, GOOD])];
   let shownStrong = false;

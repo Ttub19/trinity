@@ -182,7 +182,7 @@ if (typeof document !== 'undefined'){
     const tg = e.target && e.target.closest ? e.target : null; if (!tg) return;
     const age = tg.closest('[data-age]');
     if (age){ obSet({age:age.dataset.age}); document.querySelectorAll('[data-age]').forEach(b => b.setAttribute('aria-pressed', b.dataset.age === age.dataset.age));
-      if (state.screen === 'open' && typeof rerender === 'function' && !document.querySelector('.tour')) rerender(true); return; }
+      if ((state.screen === 'open' || state.screen === 'profile') && typeof rerender === 'function' && !document.querySelector('.tour')) rerender(true); return; }
     const br = tg.closest('[data-obbrand]');
     if (br){ let on = obGet().brands; const id = br.dataset.obbrand;
       on = on.includes(id) ? on.filter(x => x !== id) : on.concat(id).slice(-3); obSet({brands:on});

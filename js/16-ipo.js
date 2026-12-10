@@ -3,9 +3,9 @@ function ipoScreen(ipo){
   return `
     <div class="topbar"><button class="back" type="button" data-back aria-label="${t('ipo.back')}"><svg width="20" height="20" viewBox="0 0 18 18" aria-hidden="true"><path d="M11 3L5 9l6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="tbr"><span class="chip c-info">${t('ipo.realFin')}</span>${(on => `<button type="button" class="star" data-watchs="${ipo.id}" aria-pressed="${on}" aria-label="${on ? t('ipo.unwatch') : t('ipo.watch')} ${ipo.ticker}">${starIcon(on)}</button>`)(state.watchS.includes(ipo.id))}</span></div>
     <div class="ipohead">
-      <div class="m">${esc(ipo.brand)} · ${ipo.ticker} · ${ipo.market} · ${t('ipo.sector')}${esc(ipo.sector)}</div>
+      <div class="m">${esc(ipo.brand)} · ${ipo.ticker} · ${ipo.market} · ${t('ipo.sector')}${esc(dl(ipo.sector))}</div>
       <h2>${esc(ipo.name)}</h2>
-      <div class="m">${ipo.when}</div>
+      <div class="m">${dl(ipo.when)}</div>${thaiNote()}
       ${(q => q ? `<div class="pxrow"><b class="num">${nf(q.l)}</b><span class="u">${t('ipo.baht')}</span><span class="chg num ${q.p < 0 ? 'dn' : q.p > 0 ? 'up' : ''}">${q.p > 0 ? '+' : ''}${nf(q.p)}%</span><small>${typeof priceNote === "function" ? priceNote(ipo.ticker) : t('demo.price')}</small></div>` : '')(LIVE.th[ipo.ticker])}
     </div>
     <div class="seg"><div class="track" role="tablist" aria-label="${t('ipo.tabsAria')}">${tabs.map(([k, l]) => `<button role="tab" type="button" data-tab="${k}" aria-selected="${state.tab === k}">${l}</button>`).join('')}</div></div>

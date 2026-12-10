@@ -45,7 +45,7 @@ function studioSVG(){
 function deskSVG(){
   return `<svg viewBox="0 0 400 96" aria-hidden="true"><path d="M8 18 H392 L372 92 H28 Z" fill="#262035"/><rect x="0" y="8" width="400" height="16" rx="6" fill="#3B4866"/><rect x="0" y="8" width="400" height="3" rx="1.5" fill="#ECCB88" opacity=".6"/>
     <rect x="132" y="40" width="136" height="32" rx="8" fill="#1A1527" stroke="#ECCB88" stroke-opacity=".5"/>
-    <text x="200" y="61" text-anchor="middle" font-size="14" font-weight="700" fill="#ECCB88" font-family="Bai Jamjuree, sans-serif">Trinity ข่าว</text></svg>`;
+    <text x="200" y="61" text-anchor="middle" font-size="14" font-weight="700" fill="#ECCB88" font-family="Bai Jamjuree, sans-serif">${dl('Trinity ข่าว')}</text></svg>`;
 }
 
 /* ---------- voice (device text-to-speech, Thai) ---------- */
@@ -104,8 +104,11 @@ const SILENT_WAV = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAI
 function unlockAudio(){ if (!TTS_URL()) return; try { tts.el = tts.el || new Audio(); tts.el.src = SILENT_WAV; const p = tts.el.play(); if (p && p.catch) p.catch(() => {}); } catch(e){} }
 function ttsFetch(text){
   if (!tts.cache.has(text)){
-    tts.cache.set(text, fetch(TTS_URL(), {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({text})})
+    /* give up after 12 s so a slow voice service never leaves the clip waiting: the caller falls back to the device voice */
+    const ac = typeof AbortController === 'function' ? new AbortController() : null, timer = ac ? setTimeout(() => ac.abort(), 12000) : 0;
+    tts.cache.set(text, fetch(TTS_URL(), {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({text}), signal:ac ? ac.signal : undefined})
       .then(r => { if (!r.ok) throw new Error('tts ' + r.status); return r.blob(); })
+      .finally(() => clearTimeout(timer))
       .then(blob => URL.createObjectURL(blob))
       .catch(e => { tts.cache.delete(text); throw e; }));
   }
@@ -204,7 +207,7 @@ function sceneHTML(reel, sc){
   return '';
 }
 function anchorHTML(r, i){
-  return `<section class="reel anchor" data-reel="${i}" aria-label="${t('rl.clip')} ${esc(r.title)}">
+  return `<section class="reel anchor" data-reel="${i}" aria-label="${t('rl.clip')} ${esc(dl(r.title))}">
       <div class="progress" aria-hidden="true">${r.lines.map(() => '<span><i></i></span>').join('')}</div>
       ${studioSVG()}
       <div class="ai-label">${t('rl.aiMade')}</div>
@@ -212,7 +215,7 @@ function anchorHTML(r, i){
       <div class="lower" hidden></div>
       <div class="voicenote" hidden></div>
       <button class="tapstart" type="button" data-tapstart="${i}"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2v12l11-6z" fill="currentColor"/></svg><span>${t('rl.tap')}</span></button>
-      <div class="reel-meta"><b>${esc(r.title)}</b><small>${r.ipo ? t('rl.fromCheck') : ''}${t('rl.notAdvice')}</small></div>
+      <div class="reel-meta"><b>${esc(dl(r.title))}</b><small>${r.ipo ? t('rl.fromCheck') : ''}${t('rl.notAdvice')}</small></div>
       <div class="reel-side">
         <button type="button" data-mute aria-pressed="${voice.muted}" aria-label="${t('rl.muteAria')}">${voice.muted ? '<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 8h3l4-3v10l-4-3H3z" fill="currentColor"/><path d="M13 7l5 6M18 7l-5 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>' : '<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 8h3l4-3v10l-4-3H3z" fill="currentColor"/><path d="M13 7.5a3.5 3.5 0 010 5M15 5.5a6.5 6.5 0 010 9" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>'}</button><span>${t('rl.sound')}</span>
         ${r.ipo ? `<button type="button" data-rewrite="${i}" aria-label="${t('rl.rewriteAria')}"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2l1.8 4.2L16 8l-4.2 1.8L10 14l-1.8-4.2L4 8l4.2-1.8z" fill="currentColor"/><path d="M15.5 13l.8 1.7 1.7.8-1.7.8-.8 1.7-.8-1.7-1.7-.8 1.7-.8z" fill="currentColor"/></svg></button><span>${t('rl.rewrite')}</span>

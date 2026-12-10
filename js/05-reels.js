@@ -1,13 +1,13 @@
 function reelsScreen(){
   return `<div class="reels" id="reels">${REELS.map((r, i) => r.type === 'anchor' ? anchorHTML(r, i) : `
-    <section class="reel" data-reel="${i}" aria-label="${t('rl.clip')} ${esc(r.title)}">
+    <section class="reel" data-reel="${i}" aria-label="${t('rl.clip')} ${esc(dl(r.title))}">
       ${r.bg ? `<img class="reel-bg" src="${r.bg}" alt="">` : ''}
       <div class="progress" aria-hidden="true">${r.scenes.map(() => '<span><i></i></span>').join('')}</div>
       ${i === 2 ? `<div class="reelhint">${t('rl.hint')}</div>` : ''}
       ${r.ipo ? `<div class="swipehint" aria-hidden="true">${t('rl.swipe')}</div>` : ''}
       ${r.scenes.map((sc, k) => `<div class="scene${k === 0 ? ' on' : ''}" data-scene="${k}">${sceneHTML(r, sc)}</div>`).join('')}
       <div class="pausemark" hidden>${t('rl.paused')}</div>
-      <div class="reel-meta"><b>${esc(r.title)}</b><span class="tag">${r.tag}</span><small>${t('rl.fromCard')}</small></div>
+      <div class="reel-meta"><b>${esc(dl(r.title))}</b><span class="tag">${esc(dl(r.tag))}</span><small>${t('rl.fromCard')}</small></div>
       ${r.ipo ? `<div class="reel-side"><button type="button" class="buy" data-buy="${r.ipo}" data-from="${i}" aria-label="${t('rl.buyAria', {tk:IPOS[r.ipo].ticker})}"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M2.5 3.5h2.2l1.9 9h8.6l1.6-6.3H6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="8" cy="16" r="1.4" fill="currentColor"/><circle cx="14.2" cy="16" r="1.4" fill="currentColor"/></svg></button><span>${t('rl.buy')}</span><button type="button" data-opencard="${r.ipo}" aria-label="${t('rl.openCardAria')}${IPOS[r.ipo].ticker}"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="3" width="14" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M6.5 8h7M6.5 11h7M6.5 14h4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button><span>${t('rl.card')}</span></div>` : ''}
     </section>`).join('')}</div>`;
 }

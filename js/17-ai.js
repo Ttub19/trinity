@@ -20,7 +20,7 @@ function cannedFor(ipo, q){
 function ai(ipo){
   const log = chats[ipo.id] || [];
   return `
-    <div class="aihead"><img src="${OWL}" alt="" width="34" height="34"><span>${t('ax.head')}<br><small class="muted">${t('ax.headNote')}</small></span></div>
+    <div class="aihead"><img src="${OWL}" alt="${t('ux.owlAlt')}" width="34" height="34"><span>${t('ax.head')}<br><small class="muted">${t('ax.headNote')}</small></span></div>
     <div class="chat" id="chatlog">${log.map(bubbleHTML).join('')}</div>
     <div class="suggest">${(SUGGEST[ipo.id] || SUGGEST_DEFAULT).map(id => t('ax.q.' + id)).map(q => `<button type="button" data-ask="${esc(q)}">${esc(q)}</button>`).join('')}</div>
     ${typeof icLine === 'function' ? icLine() : ''}
