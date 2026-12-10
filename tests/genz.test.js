@@ -2,11 +2,11 @@ const {load, check, done} = require('./_load');
 const c = load(['js/31-i18n.js', 'js/32-genz.js'], {IPOS:{}, LIVE:{th:{}}});
 
 /* buy by baht */
-const s = c.sharesFor(1000, 50, 0.0017);
+const s = c.sharesFor(1000, 50, 0.00062);
 check('1,000 baht at 50 → 19 shares (fee fits)', s && s.qty === 19 && s.cost <= 1000);
-check('cost includes fee', Math.abs(s.cost - 19 * 50 * 1.0017) < 0.01);
+check('cost includes fee', Math.abs(s.cost - 19 * 50 * 1.00062) < 0.01);
 check('exact fit 1000 at 50 no fee → 20', c.sharesFor(1000, 50, 0).qty === 20);
-check('too little for 1 share → qty 0', c.sharesFor(40, 50, 0.0017).qty === 0);
+check('too little for 1 share → qty 0', c.sharesFor(40, 50, 0.00062).qty === 0);
 check('bad amount → null', c.sharesFor(0, 50, 0) === null && c.sharesFor(NaN, 50, 0) === null && c.sharesFor(-5, 50, 0) === null);
 check('bad price → null', c.sharesFor(1000, 0, 0) === null);
 
