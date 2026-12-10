@@ -33,6 +33,13 @@
     if (pos.tuck) peekT = setTimeout(() => { if (drag) return; peek = false; fab.classList.add('snap'); place(); }, on ? (ms || 4000) : 0);
   }
   function save(){ try { localStorage.setItem(KEY, JSON.stringify(pos)); } catch(e){} }
+  /* while the page scrolls the owl fades out of the way, so it never hides a row; back 700 ms after scrolling stops */
+  const app = document.getElementById('app'); let calmT = 0;
+  if (app) app.addEventListener('scroll', () => {
+    if (drag) return;
+    fab.classList.add('calm'); clearTimeout(calmT);
+    calmT = setTimeout(() => fab.classList.remove('calm'), 700);
+  }, {passive:true});
 
   let drag = null, justDragged = false;
   fab.addEventListener('pointerdown', e => {

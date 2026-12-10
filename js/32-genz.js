@@ -7,7 +7,7 @@
    Nothing here predicts a price. Every number that is not real says so on screen. */
 var GZ_TH = {
   'gz.ob1t':'เลือกแบรนด์ที่คุณใช้บ่อย', 'gz.ob1d':'แตะได้ 1 ถึง 3 แบรนด์ แอปจะพาไปดูหุ้นของแบรนด์นั้นก่อน',
-  'gz.ob2t':'การ์ดหุ้น 1 นาที', 'gz.ob2d':'ป้าย "ควรรู้" บอกว่าเจอเรื่องต้องระวังกี่เรื่องจาก 6 เรื่องที่ตรวจ แตะเพื่ออ่านการ์ด ถ้าสงสัยถามน้องฮูก (AI) ได้ น้องฮูกให้ข้อมูลทั่วไป ไม่ใช่คำแนะนำการลงทุน และจะถามความยินยอมก่อนส่งคำถามครั้งแรก',
+  'gz.ob2t':'การ์ดหุ้น 1 นาที', 'gz.ob2d':'ป้าย "ระวัง" บอกว่าเจอเรื่องต้องระวังกี่เรื่องจาก 6 เรื่องที่ตรวจ แตะเพื่ออ่านการ์ด ถ้าสงสัยถามน้องฮูก (AI) ได้ น้องฮูกให้ข้อมูลทั่วไป ไม่ใช่คำแนะนำการลงทุน และจะถามความยินยอมก่อนส่งคำถามครั้งแรก',
   'gz.ob3t':'รับเงินจำลอง 10,000 บาท', 'gz.ob3d':'ใช้ลองซื้อหุ้น กองทุน หรือทองได้เลย ไม่ใช่เงินจริง อายุเท่าไหร่ (ใช้บอกขั้นตอนเปิดบัญชีจริงเท่านั้น)',
   'gz.age1819':'18–19 ปี', 'gz.age20':'20 ปีขึ้นไป',
   'gz.byBaht':'ซื้อด้วยเงินเท่าไหร่', 'gz.byBahtHint':'เลือกงบ แอปคำนวณจำนวนหุ้นที่ซื้อได้ให้ (รวมค่าธรรมเนียมแล้ว)',
@@ -34,7 +34,7 @@ var GZ_TH = {
 };
 var GZ_EN = {
   'gz.ob1t':'Pick brands you use', 'gz.ob1d':'Tap 1 to 3. The app shows those brands\' stocks first.',
-  'gz.ob2t':'The 1-minute stock card', 'gz.ob2d':'The "to know" badge counts warnings found out of 6 checks. Tap to read the card, or ask Nong Hook (AI). It gives general information, not investment advice, and asks your consent before the first question.',
+  'gz.ob2t':'The 1-minute stock card', 'gz.ob2d':'The "Watch" badge counts warnings found out of 6 checks. Tap to read the card, or ask Nong Hook (AI). It gives general information, not investment advice, and asks your consent before the first question.',
   'gz.ob3t':'Get 10,000 demo baht', 'gz.ob3d':'Try buying stocks, funds or gold. Not real money. How old are you? (Only used to show the real account steps.)',
   'gz.age1819':'18–19', 'gz.age20':'20 or older',
   'gz.byBaht':'How much to spend', 'gz.byBahtHint':'Pick a budget and the app works out the shares (fee included).',

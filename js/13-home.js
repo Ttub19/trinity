@@ -6,7 +6,7 @@ function tileHTML(ipo){
     <span class="tile-top">${ring(ipo, 40)}<span class="tick">${ipo.ticker}</span></span>
     <b>${esc(ipo.brand)}</b>
     <span class="tile-what">${esc(ipo.sector)}</span>
-    <span class="tile-flag ${tone}"><i></i>${n ? t('sgn.know', {n}) : t('sgn.okLong')}</span>
+    <span class="tile-flag ${tone}"><i></i>${n ? t('sgn.know', {n}) : t('sgn.okShort')}</span>
   </button>`;
 }
 function home(){

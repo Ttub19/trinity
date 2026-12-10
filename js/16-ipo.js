@@ -11,7 +11,7 @@ function ipoScreen(ipo){
     <div class="seg"><div class="track" role="tablist" aria-label="${t('ipo.tabsAria')}">${tabs.map(([k, l]) => `<button role="tab" type="button" data-tab="${k}" aria-selected="${state.tab === k}">${l}</button>`).join('')}</div></div>
     ${state.tab === 'ai' ? '' : `<div class="ipohead ipofacts">
       ${state.tab === 'summary' ? ringCard(ipo) : ''}
-      <div class="kv">${ipo.kv.map(([l, v, u]) => `<div><span>${l}</span><b class="num">${v} <small>${u}</small></b></div>`).join('')}</div>
+      <div class="kv">${ipo.kv.map(([l, v, u]) => (h => `<div><span>${l}</span><b class="num">${v} <small>${u}</small></b>${h ? `<em class="kvhelp">${h}</em>` : ''}</div>`)(kvHelp(l, v))).join('')}</div>
     </div>
     <p class="srcline">${t('ipo.finSrc')}: ${esc(ipo.fin.src)}</p>`}
     <div class="tab">${({summary, fin, news, ai})[state.tab](ipo)}</div>
@@ -40,11 +40,46 @@ function ringCard(ipo){
   return `    <div class="card ringcard">
       <div class="verdict">${ring(ipo, 84)}<div>
         <div class="count">${n ? `<b class="num">${n}</b> ${t('chk.count')}` : t('chk.none')}</div>
-        <div class="label">${t('chk.of6')}${nc ? ` · <span class="nw">${t('chk.critN', {n:nc})}</span>` : ''}${na ? ` · <span class="nw">${t('chk.naN', {n:na})}</span>` : ''}</div></div></div>
-      <ul class="results">${CHECKS.map(k => checkLine(ipo, k)).join('')}</ul>
+        <div class="label">${t('chk.of6')}${nc ? ` · <span class="nw">${t('chk.critN', {n:nc})}</span>` : ''}</div></div></div>
+      <ul class="results">${CHECKS.filter(k => ipo.checks[k.key] !== 'na').map(k => checkLine(ipo, k)).join('')}${naLine(ipo)}</ul>
       <p class="summary-text clamp" id="sumtext-${ipo.id}">${esc(ipo.summary)}</p>
       <button class="textbtn moretext" type="button" data-more="sumtext-${ipo.id}" aria-expanded="false" aria-controls="sumtext-${ipo.id}">${t('chk.more')}</button>
     </div>`;
+}
+/* checks without data: one quiet line instead of one empty line each */
+function naLine(ipo){
+  const na = CHECKS.filter(k => ipo.checks[k.key] === 'na');
+  if (!na.length) return '';
+  const list = na.map(k => t('top.' + k.key) || CHECK_TOPIC[k.key]).join(', ');
+  return `<li class="r-na r-narest"><i aria-hidden="true">–</i><span>${t('chk.naRest', {n:na.length})} <small>${t('chk.naTopics', {list:esc(list)})}</small></span></li>`;
+}
+/* the 3 questions a beginner asks, answered first: what it does / what is good / what to watch */
+const firstSentence = s => { const m = /^(.{20,140}?[^\d][.!?。])(\s|$)/.exec(s || ''); return m ? m[1] : (s || '').split(/\s{2,}|\n/)[0]; };
+function quickCard(ipo){
+  const bad = ipo.signals[0];
+  const row = (cls, label, text) => `<li class="qa-${cls}"><b>${label}</b><span>${esc(text)}</span></li>`;
+  return `<div class="card qa3"><h3>${t('qa.h')}</h3><ul>
+    ${row('what', t('qa.what'), firstSentence(ipo.what))}
+    ${ipo.strengths[0] ? row('good', t('qa.good'), ipo.strengths[0]) : ''}
+    ${row('warn', t('qa.warn'), bad ? bad.title : t('qa.none'))}
+  </ul></div>`;
+}
+/* plain meaning under each key number, so "หนี้สุทธิ/EBITDA 4.6 เท่า" reads as "about 5 years of profit to pay off debt" */
+function kvHelp(label, value){
+  const v = parseFloat(String(value).replace(/,/g, '')), L = label;
+  if (/EBITDA/.test(L) && /หนี้/.test(L)) return isFinite(v) ? t('kh.debtYears', {y:Math.round(v)}) : '';
+  if (/หนี้.*ทุน/.test(L)) return isFinite(v) ? t('kh.de', {v:nf(v)}) : '';
+  if (/NPL|หนี้เสีย/.test(L)) return t('kh.npl');
+  if (/EBITDA/.test(L)) return t('kh.ebitda');
+  if (/เป้า/.test(L)) return t('kh.target');
+  if (/กำไรโต/.test(L)) return t('kh.growth');
+  if (/ปันผลรวม/.test(L)) return t('kh.divTotal');
+  if (/ปันผล/.test(L)) return isFinite(v) ? t('kh.dps', {b:nf(Math.round(v * 100))}) : '';
+  if (/กำไรปกติ/.test(L)) return t('kh.core');
+  if (/ดำเนินงาน/.test(L)) return t('kh.op');
+  if (/กำไร/.test(L)) return t('kh.profit');
+  if (/รายได้/.test(L)) return t('kh.rev');
+  return '';
 }
 function fold(id, title, count, body){
   return `<details class="fold" id="${id}"><summary><span>${title}${count ? ` <em class="num">${count}</em>` : ''}</span>${SMALL_CHEV}</summary>${body}</details>`;
@@ -53,11 +88,11 @@ function summary(ipo){
   const n = foundCount(ipo), v = Object.values(ipo.checks), nc = v.filter(x => x === 'crit').length, na = v.filter(x => x === 'na').length;
   return `
     ${typeof trendFor === 'function' ? trendFor(ipo) : ''}
+    ${quickCard(ipo)}
     ${anaCard(ipo)}
     ${typeof priceChartCard === 'function' ? priceChartCard('stock', ipo.ticker) : ''}
-    ${typeof whatIfCard === 'function' ? whatIfCard({}) : ''}
-    ${typeof scenarioCard === 'function' ? scenarioCard() : ''}
-    ${typeof asCard === 'function' ? asCard('stock', ipo.id, ipo.ticker) : ''}
+    ${fold('sec-calc', t('fold.calc'), '', `<p class="small muted foldsub">${t('fold.calcSub')}</p>${typeof whatIfCard === 'function' ? whatIfCard({}) : ''}${typeof scenarioCard === 'function' ? scenarioCard() : ''}`)}
+    ${typeof asCard === 'function' ? fold('sec-save', t('fold.save'), '', asCard('stock', ipo.id, ipo.ticker)) : ''}
     ${ipo.after ? `<div class="card outcome"><h3>${t('ip.after')}</h3><p class="small muted" style="margin:2px 0 0">${t('ip.afterNote', {d:ipo.when.replace('จอง ', '')})}</p><ul class="timeline">${ipo.after.map(a => `<li>${esc(a.text)} <a class="small" href="${SRC[a.src].url}">${SRC[a.src].outlet}</a></li>`).join('')}</ul></div>` : ''}
     ${fold('sec-what', t('fold.what'), '', `<div class="card about"><p>${esc(ipo.what)}</p>
       <ul class="money">${ipo.how.map(([a, b]) => `<li><i></i><b>${esc(a)}</b><span>${esc(b)}</span></li>`).join('')}</ul></div>`)}
