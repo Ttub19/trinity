@@ -126,7 +126,7 @@ function portScreen(){
         <button type="button" data-goto="funds">${ACT_IC.fund}<span>${t('pt.act.fund')}</span></button>
         <button type="button" data-buygold>${ACT_IC.gold}<span>${t('pt.act.gold')}</span></button>
         <button type="button" data-gotx>${ACT_IC.tx}<span>${t('pt.act.tx')}</span></button></div>
-      ${typeof asEntry === 'function' ? asEntry() : ''}${typeof tmEntry === 'function' ? tmEntry() : ''}
+      ${typeof asEntry === 'function' ? asEntry() : ''}${typeof tmEntry === 'function' ? tmEntry() : ''}${typeof allocEntry === 'function' ? allocEntry() : ''}
       ${due ? `<button type="button" class="duecard" data-gojournal><b>${t('pt.dueN', {n:due})}</b><small>${t('pt.dueSub')}</small>${CHEV}</button>` : ''}
       <h2 class="ash2">${t('pt.byType')}</h2>
       <div class="ptlist">${row('cash', ptName('cash'), {v:T.cash, c:T.cash, n:1}, t('pt.cashSub'))}${row('stock', ptName('stock'), T.st, T.st.n ? t('pt.stockN', {n:T.st.n}) : t('pt.stockSub'))}${row('fund', ptName('fund'), T.fd, T.fd.n ? t('pt.fundN', {n:T.fd.n}) : t('pt.fundSub'))}${row('gold', ptName('gold'), T.gd, T.gd.n ? nf(p.gold.w, 4) + ' ' + t('pt.unitGold') : t('pt.goldSub'))}</div>
@@ -304,6 +304,7 @@ function openScreen(){
     <ol class="steps2"><li><b>${t('pt.oId')}</b><span>${t('pt.oIdSub')}</span></li><li><b>${t('pt.oBank')}</b><span>${t('pt.oBankSub')}</span></li><li><b>${t('pt.oSuit')}</b><span>${t('pt.oSuitSub')}</span></li></ol>
     <p class="small muted" style="margin:0 20px">${t('pt.oRules')}</p>
     <div class="card warnbox"><b>${t('pt.oNoRush')}</b> ${t('pt.oNoRushSub')}</div>
+    <button type="button" class="duecard" data-gokyc><b>${t('pt.oTry')}</b><small>${t('pt.oTrySub')}</small></button>
     ${icCard()}
     <div class="openbtns">${ok ? `<a class="btn" href="https://www.trinitythai.com/" target="_blank" rel="noopener">${t('pt.goWeb')}</a>` : `<button class="btn" type="button" disabled>${t('pt.oLocked')}</button>`}<button class="ghostbtn" type="button" data-goto="home">${t('pt.oKeep')}</button></div></div>`;
 }

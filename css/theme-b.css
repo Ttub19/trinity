@@ -539,6 +539,34 @@ a{color:var(--ink)}
 .txrules li{margin:2px 0}
 .mx0{background:var(--lens,#3b6fd8)} .mx1{background:color-mix(in srgb, var(--lens,#3b6fd8) 55%, var(--surface))}
 .mx2{background:var(--warn,#b7791f)} .mx3{background:var(--muted,#888)}
+/* one account, login security, basic mix (js/35-account.js) */
+.kyc .card h3{margin:0 0 6px;font-size:17px}
+.kycbar{display:flex;gap:4px;margin:4px 0 4px}
+.kycbar i{flex:1;height:6px;border-radius:3px;background:var(--track)}
+.kycbar i.ok{background:var(--good,#1b7f4a)} .kycbar i.cur{background:var(--lens,#3b6fd8)}
+.kycstep{margin:0 0 8px}
+.kyccheck{list-style:none;padding:0;margin:8px 0}
+.kyccheck li{display:flex;flex-direction:column;padding:8px 0 8px 28px;border-top:1px solid var(--line);position:relative;font-size:14px}
+.kyccheck li::before{content:'';position:absolute;left:4px;top:11px;width:14px;height:14px;border-radius:50%;border:2px solid var(--line-2)}
+.kyccheck li.ok::before{background:var(--good,#1b7f4a);border-color:var(--good,#1b7f4a)}
+.kyccheck li span{color:var(--muted);font-size:13px}
+.kycrisk{margin:12px 0 0;border-left:4px solid var(--good,#1b7f4a)}
+.kycrisk.medium{border-left-color:var(--warn,#b7791f)} .kycrisk.high{border-left-color:var(--crit,#c0392b)}
+.oneacct{border-left:4px solid var(--lens,#3b6fd8)}
+.oneacct .oa2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.oneacct .oa2 div{background:var(--track);border-radius:10px;padding:8px 10px;display:flex;flex-direction:column}
+.oneacct .oa2 small{color:var(--muted)}
+.audit{padding-left:20px;margin:4px 0 8px} .audit li{margin:2px 0}
+.small.good{color:var(--good,#1b7f4a)} .small.bad{color:var(--crit,#c0392b)}
+.pinbox{text-align:center}
+.pindots{display:flex;justify-content:center;gap:10px;margin:12px 0 4px}
+.pindots i{width:14px;height:14px;border-radius:50%;border:2px solid var(--ink)}
+.pindots i.on{background:var(--ink)}
+.pinpad{display:grid;grid-template-columns:repeat(3,64px);gap:10px;justify-content:center;margin-top:8px}
+.pinpad button{height:56px;border-radius:50%;border:1px solid var(--line-2);background:var(--surface);color:var(--ink);font-size:22px;cursor:pointer}
+.pinpad button:disabled{opacity:.4;cursor:not-allowed}
+.ac-stock{background:var(--lens,#3b6fd8)} .ac-bond{background:var(--good,#1b7f4a)} .ac-gold{background:var(--warn,#b7791f)}
+.alplan{margin:6px 0}
 .scWarn{margin:10px 0 0;padding:8px 10px;border-radius:10px;background:var(--warn-soft);color:var(--ink);font-size:13px;font-weight:600}
 
 /* ---------- TH/EN switch (31-i18n.js) ---------- */
