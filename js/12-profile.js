@@ -76,6 +76,7 @@ function profileScreen(){
     return back + `<div class="pfwrap">${w.tx.length ? `<div class="slist">${w.tx.map(x => `<div class="srow static txrow"><span class="sr-id"><b>${esc(x.m)}</b><span class="sub"><em>${fmtDL(x.d)}</em></span></span><span></span><span class="sr-px"><b class="num ${x.k === 'in' ? 'up' : 'down'}">${x.k === 'in' ? '+' : '−'}${nf(x.a)}</b> <small>THB</small></span><span></span></div>`).join('')}</div>` : `<div class="card"><p class="small" style="margin:0">${t('pf.noTx')}</p></div>`}
       <p class="disclaimer" style="padding:0;margin:0">${t('pf.txNote')}</p></div>`;
   }
+  if (typeof acctMainHTML === 'function') return back + acctMainHTML();   /* บัญชีของฉัน: js/39-account.js */
   const th = getTheme(), thN = t('pf.theme.' + th);
   const pt = portTotals(), nAssets = pt.st.n + pt.fd.n + pt.gd.n;
   return back + `<div class="pfwrap">
