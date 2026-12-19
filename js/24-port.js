@@ -105,71 +105,44 @@ const ACT_IC = {
   gold:'<svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M3 16h7l-1.5-5h-4zM12 16h7l-1.5-5h-4zM7.5 10h7L13 5H9z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>',
   tx:'<svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M5 7h12l-3-3M17 15H5l3 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
 };
+const EYE_IC = on => on
+  ? '<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M2 10s3-5.5 8-5.5S18 10 18 10s-3 5.5-8 5.5S2 10 2 10z" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M3 3l14 14" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>'
+  : '<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M2 10s3-5.5 8-5.5S18 10 18 10s-3 5.5-8 5.5S2 10 2 10z" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="10" cy="10" r="2.6" fill="currentColor"/></svg>';
+/* Assets: the overview leads with what you hold; each type tab is a sortable table. Numbers come from 36-assets.js */
 function portScreen(){
-  const pt = state.pt || 'all', T = portTotals(), p = port(), g = LIVE.gold, w = walletState(), total = T.inv + T.cash;
-  const head = state.back ? pageTop(t('pt.myAssets'), t('pt.sim')) : `<div class="ashead"><h1>${t('pt.myAssets')}</h1><span class="chip sim">${t('pt.simMoney')}</span></div>`;
-  const tabs = `<div class="seg"><div class="track" role="tablist" aria-label="${t('pt.assetTypes')}" style="grid-template-columns:repeat(${PT.length},1fr)">${PT.map(k => `<button role="tab" type="button" data-pt="${k}" aria-selected="${pt === k}">${ptName(k)}</button>`).join('')}</div></div>`;
-  let body = '';
+  const pt = state.pt || 'all', hid = asHidden(), sortBy = state.asSort === 'pl' ? 'pl' : 'value';
+  const eye = `<button type="button" class="aseye" data-ashide aria-pressed="${hid}" aria-label="${t(hid ? 'asp.eyeShow' : 'asp.eyeHide')}">${EYE_IC(hid)}</button>`;
+  const head = state.back ? pageTop(t('pt.myAssets'), t('pt.sim')) : `<div class="ashead"><h1>${t('pt.myAssets')}</h1>${eye}<span class="chip sim">${t('pt.simMoney')}</span></div>`;
+  const chips = `<div class="aschips" role="tablist" aria-label="${t('pt.assetTypes')}">${PT.map(k => `<button role="tab" type="button" class="k-${k}" data-pt="${k}" aria-selected="${pt === k}">${pt !== 'all' && k === 'all' ? '← ' : ''}${ptName(k)}</button>`).join('')}</div>`;
+  const all = asHoldings(), sortBtn = `<button type="button" class="aspill" data-assort>${t(sortBy === 'pl' ? 'asp.sortP' : 'asp.sortV')} ⇅</button>`;
+  const note = `<p class="disclaimer" style="padding:0 20px">${typeof isMockData === 'function' && !isMockData() ? t('pt.allNoteLive', {d:LIVE.asof}) : t('pt.allNoteMock')} ${t('pt.allNoteFund')}</p>`;
   if (pt === 'all'){
-    const parts = [['cash', ptName('cash'), T.cash], ['stock', ptName('stock'), T.st.v], ['fund', ptName('fund'), T.fd.v], ['gold', ptName('gold'), T.gd.v]];
-    const bar = total > 0 ? parts.filter(x => x[2] > 0).map(([k, , v]) => `<i class="al-${k}" style="flex:${v}"></i>`).join('') : '<i class="al-cash" style="flex:1"></i>';
-    const row = (k, l, o, sub) => `<button type="button" class="ptcard" data-pt="${k}"><span class="pti pti-${k}" aria-hidden="true">${k === 'cash' ? '฿' : t('pt.ic.' + k)}</span><span class="ptx"><b>${l}</b><small>${sub}</small></span><span class="ptv"><b class="num">฿ ${nf(o.v)}</b>${o.n && k !== 'fund' && k !== 'cash' ? plHTML(o.v, o.c) : `<small>${t(k === 'cash' ? 'pt.readyToBuy' : o.n ? 'pt.byMoneyIn' : 'pt.noneYet')}</small>`}</span>${CHEV}</button>`;
-    const due = journal().filter(e => !e.ans && addDays(e.d, 30) <= todayISO()).length;
-    const recent = w.tx.slice(0, 4);
-    body = `<div class="pthero"><span class="m">${t('pt.totalAssets')}</span><b class="num">฿ ${nf(total)}</b>
-        <span class="m num">${t('pt.invested', {n:nf(T.inv)})}${T.st.c + T.gd.c ? ' · ' : ''}${T.st.c + T.gd.c ? plHTML(T.st.v + T.gd.v, T.st.c + T.gd.c) : ''}</span>
-        <div class="albar" aria-hidden="true">${bar}</div>
-        <ul class="allegend">${parts.map(([k, l, v]) => `<li><i class="al-${k}"></i>${l} <b class="num">${total ? nf(v / total * 100, 0) : 0}%</b></li>`).join('')}</ul></div>
-      <div class="acts" role="group" aria-label="${t('pt.actions')}">
-        <button type="button" data-pf-topup>${ACT_IC.topup}<span>${t('pt.act.topup')}</span></button>
-        <button type="button" data-goto="home">${ACT_IC.stock}<span>${t('pt.act.stock')}</span></button>
-        <button type="button" data-goto="funds">${ACT_IC.fund}<span>${t('pt.act.fund')}</span></button>
-        <button type="button" data-buygold>${ACT_IC.gold}<span>${t('pt.act.gold')}</span></button>
-        <button type="button" data-gotx>${ACT_IC.tx}<span>${t('pt.act.tx')}</span></button></div>
-      ${typeof asEntry === 'function' ? asEntry() : ''}${typeof tmEntry === 'function' ? tmEntry() : ''}${typeof allocEntry === 'function' ? allocEntry() : ''}
-      ${due ? `<button type="button" class="duecard" data-gojournal><b>${t('pt.dueN', {n:due})}</b><small>${t('pt.dueSub')}</small>${CHEV}</button>` : ''}
-      <h2 class="ash2">${t('pt.byType')}</h2>
-      <div class="ptlist">${row('cash', ptName('cash'), {v:T.cash, c:T.cash, n:1}, t('pt.cashSub'))}${row('stock', ptName('stock'), T.st, T.st.n ? t('pt.stockN', {n:T.st.n}) : t('pt.stockSub'))}${row('fund', ptName('fund'), T.fd, T.fd.n ? t('pt.fundN', {n:T.fd.n}) : t('pt.fundSub'))}${row('gold', ptName('gold'), T.gd, T.gd.n ? nf(p.gold.w, 4) + ' ' + t('pt.unitGold') : t('pt.goldSub'))}</div>
-      <div class="ash2 row2"><h2>${t('pt.recentTx')}</h2><button class="textbtn" type="button" data-gotx>${t('pt.seeAll', {n:w.tx.length})}</button></div>
-      <div class="slist">${recent.map(txRowHTML).join('')}</div>
-      <div class="ash2 row2"><h2>${t('pt.more')}</h2></div>
-      <div class="group">
-        ${mrow('note', t('pt.journal'), t('pt.journalSub', {n:journal().length}), '', 'data-gojournal')}
-        ${mrow('quiz', t('pt.openReal'), t('pt.openSub', {n:Math.min(3, buyCount()), q:t(quizPassed() ? 'pt.passed' : 'pt.notPassed')}), '', 'data-goopen')}
-      </div>
-      <p class="disclaimer" style="padding:0 20px">${typeof isMockData === "function" && !isMockData() ? t('pt.allNoteLive', {d:LIVE.asof}) : t('pt.allNoteMock')} ${t('pt.allNoteFund')}</p>`;
-  } else if (pt === 'cash'){
-    const ins = w.tx.filter(x => x.k === 'in');
-    body = `<div class="ptsum"><span>${t('pt.cashReady')}</span><b class="num">฿ ${nf(T.cash)}</b><small>${t('pt.cashFlow', {a:nf(ins.reduce((s, x) => s + x.a, 0)), b:nf(w.tx.filter(x => x.k === 'out').reduce((s, x) => s + x.a, 0))})}</small></div>
-      <div class="bbtns" style="margin:0 16px"><button class="btn" type="button" data-pf-topup>${t('pt.topupSim')}</button><button class="ghostbtn" type="button" data-gotx>${t('pt.allTx')}</button></div>
+    const T = asTotals(all);
+    return head + chips + asSumHTML('all', all, T) + asNextHTML()
+      + `<div class="ash2 row2"><h2>${t('asp.hold')}</h2>${sortBtn}</div>
+      <div class="aslist">${asSort(all, sortBy).map(r => asRowHTML(r, T, 'all')).join('')}</div>
+      <div class="astools" role="group" aria-label="${t('asp.tools')}">
+        <button type="button" data-gotx>${t('asp.tool.tx')}</button><button type="button" data-as-list>${t('asp.tool.as')}</button>
+        <button type="button" data-tm>${t('asp.tool.tm')}</button><button type="button" data-goalloc>${t('asp.tool.al')}</button>
+        <button type="button" data-gojournal>${t('asp.tool.j')}</button></div>` + note;
+  }
+  const rows = all.filter(r => r.k === pt), T = asTotals(rows);
+  if (pt === 'cash'){
+    const w = walletState();
+    return head + chips + asSumHTML('cash', rows, T)
+      + `<div class="bbtns" style="margin:0 16px"><button class="btn" type="button" data-pf-topup>${t('pt.topupSim')}</button><button class="ghostbtn" type="button" data-gotx>${t('pt.allTx')}</button></div>
       <div class="ash2 row2"><h2>${t('pt.cashRecent')}</h2></div>
       <div class="slist">${w.tx.slice(0, 8).map(txRowHTML).join('')}</div>
       <p class="disclaimer" style="padding:0 20px">${t('pt.cashNote')}</p>`;
-  } else if (pt === 'stock'){
-    const ids = Object.keys(p.stocks);
-    body = ids.length ? `<div class="ptsum"><span>${t('pt.stockVal')}</span><b class="num">฿ ${nf(T.st.v)}</b>${plHTML(T.st.v, T.st.c)}</div>
-      <div class="slist">${ids.map(id => { const h = p.stocks[id], s = IPOS[id], v = h.q * pxOf(id);
-        return `<button type="button" class="srow hold" data-open="${id}"><span class="sr-id"><b>${s.ticker} <small class="muted">${fmt(h.q)} ${t('pt.unitShare')}</small></b><span class="sub"><em>${esc(s.brand.split(' · ')[0])} · ${t('pt.avgCost', {n:nf(h.cost / h.q)})}</em></span></span><span class="hv"><b class="num">${nf(v)} <small>THB</small></b>${plHTML(v, h.cost)}</span>${CHEV}</button>`; }).join('')}</div>
-      <p class="disclaimer" style="padding:0 20px">${typeof srcLine === "function" ? srcLine() : t('pt.simPrice')} · ${t('pt.costFee')}</p>`
-      : emptyCard(t('pt.noStock'), t('pt.noStockSub'), t('pt.noStockBtn'), 'data-goto="home"');
-  } else if (pt === 'fund'){
-    const ids = Object.keys(p.funds);
-    body = ids.length ? `<div class="ptsum"><span>${t('pt.fundVal')}</span><b class="num">฿ ${nf(T.fd.v)}</b><small>${t('pt.fundValSub')}</small></div>
-      <div class="slist">${ids.map(id => { const f = FUNDS[id], h = p.funds[id];
-        return `<button type="button" class="srow hold" data-fund="${id}"><span class="sr-id"><b>${f.code}</b><span class="sub"><em>${esc(f.amc)} · ${t('pt.riskN', {n:f.risk || '–'})}</em></span></span><span class="hv"><b class="num">${nf(h.amt)} <small>THB</small></b><small class="muted">${t('pt.moneyPut')}</small></span>${CHEV}</button>`; }).join('')}</div>
-      <p class="disclaimer" style="padding:0 20px">${t('pt.fundNote')}</p>`
-      : emptyCard(t('pt.noFund'), t('pt.noFundSub'), t('pt.noFundBtn'), 'data-goto="funds"');
-  } else {
-    body = p.gold.w > 0 ? `<div class="ptsum"><span>${t('pt.goldBar')}</span><b class="num">${nf(p.gold.w, 4)} ${t('pt.unitGold')}</b><small class="num">${t('pt.aboutGram', {n:nf(p.gold.w * GOLD_G)})}</small></div>
-      <div class="card" style="margin:0 16px">
-        <div class="metric"><span>${t('pt.goldPaid')}</span><b class="num">${nf(p.gold.cost)} ${t('pt.baht')}</b></div>
-        <div class="metric"><span>${t('pt.goldSellNow', {n:nf(g.barBuy, 0)})}</span><b class="num">${nf(T.gd.v)} ${t('pt.baht')}</b></div>
-        <div class="metric"><span>${t('pt.pl')}</span>${plHTML(T.gd.v, T.gd.c)}</div>
-        <p class="small muted" style="margin:10px 0 0">${t('pt.goldSpread', {n:nf(g.barSell - g.barBuy, 0)})}</p></div>
-      <p class="disclaimer" style="padding:0 20px">${t('pt.goldSrc', {no:g.no, t:g.t})}</p>`
-      : emptyCard(t('pt.noGold'), t('pt.noGoldSub'), t('pt.noGoldBtn'), 'data-mkt="gold"');
   }
-  return head + tabs + body;
+  const goA = {stock:'data-goto="home"', fund:'data-goto="funds"', gold:'data-buygold'}[pt];
+  if (!rows.length) return head + chips + emptyCard(t('pt.no' + pt[0].toUpperCase() + pt.slice(1)), t('asp.empty.' + pt), t('asp.invest'), goA);
+  const more = rows.length < 3 ? `<div class="asmore"><span>${t('asp.more.' + pt, {n:Math.max(0, Object.keys(IPOS).length - rows.length)})}</span><button type="button" class="btn" ${goA}>${t('asp.more.' + pt + 'Btn')}</button></div>` : '';
+  const src = pt === 'stock' ? `${typeof srcLine === 'function' ? srcLine() : t('pt.simPrice')} · ${t('pt.costFee')}` : pt === 'fund' ? t('pt.fundNote') : `${t('pt.goldSpread', {n:nf(LIVE.gold.barSell - LIVE.gold.barBuy, 0)})} ${t('pt.goldSrc', {no:LIVE.gold.no, t:LIVE.gold.t})}`;
+  return head + chips + asSumHTML(pt, rows, T)
+    + `<div class="ash2 row2"><span class="muted small">${t('asp.n', {n:rows.length})} · ${t('asp.cols')}</span>${sortBtn}</div>
+    <div class="aslist">${asSort(rows, sortBy).map(r => asRowHTML(r, T, 'tab')).join('')}</div>${more}
+    <p class="disclaimer" style="padding:0 20px">${src}</p>`;
 }
 /* ---------- transactions ---------- */
 const TXF = ['all', 'buy', 'in', 'wd'];
@@ -530,6 +503,9 @@ function bindPort(app){
   on('[data-pnstep]', b => go({...STEPS[+b.dataset.pnstep].go}));
   on('[data-bond]', b => go({screen:'bond', bond:b.dataset.bond, back:{screen:'market', mt:'bond'}}));
   on('[data-pt]', b => { state.pt = b.dataset.pt; rerender(); });
+  on('[data-ashide]', () => { asToggleHide(); rerender(true); });
+  on('[data-assort]', () => { state.asSort = state.asSort === 'pl' ? 'value' : 'pl'; rerender(true); });
+  on('[data-gotax]', () => go({screen:'funds', fv:'tax'}));
   on('[data-txf]', b => { state.txf = b.dataset.txf; rerender(true); });
   on('[data-goport]', b => go({screen:'port', pt:b.dataset.goport, back:null}));
   on('[data-pf-topup]', () => go({screen:'profile', pf:'topup'}));
