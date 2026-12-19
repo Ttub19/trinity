@@ -526,6 +526,19 @@ a{color:var(--ink)}
 .scB2{background:color-mix(in srgb, var(--good,#1b7f4a) 70%, var(--surface))} .scB3{background:var(--good,#1b7f4a)}
 .scLegend{display:flex;flex-wrap:wrap;gap:4px 12px;margin:6px 0 0}
 .scLegend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+/* funds: start small, tax calculator, factsheet asset mix (js/34-taxfund.js) */
+.startcard{margin:0 16px 12px;border-left:4px solid var(--good,#1b7f4a)}
+.taxcalc{margin:0 16px 14px}
+.taxcalc .quick{margin:0 0 10px}
+.txin{display:flex;flex-direction:column;gap:4px;margin:0 0 10px;font-size:14px}
+.txin .amtinput{max-width:none}
+.txres{padding:8px 0 0;border-top:1px solid var(--line)}
+.txres.none{border-left:4px solid var(--warn,#b7791f);border-top:0;padding:4px 0 4px 10px}
+.txres .pos{color:var(--good,#1b7f4a)}
+.txrules{margin:10px 0 0;padding-left:18px}
+.txrules li{margin:2px 0}
+.mx0{background:var(--lens,#3b6fd8)} .mx1{background:color-mix(in srgb, var(--lens,#3b6fd8) 55%, var(--surface))}
+.mx2{background:var(--warn,#b7791f)} .mx3{background:var(--muted,#888)}
 .scWarn{margin:10px 0 0;padding:8px 10px;border-radius:10px;background:var(--warn-soft);color:var(--ink);font-size:13px;font-weight:600}
 
 /* ---------- TH/EN switch (31-i18n.js) ---------- */

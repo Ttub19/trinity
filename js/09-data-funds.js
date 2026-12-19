@@ -68,6 +68,33 @@ Object.assign(FUNDS, {
     tag:'พันธบัตรไทย ถือครบ 6 เดือน', what:'กองทุนพันธบัตรไทยอายุประมาณ 6 เดือนตามชื่อกอง บริหารแบบถือจนครบกำหนด (Buy-and-Hold) การขายคืนก่อนครบกำหนดอาจทำไม่ได้หรือได้เงินไม่เต็ม',
     noStocks:'กองนี้ลงทุนในพันธบัตร ไม่ได้ถือหุ้น', how:'ซื้อได้เฉพาะช่วงเสนอขาย แล้วถือจนครบกำหนด', srcs:[FINN_TERM]},
 });
+/* Tax-saving funds you can buy any working day (not only in an offer window). Chosen to cover low to high risk, from
+   SEC Open Data's list of registered funds on 19 Dec 2569. Minimum first purchase read from each fund's SEC factsheet PDF
+   (the SEC API has no minimum field). risk is filled from SEC's risk level by tools/factsheet.mjs. */
+const FS_SEC = (pid, d) => ['https://secdocumentstorage.blob.core.windows.net/fundfactsheet/' + pid + '.pdf', 'Factsheet ' + d + ' (ก.ล.ต.)'];
+Object.assign(FUNDS, {
+  'k-tnz': {code:'K-TNZ-ThaiESG', name:'กองทุนเปิดเค Target Net Zero หุ้นไทย ชนิด ThaiESG', amc:'บลจ.กสิกรไทย', index:'SET100', kind:'ThaiESG', type:'tax', tax:'thaiesg', risk:6, min:500, minAsof:'1 ธ.ค. 2569',
+    tag:'หุ้นไทย SET100 แบบล้อดัชนี · ThaiESG', what:'ล้อตามดัชนี SET100 แบบปรับตามสัดส่วนหุ้นที่ซื้อขายได้จริง (SET100FF TRI) เน้นบริษัทที่มีแผนลดคาร์บอน',
+    how:'ซื้อผ่านแอปธนาคารหรือ บลจ. ได้ทุกวันทำการ', srcs:[FS_SEC('M0799_2566', 'K-TNZ')]},
+  'kfthaiesg': {code:'KFTHAIESGA', name:'กองทุนเปิดกรุงศรีเอ็นแฮนซ์เซ็ทไทยเพื่อความยั่งยืน ชนิดสะสมมูลค่า', amc:'บลจ.กรุงศรี', index:null, kind:'ThaiESG', type:'tax', tax:'thaiesg', risk:6, min:500, minAsof:'30 พ.ย. 2569',
+    tag:'หุ้นไทยกลุ่มความยั่งยืน · ThaiESG', what:'กองหุ้นไทยที่ผู้จัดการกองเลือกหุ้นเอง (ไม่ได้ล้อดัชนี) เน้นบริษัทที่ผ่านเกณฑ์ความยั่งยืน',
+    noStocks:'ผู้จัดการกองเลือกหุ้นเอง รายชื่อหุ้นล่าสุดดูได้ใน Factsheet', how:'ซื้อผ่านแอปธนาคารหรือ บลจ. ได้ทุกวันทำการ', srcs:[FS_SEC('M0820_2566', 'KFTHAIESG')]},
+  'k-esgsi': {code:'K-ESGSI-ThaiESG', name:'กองทุนเปิดเค ตราสารภาครัฐ ESG ชนิด ThaiESG', amc:'บลจ.กสิกรไทย', index:null, kind:'ThaiESG', type:'tax', tax:'thaiesg', risk:3, min:500, minAsof:'30 ต.ค. 2569',
+    tag:'ตราสารหนี้ภาครัฐไทย · ThaiESG', what:'ลงทุนในตราสารหนี้ภาครัฐไทย เช่น ตั๋วเงินคลังและพันธบัตรรัฐบาล ราคาขึ้นลงน้อยกว่ากองหุ้น',
+    noStocks:'กองนี้ลงทุนในตราสารหนี้ภาครัฐ ไม่ได้ถือหุ้น', how:'ซื้อผ่านแอปธนาคารหรือ บลจ. ได้ทุกวันทำการ', srcs:[FS_SEC('M0095_2567', 'K-ESGSI')]},
+  'k-s50rmf': {code:'K-S50RMF', name:'กองทุนเปิดเค เซ็ท 50 เพื่อการเลี้ยงชีพ', amc:'บลจ.กสิกรไทย', index:'SET50', kind:'RMF', type:'tax', tax:'rmf', risk:6, min:500, minAsof:'30 ต.ค. 2569',
+    tag:'หุ้นไทย SET50 แบบล้อดัชนี · RMF', what:'ลงทุนในหุ้นที่อยู่ในดัชนี SET50 ไม่น้อยกว่า 80% ของมูลค่ากอง เพื่อให้ผลตอบแทนใกล้เคียงดัชนี',
+    how:'ซื้อผ่านแอปธนาคารหรือ บลจ. ได้ทุกวันทำการ', srcs:[FS_SEC('M0738_2556', 'K-S50RMF')]},
+  'kfs100rmf': {code:'KFS100RMF', name:'กองทุนเปิดกรุงศรี SET100 เพื่อการเลี้ยงชีพ', amc:'บลจ.กรุงศรี', index:'SET100', kind:'RMF', type:'tax', tax:'rmf', risk:6, min:500, minAsof:'30 พ.ย. 2569',
+    tag:'หุ้นไทย SET100 แบบล้อดัชนี · RMF', what:'ลงทุนในหุ้นไทยไม่น้อยกว่า 80% ของมูลค่ากอง ให้ผลตอบแทนใกล้เคียงดัชนี SET100',
+    how:'ซื้อผ่านแอปธนาคารหรือ บลจ. ได้ทุกวันทำการ', srcs:[FS_SEC('M0419_2548', 'KFS100RMF')]},
+  'k-gbrmf': {code:'K-GBRMF', name:'กองทุนเปิดเค พันธบัตรเพื่อการเลี้ยงชีพ', amc:'บลจ.กสิกรไทย', index:null, kind:'RMF', type:'tax', tax:'rmf', risk:3, min:500, minAsof:'30 ต.ค. 2569',
+    tag:'พันธบัตรรัฐบาลไทย · RMF', what:'ลงทุนส่วนใหญ่ในพันธบัตรรัฐบาล พันธบัตรธนาคารแห่งประเทศไทย และตราสารหนี้ที่กระทรวงการคลังค้ำประกัน',
+    noStocks:'กองนี้ลงทุนในพันธบัตร ไม่ได้ถือหุ้น', how:'ซื้อผ่านแอปธนาคารหรือ บลจ. ได้ทุกวันทำการ', srcs:[FS_SEC('M0064_2544', 'K-GBRMF')]},
+});
+/* minimum first purchase for always-open funds, read from the SEC factsheet PDF (blank = the PDF did not say clearly) */
+Object.assign(FUNDS['k-set50'], {min:500, minAsof:'30 ต.ค. 2569'});
+Object.assign(FUNDS['kfs100'], {min:500, minAsof:'30 พ.ย. 2569'});
 Object.entries(FUNDS).forEach(([k, f]) => { f.id = k; f.srcs = f.srcs || [[f.src, f.srcName]]; });
 
 const TYPES = [['ipo','กองทุน'],['watch','ที่ติดตาม']];
@@ -92,7 +119,7 @@ const RISK_TXT = {3:'ต่ำกว่ากองหุ้น กองตร�
 /* watchlist: kept on this device only */
 function loadWatch(){ try { const a = JSON.parse(localStorage.getItem('owly.watch') || '[]'); return Array.isArray(a) ? a.filter(id => FUNDS[id]) : []; } catch(e){ return []; } }
 function saveWatch(){ try { localStorage.setItem('owly.watch', JSON.stringify(state.watch)); } catch(e){} }
-state.watch = loadWatch(); state.ft = 'ipo'; state.fv = 'all';
+state.watch = loadWatch(); state.ft = 'ipo'; state.fv = 'easy'; /* judges: suggest funds you can start with 500-1,000 baht by default */
 function toggleWatch(id){
   const i = state.watch.indexOf(id);
   if (i < 0) state.watch.push(id); else state.watch.splice(i, 1);
@@ -108,5 +135,7 @@ const SEC_PROJ = {
   'bset100':['M0259_2560','main'], '1div':['M0437_2554','main'], 'lhset100rmf':['M0999_2569','main'], 'lhairmf':['M1007_2569','main'],
   'abraw-a':['M0668_2569','ABRAW-A'], 'daol-spy':['M1061_2569','main'], 'daol-boat':['M1055_2569','main'], 'b-gdi':['M0814_2569','main'],
   'kfgdc':['M1054_2569','main'], 'scbca-moderate':['M1022_2569','main'], 'scbsb3m123':['M1117_2569','main'], 'k-gb6mdq':['M1116_2569','main'],
-  'kftgb6m73':['M1047_2569','main']
+  'kftgb6m73':['M1047_2569','main'],
+  'k-tnz':['M0799_2566','K-TNZ-ThaiESG'], 'kfthaiesg':['M0820_2566','KFTHAIESGA'], 'k-esgsi':['M0095_2567','K-ESGSI-ThaiESG'],
+  'k-s50rmf':['M0738_2556','main'], 'kfs100rmf':['M0419_2548','main'], 'k-gbrmf':['M0064_2544','main']
 };

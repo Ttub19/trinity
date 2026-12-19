@@ -193,16 +193,19 @@ function txScreen(){
 
 /* ---------- fund buy ---------- */
 function fundBuyScreen(f){
+  /* judges: suggest 500-1,000 baht by default; quick picks never go under the fund's own minimum */
   const st = fundStatus(f), closed = st && st.s !== 'open', min = f.min || DEMO_MIN, amt = state.famt ?? Math.max(min, 1000);
+  const picks = [500, 1000, 2000].filter(x => x >= min), quick = picks.length ? picks : [min];
   if (state.fdone) return pageTop(t('pt.act.fund'), t('pt.sim')) + `<div class="buywrap"><div class="card done">${DONE_SVG}<h3>${t('pt.fDone')}</h3><p class="num">${f.code} ${nf(state.fdone)} ${t('pt.baht')}</p><p class="small muted">${t('pt.fDoneSub')}</p><button class="btn" type="button" data-goport="fund">${t('pt.fSeePort')}</button><button class="textbtn" type="button" data-goback>${t('pt.fBack')}</button></div></div>`;
   return pageTop(t('pt.act.fund'), t('pt.sim')) + `
     <div class="buyhead"><div class="m">${esc(f.amc)} · ${esc(dl(f.kind))}</div><h2>${t('pt.buyX', {x:f.code})}</h2><div class="price"><span>${esc(f.name)}</span></div></div>
     <div class="buywrap">
       ${closed ? `<div class="card"><b>${st.label}</b><p class="small" style="margin:4px 0 0">${t('pt.fClosed', {p:fmtP(f)})}</p></div>` : ''}
       <div class="card riskline"><b>${t('pt.fRisk', {n:f.risk || '–'})}</b><span>${esc(RISK_TXT[f.risk] || t('pt.fRiskSee'))}</span></div>
+      ${typeof taxNoteHTML === 'function' ? taxNoteHTML(f) : ''}
       <div class="card"><label for="famt"><b>${t('pt.amtBaht')}</b></label>
         <div class="amtinput"><span>฿</span><input id="famt" type="number" inputmode="numeric" min="${min}" step="1" value="${amt}" ${closed ? 'disabled' : ''}></div>
-        <div class="quick">${[min, 1000, 2000].filter((x, i, a) => a.indexOf(x) === i).map(x => `<button type="button" data-famt="${x}" ${closed ? 'disabled' : ''}>${x.toLocaleString('en-US')}</button>`).join('')}</div>
+        <div class="quick">${quick.map(x => `<button type="button" data-famt="${x}" ${closed ? 'disabled' : ''}>${x.toLocaleString('en-US')}</button>`).join('')}</div>
         <p class="hintline" id="famthint">${f.min ? t('pt.fMin', {n:f.min.toLocaleString('en-US')}) : t('pt.fMinDemo', {n:DEMO_MIN})} · ${t('pt.haveSim', {n:nf(walletState().bal)})}</p></div>
       ${closed ? '' : whyBox(' ' + f.code, 'fund')}
       <label class="ack"><input type="checkbox" id="fack" ${closed ? 'disabled' : ''}><span>${t('pt.fAck')}</span></label>

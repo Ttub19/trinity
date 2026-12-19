@@ -110,9 +110,11 @@ function fundShort(f){
 }
 function fundRow(id){
   const f = FUNDS[id], st = fundStatus(f);
-  const right = f.type === 'general' ? `<b>${f.kind === 'ETF' ? 'ETF' : t('pz.indexFund')}</b><small>${t('pz.tracks', {ix:f.index})}</small>` : `<span class="chip ${st.cls}">${fundShort(f)}</span><small>${f.min ? t('pz.min', {n:f.min.toLocaleString('en-US')}) : f.term || ''}</small>`;
+  const minS = f.min ? t('pz.min', {n:f.min.toLocaleString('en-US')}) : '';
+  const right = f.type === 'tax' ? `<b>${f.kind}</b><small>${minS}</small>`
+    : f.type === 'general' ? `<b>${f.kind === 'ETF' ? 'ETF' : t('pz.indexFund')}</b><small>${minS || t('pz.tracks', {ix:f.index})}</small>` : `<span class="chip ${st.cls}">${fundShort(f)}</span><small>${f.min ? t('pz.min', {n:f.min.toLocaleString('en-US')}) : f.term || ''}</small>`;
   return `<div class="srow-wrap"><button type="button" class="srow fr" data-fund="${id}" data-find="${esc((f.code + ' ' + f.name).toLowerCase())}">
-    <span class="sr-id"><b>${f.code}</b><span class="sub"><em>${esc(f.type === 'general' ? f.amc.replace('บลจ.', '') + ' · ' + f.name.replace(/^กองทุนเปิด\s*/, '') : f.tag)}</em></span></span>
+    <span class="sr-id"><b>${f.code}</b><span class="sub"><em>${esc(f.type === 'general' || f.type === 'tax' && !f.tag ? f.amc.replace('บลจ.', '') + ' · ' + f.name.replace(/^กองทุนเปิด\s*/, '') : f.tag)}</em></span></span>
     <span class="rk"><small>${t('pz.risk')}</small><b class="num">${f.risk || '–'}</b></span>
     <span class="fr-r">${right}</span>
   </button>${starBtn(id)}</div>`;
