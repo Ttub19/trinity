@@ -60,7 +60,7 @@ const unitOf = (kind, unitLabel) => kind === 'stock' ? t('pt.unitShare') : kind 
 function recordBuy({t:kind, id, name, q, amt, cost, why, unitLabel}){
   const w = walletState(), p = port(), d = todayISO();
   w.bal = Math.round((w.bal - amt) * 100) / 100;
-  w.tx.unshift({d, k:'out', a:amt, t:kind, id, q, m:t('pt.txBuy', {kind:t('pt.k.' + (kind === 'stock' || kind === 'fund' ? kind : 'gold')), name, qty:q ? ' ' + q + ' ' + unitOf(kind, unitLabel) : ''})});
+  w.tx.unshift({d, k:'out', a:amt, t:kind, id, q, ...(q > 0 && kind !== 'fund' ? {px:Math.round(amt / q * 1e4) / 1e4} : {}), m:t('pt.txBuy', {kind:t('pt.k.' + (kind === 'stock' || kind === 'fund' ? kind : 'gold')), name, qty:q ? ' ' + q + ' ' + unitOf(kind, unitLabel) : ''})});
   w.tx = w.tx.slice(0, 80); saveWallet();
   if (kind === 'stock'){ const h = p.stocks[id] || {q:0, cost:0}; h.q += q; h.cost += amt; p.stocks[id] = h; }
   if (kind === 'fund'){ const h = p.funds[id] || {amt:0}; h.amt += amt; p.funds[id] = h; }
