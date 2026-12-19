@@ -65,3 +65,67 @@ function asNext(){
 const asHidden = () => !!LS.get('trinity.hide.v1', false);
 function asToggleHide(){ LS.set('trinity.hide.v1', !asHidden()); }
 const asMoney = (n, d = 2) => asHidden() ? '••••' : nf(n, d);
+
+/* ---------- drawing ---------- */
+const AS_COL = {cash:'#A3A39E', stock:'#4F46E5', fund:'#1A7343', gold:'#D4A017'};
+const AS_KINDS = ['stock', 'fund', 'gold', 'cash'];
+/* donut of the mix; an empty portfolio draws one grey ring */
+function asDonut(mix){
+  const C = 2 * Math.PI * 36; let at = 0;
+  const parts = AS_KINDS.filter(k => mix[k] > 0.05);
+  const arcs = parts.length ? parts.map(k => { const len = mix[k] / 100 * C, s = `<circle cx="46" cy="46" r="36" stroke="${AS_COL[k]}" stroke-dasharray="${len.toFixed(1)} ${C.toFixed(1)}" stroke-dashoffset="${(-at).toFixed(1)}"/>`; at += len; return s; }).join('')
+    : `<circle cx="46" cy="46" r="36" stroke="${AS_COL.cash}"/>`;
+  const label = AS_KINDS.map(k => `${t('pt.tab.' + k)} ${nf(mix[k], 0)}%`).join(', ');
+  return `<svg class="asdonut" width="84" height="84" viewBox="0 0 92 92" role="img" aria-label="${t('asp.mixAria', {s:label})}"><g transform="rotate(-90 46 46)" fill="none" stroke-width="12">${arcs}</g></svg>`;
+}
+/* % change with an arrow; baht in brackets is hidden with the eye button */
+function asChg(pct, amt){
+  if (pct === null || pct === undefined || !Number.isFinite(pct)) return '<span class="chg flat">–</span>';
+  const k = pct > 0.004 ? 'up' : pct < -0.004 ? 'down' : 'flat';
+  const baht = amt === undefined || amt === null ? '' : ` (${amt >= 0 ? '+' : '−'}${asMoney(Math.abs(amt))})`;
+  return `<span class="chg ${k}">${TRI[k]}<span class="num">${nf(Math.abs(pct))}%${baht}</span></span>`;
+}
+const asAsof = () => {
+  if (typeof isMockData === 'function' && isMockData()) return t('asp.mock');
+  const raw = String(LIVE.asof || ''), d = raw.slice(0, 10);   /* ISO date, or already written out like "18 ธ.ค. 69" */
+  return raw ? t('asp.asof', {d:/^\d{4}-\d\d-\d\d$/.test(d) ? fmtD(d) : raw}) : t('asp.mock');
+};
+/* summary card: overview (with donut) or one asset type (border in its colour) */
+function asSumHTML(kind, rows, T){
+  const top = `<span class="m">${t(kind === 'all' ? 'asp.total' : 'asp.total.' + kind)} (${asAsof()})</span><b class="num asbig">${asMoney(T.v)} <small>THB</small></b>`;
+  const cost = kind === 'cash' ? '' : `<span class="m num">${t('asp.cost', {n:asMoney(T.c)})}</span>`;
+  const lines = kind === 'cash'
+    ? `<div class="askv"><span>${t('asp.cashIn')}</span><b class="num">${asMoney(walletState().tx.filter(x => x.k === 'in').reduce((s, x) => s + x.a, 0))}</b></div>`
+    : kind === 'fund'
+      ? `<div class="askv"><span>${t('asp.pl')}</span><span class="chg flat">${t('asp.noNav')}</span></div>`
+      : `${kind === 'gold' ? '' : `<div class="askv"><span>${t('asp.day')} <small>${t('asp.dayOnly')}</small></span>${asChg(T.dayPct, T.day)}</div>`}
+         <div class="askv"><span>${t('asp.pl')}</span>${asChg(T.plPct, T.pl)}</div>`;
+  return `<div class="assum k-${kind}">${kind === 'all' ? `<div class="assum-top">${asDonut(T.mix)}<div class="assum-n">${top}${cost}</div></div>` : `<div class="assum-n">${top}${cost}</div>`}
+    <div class="asdash"></div>${lines}</div>`;
+}
+/* the single "what next" card */
+function asNextHTML(){
+  const n = asNext(); if (!n) return '';
+  const attr = {plan:'data-goalloc', tax:'data-gotax', quiz:'data-goalloc', due:'data-gojournal'}[n.key];
+  return `<button type="button" class="asnext" ${attr}><b>${t('asp.nextT')}</b><span>${t('asp.next.' + n.key, {s:n.stock, t:n.target, n:n.n})}</span>${CHEV}</button>`;
+}
+/* one holding row; mode 'all' shows % of portfolio and the buy reason, 'tab' shows units and average cost */
+function asRowHTML(r, T, mode){
+  const pct = T.v > 0 ? nf(r.v / T.v * 100, 1) + '%' : '0%';
+  const ic = r.k === 'stock' ? esc(r.tk.slice(0, 2)) : r.k === 'cash' ? '฿' : t('pt.ic.' + r.k);
+  const name = r.k === 'cash' ? t('asp.cashName') : r.k === 'gold' ? t('asp.goldName') : esc(r.name);
+  const sub = [];
+  if (mode === 'all') sub.push('◔ ' + pct);
+  if (r.k === 'stock') sub.push(mode === 'all' ? (r.why ? t('asp.why', {w:esc(r.why)}) : '') : t('asp.shares', {q:fmtQ(r.q), a:asMoney(r.c / r.q)}));
+  if (r.k === 'fund') sub.push(t('pt.riskN', {n:r.risk || '–'}) + (r.tax ? ' · ' + (r.tax === 'rmf' ? 'RMF' : 'ThaiESG') : ''));
+  if (r.k === 'gold') sub.push(nf(r.q, 4) + ' ' + t('pt.unitGold'));
+  if (r.k === 'cash') sub.push(t('pt.readyToBuy'));
+  const right = r.k === 'cash' ? '' : r.k === 'fund' ? `<small class="muted">${t('asp.byIn')}</small>` : asChg(r.c && Math.abs(r.v - r.c) >= 0.005 ? (r.v - r.c) / r.c * 100 : null, mode === 'tab' ? r.v - r.c : undefined);
+  const body = `<span class="asic k-${r.k}" aria-hidden="true">${ic}</span>
+    <span class="asid"><b>${name}${r.k === 'stock' ? ` <small>${esc(r.tk)}</small>` : ''}</b><em>${sub.filter(Boolean).join(' · ')}</em></span>
+    <span class="asv"><b class="num">${asMoney(r.v)}</b>${right}</span>`;
+  if (r.k === 'cash') return `<div class="asrow">${body}<button type="button" class="aspill" data-pf-topup>${t('asp.topup')}</button></div>`;
+  const open = r.k === 'stock' ? `data-open="${r.id}"` : r.k === 'fund' ? `data-fund="${r.id}"` : 'data-pt="gold"';
+  return `<button type="button" class="asrow" ${open}>${body}${CHEV}</button>`;
+}
+const fmtQ = q => Number.isInteger(q) ? String(q) : nf(q, 4);

@@ -29,8 +29,8 @@ const PAGE_TIPS = {
     {sel:'.cats.kinds', k:'tr.fund1'},
     {sel:'.srow.fr .rk', k:'tr.fund2'}]},
   port:{when:() => state.pt === 'all', steps:[
-    {sel:'.seg', k:'tr.port1'},
-    {sel:'.acts', k:'tr.port2'}]},
+    {sel:'.aschips', k:'tr.port1'},
+    {sel:'.astools', k:'tr.port2'}]},
   reels:{steps:[
     {k:'tr.reel1'},
     {sel:'.reel [data-mute]', k:'tr.reel2'}]}
