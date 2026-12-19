@@ -49,4 +49,23 @@ check('unknown age asks to pick', c.parentCard().includes('data-age'));
 const th = c.I18N.th, en = c.I18N.en;
 check('every en key has th', Object.keys(en).every(k => k in th));
 check('every gz key has en', Object.keys(th).filter(k => k.startsWith('gz.')).every(k => k in en));
+/* anti-FOMO thresholds follow the stock's own usual swing */
+const calm = Array.from({length:260}, (_, i) => ({v:100 * (1 + (i % 2 ? 0.005 : -0.005))}));
+const wild = Array.from({length:260}, (_, i) => ({v:100 * (1 + (i % 2 ? 0.04 : -0.04))}));
+const tc = c.trendThresholds(calm), tw = c.trendThresholds(wild);
+check('calm stock keeps the 5% / 10% floor', tc.day === 5 && tc.month === 10);
+check('wild stock needs a bigger move (3x its usual daily swing)', tw.day > 20);
+check('6% day on a wild stock → no card', c.trendInfo(6, 0, tw) === null);
+check('6% day on a calm stock → card', (c.trendInfo(6, 0, tc) || {}).dir === 'up');
+check('too little history → 5% / 10%', c.trendThresholds([{v:1}, {v:2}]).day === 5);
+/* time machine: real market */
+check('real path: TDEX Jan 2018 - Dec 2026, 108 months', c.TM_REAL.price.length === 108 && c.TM_REAL.adj.length === 108);
+c.state.tmK = 'real';
+check('real path starts at 100', c.tmPath()[0] === 100 && c.tmPath().length === 108);
+check('real path ends below its 2018 start (sideways market)', c.tmPath()[107] < 100);
+check('month label for real data is a date', /2561/.test(c.tmDate(1)) && /2569/.test(c.tmDate(108)));
+const realRows = c.dcaReplay(c.TM_REAL.adj, 1000);
+check('saving with dividends ends above what was put in', realRows[107].value > realRows[107].invested);
+c.state.tmK = 'sim';
+check('made-up path unchanged', c.tmPath() === c.TM_PATH);
 done();

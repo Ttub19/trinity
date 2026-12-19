@@ -126,7 +126,7 @@ function portScreen(){
         <button type="button" data-goto="funds">${ACT_IC.fund}<span>${t('pt.act.fund')}</span></button>
         <button type="button" data-buygold>${ACT_IC.gold}<span>${t('pt.act.gold')}</span></button>
         <button type="button" data-gotx>${ACT_IC.tx}<span>${t('pt.act.tx')}</span></button></div>
-      ${typeof asEntry === 'function' ? asEntry() : ''}${typeof tmEntry === 'function' ? tmEntry() : ''}
+      ${typeof asEntry === 'function' ? asEntry() : ''}${typeof tmEntry === 'function' ? tmEntry() : ''}${typeof allocEntry === 'function' ? allocEntry() : ''}
       ${due ? `<button type="button" class="duecard" data-gojournal><b>${t('pt.dueN', {n:due})}</b><small>${t('pt.dueSub')}</small>${CHEV}</button>` : ''}
       <h2 class="ash2">${t('pt.byType')}</h2>
       <div class="ptlist">${row('cash', ptName('cash'), {v:T.cash, c:T.cash, n:1}, t('pt.cashSub'))}${row('stock', ptName('stock'), T.st, T.st.n ? t('pt.stockN', {n:T.st.n}) : t('pt.stockSub'))}${row('fund', ptName('fund'), T.fd, T.fd.n ? t('pt.fundN', {n:T.fd.n}) : t('pt.fundSub'))}${row('gold', ptName('gold'), T.gd, T.gd.n ? nf(p.gold.w, 4) + ' ' + t('pt.unitGold') : t('pt.goldSub'))}</div>
@@ -193,16 +193,19 @@ function txScreen(){
 
 /* ---------- fund buy ---------- */
 function fundBuyScreen(f){
+  /* judges: suggest 500-1,000 baht by default; quick picks never go under the fund's own minimum */
   const st = fundStatus(f), closed = st && st.s !== 'open', min = f.min || DEMO_MIN, amt = state.famt ?? Math.max(min, 1000);
+  const picks = [500, 1000, 2000].filter(x => x >= min), quick = picks.length ? picks : [min];
   if (state.fdone) return pageTop(t('pt.act.fund'), t('pt.sim')) + `<div class="buywrap"><div class="card done">${DONE_SVG}<h3>${t('pt.fDone')}</h3><p class="num">${f.code} ${nf(state.fdone)} ${t('pt.baht')}</p><p class="small muted">${t('pt.fDoneSub')}</p><button class="btn" type="button" data-goport="fund">${t('pt.fSeePort')}</button><button class="textbtn" type="button" data-goback>${t('pt.fBack')}</button></div></div>`;
   return pageTop(t('pt.act.fund'), t('pt.sim')) + `
     <div class="buyhead"><div class="m">${esc(f.amc)} · ${esc(dl(f.kind))}</div><h2>${t('pt.buyX', {x:f.code})}</h2><div class="price"><span>${esc(f.name)}</span></div></div>
     <div class="buywrap">
       ${closed ? `<div class="card"><b>${st.label}</b><p class="small" style="margin:4px 0 0">${t('pt.fClosed', {p:fmtP(f)})}</p></div>` : ''}
       <div class="card riskline"><b>${t('pt.fRisk', {n:f.risk || '–'})}</b><span>${esc(RISK_TXT[f.risk] || t('pt.fRiskSee'))}</span></div>
+      ${typeof taxNoteHTML === 'function' ? taxNoteHTML(f) : ''}
       <div class="card"><label for="famt"><b>${t('pt.amtBaht')}</b></label>
         <div class="amtinput"><span>฿</span><input id="famt" type="number" inputmode="numeric" min="${min}" step="1" value="${amt}" ${closed ? 'disabled' : ''}></div>
-        <div class="quick">${[min, 1000, 2000].filter((x, i, a) => a.indexOf(x) === i).map(x => `<button type="button" data-famt="${x}" ${closed ? 'disabled' : ''}>${x.toLocaleString('en-US')}</button>`).join('')}</div>
+        <div class="quick">${quick.map(x => `<button type="button" data-famt="${x}" ${closed ? 'disabled' : ''}>${x.toLocaleString('en-US')}</button>`).join('')}</div>
         <p class="hintline" id="famthint">${f.min ? t('pt.fMin', {n:f.min.toLocaleString('en-US')}) : t('pt.fMinDemo', {n:DEMO_MIN})} · ${t('pt.haveSim', {n:nf(walletState().bal)})}</p></div>
       ${closed ? '' : whyBox(' ' + f.code, 'fund')}
       <label class="ack"><input type="checkbox" id="fack" ${closed ? 'disabled' : ''}><span>${t('pt.fAck')}</span></label>
@@ -301,6 +304,7 @@ function openScreen(){
     <ol class="steps2"><li><b>${t('pt.oId')}</b><span>${t('pt.oIdSub')}</span></li><li><b>${t('pt.oBank')}</b><span>${t('pt.oBankSub')}</span></li><li><b>${t('pt.oSuit')}</b><span>${t('pt.oSuitSub')}</span></li></ol>
     <p class="small muted" style="margin:0 20px">${t('pt.oRules')}</p>
     <div class="card warnbox"><b>${t('pt.oNoRush')}</b> ${t('pt.oNoRushSub')}</div>
+    <button type="button" class="duecard" data-gokyc><b>${t('pt.oTry')}</b><small>${t('pt.oTrySub')}</small></button>
     ${icCard()}
     <div class="openbtns">${ok ? `<a class="btn" href="https://www.trinitythai.com/" target="_blank" rel="noopener">${t('pt.goWeb')}</a>` : `<button class="btn" type="button" disabled>${t('pt.oLocked')}</button>`}<button class="ghostbtn" type="button" data-goto="home">${t('pt.oKeep')}</button></div></div>`;
 }
@@ -508,7 +512,7 @@ function quoteScreen(){
   return pageTop(sym, t(us ? 'pt.qUS' : 'pt.qTH')) + `
     <div class="pthero"><span>${esc(name)}${!us && q.sec ? ` · ${t('pt.qSec', {s:SEC_TH.includes(q.sec) ? t('pt.sec.' + q.sec) : esc(q.sec)})}` : ''}</span><b class="num">${nf(last)}<small> ${cur}</small></b>
       <p class="small" style="margin:4px 0 0">${chgHTML(pc)} <span class="muted">${q.short ? '≈' : ''}${chg > 0 ? '+' : ''}${t('pt.qChg', {n:nf(chg), c:cur})}</span></p>
-      <p class="small muted" style="margin:2px 0 0">${us ? t('pt.qMock') : (typeof priceNote === 'function' ? priceNote(sym) : t('pt.qMock'))}</p></div>
+      <p class="small muted" style="margin:2px 0 0">${us ? (q.sim === false ? t('pt.qUsReal', {d:LIVE.usAsof}) : t('pt.qMock')) : (typeof priceNote === 'function' ? priceNote(sym) : t('pt.qMock'))}</p></div>
     <div class="kv" style="margin:14px 16px 0;grid-template-columns:repeat(${kv.length},minmax(0,1fr))">${kv.map(([l, v, u]) => `<div><span>${l}</span><b class="num">${v} <small>${u}</small></b></div>`).join('')}</div>
     ${us ? '' : `<div class="card about" style="margin:12px 16px 0"><h3 style="margin:0 0 6px">${t('pt.qMeanT')}</h3><ul class="list">
       <li><b>P/E</b> ${t('pt.qPe1')}${q.pe ? t('pt.qPe2', {n:nf(q.pe), y:nf(q.pe, 0)}) : ''} ${t('pt.qPe3')}</li>

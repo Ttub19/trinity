@@ -19,4 +19,9 @@ check('forecast answer refuses and points to scenario card', /ไม่มีใ
   check('fact question not forecast: ' + q, !c.isForecastQ(q)));
 ['หุ้นนี้จะขึ้นไหม', 'ปีหน้าราคาจะลงไหม', 'ถือ 5 ปีจะได้กำไรไหม', 'จะได้ผลตอบแทนกี่ %', 'will CPALL go up next year?', 'predict the price'].forEach(q =>
   check('forecast question caught: ' + q, c.isForecastQ(q)));
+const hist = c.scenarioHistory();
+check('history box: with dividends and price only, from 2553', hist.includes('4.8%') && hist.includes('0.9%') && hist.includes('2553'));
+check('history bands add up to about 100%', (H => [H.div.bands, H.price.bands])(require('vm').runInContext('SC_HISTORY', c)).every(b => Math.abs(b.reduce((a, x) => a + x, 0) - 100) <= 2));
+check('history says the past does not tell the future', hist.includes('ไม่ได้บอกอนาคต'));
+check('scenario card includes the history box', h.includes('scHist'));
 done();

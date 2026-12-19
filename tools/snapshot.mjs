@@ -1,0 +1,78 @@
+// Real closing prices for the demo, fetched once (the day before a presentation) and saved into the repo.
+// Run from the repo root after the SET closes (16:30 Bangkok):   node tools/snapshot.mjs
+// Writes:
+//   data/eod.csv        daily prices of every Thai stock in js/08-data-market.js (LIVE.th), about 2 years,
+//                       in the same columns as the organizer's SETSMART CSV, so js/25-data.js reads both the same way
+//   data/eod-meta.json  latest SET indexes, US stocks and US indexes, plus the source and the fetch time
+// Source: Yahoo Finance chart data (delayed, end of day). Thai trading value is estimated as close x volume.
+// P/E and dividend yield are not in this source: those columns stay empty and the app shows "–" for them.
+import fs from 'node:fs';
+import path from 'node:path';
+
+const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')), '..');
+const market = fs.readFileSync(path.join(ROOT, 'js/08-data-market.js'), 'utf8');
+const block = name => { const m = market.match(new RegExp('\\n  ' + name + ':\\{([\\s\\S]*?)\\n  \\}')); if (!m) throw new Error('LIVE.' + name + ' not found'); return m[1]; };
+const TH = [...block('th').matchAll(/^\s+([A-Z0-9]+):\s*\{l:/gm)].map(m => m[1]);
+const US = [...block('us').matchAll(/^\s+([A-Z0-9.]+):\s*\{n:/gm)].map(m => m[1]);
+const TH_IDX = {SET:'^SET.BK', SET50:'^SET50.BK', SET100:'^SET100.BK', SETHD:'^SETHD.BK', SETESG:'^SETESG.BK', mai:'^MAI.BK'};
+const US_IDX = {'S&P 500':'^GSPC', 'Nasdaq':'^IXIC', 'Dow Jones':'^DJI'};
+
+const bkk = ts => new Date((ts + 7 * 3600) * 1000).toISOString().slice(0, 10);
+async function chart(sym, range){
+  const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(sym)}?range=${range}&interval=1d`;
+  for (let tries = 0; tries < 3; tries++){
+    const res = await fetch(url, {headers:{'User-Agent':'Mozilla/5.0 (trinity-demo snapshot)'}});
+    if (res.ok){
+      const d = await res.json(), r = d.chart && d.chart.result && d.chart.result[0];
+      if (r) return r;
+      throw new Error(sym + ': ' + JSON.stringify(d.chart && d.chart.error));
+    }
+    await new Promise(ok => setTimeout(ok, 1500 * (tries + 1)));
+  }
+  throw new Error(sym + ': HTTP error');
+}
+const round = (n, d = 2) => Math.round(n * 10 ** d) / 10 ** d;
+
+const HEAD = 'date,symbol,prior,open,high,low,close,average,aomVolume,aomValue,trVolume,trValue,totalVolume,totalValue,pe,pbv,bvps,dividendYield,marketCap,volumeTurnover,adjPrior,adjOpen,adjHigh,adjLow,adjClose,adjTotalVolume';
+const lines = [HEAD], problems = [];
+let latest = '';
+for (const tk of TH){
+  const r = await chart(tk + '.BK', '2y');
+  const q = r.indicators.quote[0];
+  let prior = null, n = 0;
+  r.timestamp.forEach((ts, i) => {
+    const r2 = x => x > 0 ? round(x) : x, c = r2(q.close[i]), v = q.volume[i];
+    if (!(c > 0)) return;
+    if (prior && Math.abs(c / prior - 1) > 0.3) problems.push(`${tk} ${bkk(ts)} moved ${round((c / prior - 1) * 100)}% (over SET's 30% limit)`);
+    if (prior && v > 0){
+      const row = [bkk(ts), tk, prior, r2(q.open[i]), r2(q.high[i]), r2(q.low[i]), c, '', v, round(v * c), 0, 0, v, round(v * c), '', '', '', '', '', '', prior, r2(q.open[i]), r2(q.high[i]), r2(q.low[i]), c, v];
+      lines.push(row.map(x => x === null || x === undefined ? '' : x).join(','));
+      n++; if (bkk(ts) > latest) latest = bkk(ts);
+    }
+    prior = c;
+  });
+  console.log(`${tk.padEnd(7)} ${n} days`);
+  if (n < 20) problems.push(tk + ': fewer than 20 trading days');
+}
+const ageDays = (Date.now() - Date.parse(latest + 'T00:00:00+07:00')) / 864e5;
+if (!latest || ageDays > 7) problems.push('latest Thai trading day is ' + latest + ' (more than 7 days old)');
+
+/* latest value and previous close of indexes and US stocks (range=1d: chartPreviousClose is the day before) */
+async function last(sym){
+  const m = (await chart(sym, '1d')).meta;
+  if (!(m.regularMarketPrice > 0) || !(m.chartPreviousClose > 0)) throw new Error(sym + ': no price');
+  return {p:m.regularMarketPrice, prev:m.chartPreviousClose, h:m.regularMarketDayHigh, lo:m.regularMarketDayLow, date:bkk(m.regularMarketTime)};
+}
+const meta = {v:1, source:'Yahoo Finance', fetchedAt:new Date().toISOString(), asof:latest, valueApprox:true, idx:{}, us:{}, usIdx:{}, usAsof:''};
+for (const [k, sym] of Object.entries(TH_IDX)){
+  const x = await last(sym);
+  meta.idx[k] = {l:round(x.p), c:round(x.p - x.prev), p:round((x.p / x.prev - 1) * 100), h:round(x.h), lo:round(x.lo), date:x.date};
+}
+for (const sym of US){ const x = await last(sym); meta.us[sym] = {p:round(x.p), prev:round(x.prev), date:x.date}; if (x.date > meta.usAsof) meta.usAsof = x.date; }
+for (const [k, sym] of Object.entries(US_IDX)){ const x = await last(sym); meta.usIdx[k] = {p:round(x.p), prev:round(x.prev), date:x.date}; }
+
+if (problems.length){ console.error('\nNot saved. Problems:\n- ' + problems.join('\n- ')); process.exit(1); }
+fs.mkdirSync(path.join(ROOT, 'data'), {recursive:true});
+fs.writeFileSync(path.join(ROOT, 'data/eod.csv'), lines.join('\n') + '\n');
+fs.writeFileSync(path.join(ROOT, 'data/eod-meta.json'), JSON.stringify(meta, null, 1) + '\n');
+console.log(`\nSaved data/eod.csv (${lines.length - 1} rows, Thai prices as of ${latest}) and data/eod-meta.json (US as of ${meta.usAsof}).`);

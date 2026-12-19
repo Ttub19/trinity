@@ -75,7 +75,7 @@ function qrow({sym, mkt, sub, sub2, p, last, cur, open, badge, pre, sim, title})
   const body = `
     <span class="sr-id"><b>${pre || ''}${esc(title || sym)}</b>${badge ? `<span class="sr-badge">${badge}</span>` : ''}<span class="sub">${flag(mkt)}<em>${esc(sub || mkt)}</em></span>${sub2 ? `<span class="sub2 num">${esc(sub2)}</span>` : ''}</span>
     ${chgHTML(p)}
-    <span class="sr-px"><b class="num">${nf(last)}</b> <small>${cur}</small>${(sim !== undefined ? sim : (typeof isStockMock === 'function' ? (mkt === 'US' ? isMockData() : isStockMock(sym)) : true)) ? `<span class="simpx">${t('pz.sim')}</span>` : ''}</span>
+    <span class="sr-px"><b class="num">${nf(last)}</b> <small>${cur}</small>${(sim !== undefined ? sim : (typeof isStockMock === 'function' ? (mkt === 'US' ? !(LIVE.us[sym] && LIVE.us[sym].sim === false) : isStockMock(sym)) : true)) ? `<span class="simpx">${t('pz.sim')}</span>` : ''}</span>
     ${open ? CHEV : '<span></span>'}`;
   if (open) return `<button type="button" class="srow" data-open="${open}" data-find="${esc((sym + ' ' + (sub || '')).toLowerCase())}">${body}</button>`;
   /* no Trinity card yet: still tappable, opens a plain quote page */
@@ -110,9 +110,11 @@ function fundShort(f){
 }
 function fundRow(id){
   const f = FUNDS[id], st = fundStatus(f);
-  const right = f.type === 'general' ? `<b>${f.kind === 'ETF' ? 'ETF' : t('pz.indexFund')}</b><small>${t('pz.tracks', {ix:f.index})}</small>` : `<span class="chip ${st.cls}">${fundShort(f)}</span><small>${f.min ? t('pz.min', {n:f.min.toLocaleString('en-US')}) : f.term || ''}</small>`;
+  const minS = f.min ? t('pz.min', {n:f.min.toLocaleString('en-US')}) : '';
+  const right = f.type === 'tax' ? `<b>${f.kind}</b><small>${minS}</small>`
+    : f.type === 'general' ? `<b>${f.kind === 'ETF' ? 'ETF' : t('pz.indexFund')}</b><small>${minS || t('pz.tracks', {ix:f.index})}</small>` : `<span class="chip ${st.cls}">${fundShort(f)}</span><small>${f.min ? t('pz.min', {n:f.min.toLocaleString('en-US')}) : f.term || ''}</small>`;
   return `<div class="srow-wrap"><button type="button" class="srow fr" data-fund="${id}" data-find="${esc((f.code + ' ' + f.name).toLowerCase())}">
-    <span class="sr-id"><b>${f.code}</b><span class="sub"><em>${esc(f.type === 'general' ? f.amc.replace('บลจ.', '') + ' · ' + f.name.replace(/^กองทุนเปิด\s*/, '') : f.tag)}</em></span></span>
+    <span class="sr-id"><b>${f.code}</b><span class="sub"><em>${esc(f.type === 'general' || f.type === 'tax' && !f.tag ? f.amc.replace('บลจ.', '') + ' · ' + f.name.replace(/^กองทุนเปิด\s*/, '') : f.tag)}</em></span></span>
     <span class="rk"><small>${t('pz.risk')}</small><b class="num">${f.risk || '–'}</b></span>
     <span class="fr-r">${right}</span>
   </button>${starBtn(id)}</div>`;

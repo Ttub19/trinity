@@ -35,6 +35,7 @@ Object.assign(I18N.th, {
   'mk.stockNote':'หุ้นที่มีการ์ด Trinity 2.0 จะเปิดการ์ดเต็ม ตัวอื่นเปิดหน้าราคาและตัวเลขพื้นฐาน',
   'mk.today':'ตลาดวันนี้', 'mk.heroSub':'หุ้น ทอง ตราสารหนี้ และหุ้นต่างประเทศ ในที่เดียว', 'mk.sources':'ที่มาของข้อมูล',
   'mk.discLocal':'ราคาหุ้นไทยมาจากชุดข้อมูล SETSMART ณ {d} ใช้ภายในทีมเท่านั้น (ดัชนี ทอง พันธบัตร และหุ้นสหรัฐฯ ยังเป็นข้อมูลจำลอง)',
+  'mk.discReal':'ราคาหุ้น ดัชนี และหุ้นสหรัฐฯ เป็นราคาปิดจริง ณ {d} จาก Yahoo Finance (ย้อนหลัง 1 วัน) ส่วนทองและพันธบัตรยังเป็นข้อมูลจำลอง', 'mk.idxReal':'ราคาปิด {d}',
   'mk.discMock':'ตัวเลขตลาดในหน้านี้เป็นข้อมูลจำลองสำหรับเดโม ไม่ใช่ราคาตลาดจริง', 'mk.discEnd':'ใช้ประกอบความเข้าใจเท่านั้น ไม่ใช่คำแนะนำการลงทุน',
   /* 12 profile */
   'pf.way0':'พร้อมเพย์', 'pf.waySub0':'โอนผ่านแอปธนาคาร', 'pf.way1':'บัตรเดบิต', 'pf.waySub1':'ตัดผ่านบัตร', 'pf.way2':'โอนเข้าบัญชีโบรกเกอร์', 'pf.waySub2':'โอนเงินด้วยตัวเอง',
@@ -154,6 +155,7 @@ Object.assign(I18N.en, {
   'mk.stockNote':'Stocks with a Trinity 2.0 card open the full card. Others open a price page with basic numbers.',
   'mk.today':'Market today', 'mk.heroSub':'Stocks, gold, bonds and foreign stocks in one place', 'mk.sources':'Data sources',
   'mk.discLocal':'Thai stock prices come from the SETSMART data as of {d}, team use only (indexes, gold, bonds and US stocks are still demo data).',
+  'mk.discReal':'Stock, index and US prices are real closing prices as of {d} from Yahoo Finance (1 day delayed). Gold and bonds are still demo data.', 'mk.idxReal':'close {d}',
   'mk.discMock':'Market numbers on this page are demo data, not real market prices.', 'mk.discEnd':'For understanding only. Not investment advice.',
   /* 12 profile */
   'pf.way0':'PromptPay', 'pf.waySub0':'Transfer from your bank app', 'pf.way1':'Debit card', 'pf.waySub1':'Charged to your card', 'pf.way2':'Transfer to broker account', 'pf.waySub2':'Transfer the money yourself',

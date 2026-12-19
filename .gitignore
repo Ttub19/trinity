@@ -4,3 +4,6 @@ local-data/
 *.csv
 *.xlsx
 *.zip
+
+# real closing-price snapshot for the public demo (tools/snapshot.mjs)
+!data/eod.csv
