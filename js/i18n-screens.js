@@ -70,6 +70,10 @@ Object.assign(I18N.th, {
   'pf.about':'เกี่ยวกับ Trinity 2.0 และข้อจำกัด',
   'pf.aboutText':'Trinity 2.0 เป็นต้นแบบสำหรับ Trinity Securities Future Finance Innovation Hackathon 2026 การซื้อ การเติมเงิน และยอดเงินทั้งหมดเป็นการจำลอง ราคาตลาดบนเว็บสาธารณะเป็นข้อมูลจำลองสำหรับเดโม (เลขกลมสมมติ) ส่วนข้อมูลตลาดจริงใช้ทดสอบเฉพาะภายในทีมบนเครื่องเท่านั้น และไม่ใช่คำแนะนำการลงทุน',
   'pf.reset':'รีเซ็ตข้อมูลเดโม', 'pf.resetSub':'ล้างยอดเงิน พอร์ต ประวัติ และรายการที่ติดตาม',
+  'hm.bal':'เงินจำลอง', 'hm.balAria':'เงินจำลอง ฿{bal} เปิดหน้าทรัพย์สิน', 'hm.sim':'จำลอง', 'hm.more':'ดูอีก {n} แบรนด์', 'hm.less':'ย่อเหลือ 6 แบรนด์',
+  'hm.next':'ขั้นต่อไป', 'hm.next.quiz':'ด่านมือใหม่ 3 ข้อ ไม่ถึง 1 นาที', 'hm.next.buy':'ลองซื้อจำลอง ({n} / 3 ครั้ง)', 'hm.next.open':'ดูวิธีเปิดบัญชีจริง',
+  'hm.today':'วันนี้มีอะไร', 'hm.clipK':'คลิปสั้น · มีเสียง', 'hm.clipT':'น้องฮูกสรุป PTT', 'hm.clipD':'ฟังจบใน 1 นาที', 'hm.wordK':'ศัพท์หุ้นวันนี้', 'hm.wordNext':'ดูคำอื่น',
+  'hm.about':'เกี่ยวกับโปรเจกต์ (สำหรับกรรมการ)',
   'pwa.title':'ติดตั้งแอปลงมือถือ', 'pwa.sub':'เปิดจากหน้าจอโฮมได้เลย ใช้ได้แม้เน็ตหลุด', 'pwa.ios':'กดปุ่มแชร์ของ Safari แล้วเลือก "เพิ่มไปยังหน้าจอโฮม"', 'pwa.done':'เปิดจากหน้าจอโฮมอยู่', 'pwa.doneChip':'ติดตั้งแล้ว',
   'pf.privacy':'ข้อมูลโปรไฟล์ทั้งหมดเก็บในเบราว์เซอร์เครื่องนี้ ไม่ได้ส่งไปที่ใด',
   /* 14 funds */
@@ -191,6 +195,10 @@ Object.assign(I18N.en, {
   'pf.about':'About Trinity 2.0 and its limits',
   'pf.aboutText':'Trinity 2.0 is a prototype for the Trinity Securities Future Finance Innovation Hackathon 2026. All buys, top-ups and balances are simulated. Market prices on the public website are demo data (made-up round numbers). Real market data is only tested inside the team on our own computers. This is not investment advice.',
   'pf.reset':'Reset demo data', 'pf.resetSub':'Clears balance, portfolio, history and watchlists',
+  'hm.bal':'Demo cash', 'hm.balAria':'Demo cash ฿{bal}, open Assets', 'hm.sim':'Demo', 'hm.more':'Show {n} more brands', 'hm.less':'Show 6 brands only',
+  'hm.next':'Next step', 'hm.next.quiz':'3-question beginner quiz, under 1 minute', 'hm.next.buy':'Try a demo buy ({n} / 3)', 'hm.next.open':'See how to open a real account',
+  'hm.today':'Today', 'hm.clipK':'Short clip · with voice', 'hm.clipT':'Owl sums up PTT', 'hm.clipD':'1 minute to listen', 'hm.wordK':'Word of the day', 'hm.wordNext':'Another word',
+  'hm.about':'About the project (for judges)',
   'pwa.title':'Install on your phone', 'pwa.sub':'Open it from the home screen, even offline', 'pwa.ios':'Tap Safari\'s Share button, then "Add to Home Screen"', 'pwa.done':'Running from the home screen', 'pwa.doneChip':'Installed',
   'pf.privacy':'All profile data stays in this browser on this device. Nothing is sent anywhere.',
   /* 14 funds */

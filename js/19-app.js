@@ -63,7 +63,10 @@ function bind(){
     const filter = () => {
       const q = find.value.trim().toLowerCase().replace('เซเว่น', '7-eleven').replace('เอไอเอส', 'ais').replace('คาเฟ่อเมซอน', 'café amazon').replace('อเมซอน', 'amazon').replace('กาแฟ', 'café').replace('กสิกร', 'k plus').replace('เอ็มเค', 'mk').replace('เซ็นทรัล', 'central').replace('ทรู', 'true').replace('ดีแทค', 'dtac').replace('พิซซ่า', 'pizza').replace('บานาน่า', 'banana').replace('เมเจอร์', 'major');
       let shown = 0;
-      app.querySelectorAll('#stocklist .srow').forEach(t => { const hit = (!q || t.dataset.find.includes(q)) && (cat === 'all' || t.dataset.cat === cat || (cat === 'watch' && state.watchS.includes(t.dataset.open))); t.hidden = !hit; if (hit) shown++; });
+      /* home shows 6 brands until something is searched or filtered, or "show more" is open */
+      const few = typeof hmCollapsed === 'function' && hmCollapsed(q, cat, state.hmAll);
+      app.querySelectorAll('#stocklist [data-find]').forEach((t, i) => { const hit = (!q || t.dataset.find.includes(q)) && (cat === 'all' || t.dataset.cat === cat || (cat === 'watch' && state.watchS.includes(t.dataset.open))); t.hidden = !hit || (few && i >= HM_FIRST); if (hit) shown++; });
+      const mb = app.querySelector('[data-hmore]'); if (mb) mb.hidden = !hmCollapsed(q, cat, false);
       const nr = document.getElementById('noresult'); nr.hidden = shown > 0;
       nr.innerHTML = cat === 'watch' && !q ? t('ap.noWatch') + '<br><small>' + t('ap.noWatchHow') + '</small>' : t('ap.noResult');
       /* show matches right under the box, so typing gives an answer without scrolling */
@@ -71,7 +74,7 @@ function bind(){
       if (box){
         if (!q){ box.hidden = true; box.innerHTML = ''; }
         else {
-          const hits = [...app.querySelectorAll('#stocklist .srow')].filter(t => !t.hidden).slice(0, 4).map(t => IPOS[t.dataset.open]).filter(Boolean);
+          const hits = [...app.querySelectorAll('#stocklist [data-find]')].filter(t => (!q || t.dataset.find.includes(q)) && (cat === 'all' || t.dataset.cat === cat || (cat === 'watch' && state.watchS.includes(t.dataset.open)))).slice(0, 4).map(t => IPOS[t.dataset.open]).filter(Boolean);
           box.hidden = false;
           box.innerHTML = hits.length ? hits.map(s => `<button type="button" data-open="${s.id}"><b>${esc(s.ticker)}</b><span>${esc(s.brand.split(' · ')[0])}</span>${CHEV}</button>`).join('') + (shown > 4 ? `<small>${t('ap.more', {n:shown - 4})}</small>` : '')
                                      : `<small>${t('ap.noHit')}</small>`;
