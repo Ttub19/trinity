@@ -9,7 +9,7 @@ const TOUR_KEY = 'trinity.tour.v1', TIPS_KEY = 'trinity.tips.v1';
 const TOUR_STEPS = [
   {k:'tr.welcome', start:true},
   {k:'gz.ob1', html:() => typeof brandChips === 'function' ? brandChips() : ''},
-  {k:'gz.ob2', sel:'#stocklist .srow', obPick:true},
+  {k:'gz.ob2', sel:'#stocklist [data-open]', obPick:true},
   {k:'gz.ob3', html:() => typeof ageBtns === 'function' ? ageBtns() : ''}
 ];
 /* page tips: which screen, when, and what to point at. Text: t(k + 't') and t(k + 'd'), read when the tip opens */
@@ -76,7 +76,7 @@ function tourRender(){
   const st = TOUR.steps[TOUR.i], root = TOUR.el, tip = TOUR.kind === 'tip';
   if (st.k){ st.t = t(st.k + 't'); st.d = t(st.k + 'd'); }
   /* step 2: point at the first brand the visitor picked, if it is on the list */
-  if (st.obPick){ const b = typeof obGet === 'function' ? obGet().brands[0] : null; st.sel = b && document.querySelector(`#stocklist [data-open="${b}"]`) ? `#stocklist [data-open="${b}"]` : '#stocklist .srow'; }
+  if (st.obPick){ const b = typeof obGet === 'function' ? obGet().brands[0] : null; st.sel = b && document.querySelector(`#stocklist [data-open="${b}"]`) ? `#stocklist [data-open="${b}"]` : '#stocklist [data-open]'; }
   const first = TOUR.steps[0].start ? 1 : 0, n = TOUR.steps.length - first, k = TOUR.i - first + 1, last = TOUR.i === TOUR.steps.length - 1;
   root.querySelector('.tour-card').innerHTML = `
     ${st.start ? `<img src="${OWL}" alt="" width="64" height="64" class="tour-owl">` : n > 1 ? `<span class="tour-n">${tip ? t('tr.tipN', {k, n}) : k + ' / ' + n}</span>` : `<span class="tour-n">${t('tr.tip')}</span>`}
