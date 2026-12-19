@@ -24,7 +24,7 @@ const PAGE_TIPS = {
     {sel:'.card.whatif', k:'tr.buy2'},
     {sel:'.whybox', k:'tr.buy3'}]},
   market:{steps:[
-    {sel:'.seg.fseg', k:'tr.mkt1'}]},
+    {sel:'.mkchips, .seg.fseg', k:'tr.mkt1'}]},
   funds:{steps:[
     {sel:'.cats.kinds', k:'tr.fund1'},
     {sel:'.srow.fr .rk', k:'tr.fund2'}]},

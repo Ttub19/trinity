@@ -83,6 +83,10 @@ Object.assign(I18N.th, {
   'ac2.gDocs':'เอกสารและข้อมูล', 'ac2.doc.terms':'ข้อกำหนดการใช้งาน', 'ac2.doc.privacy':'นโยบายความเป็นส่วนตัว (PDPA)', 'ac2.doc.manual':'คู่มือการใช้งาน',
   'ac2.docSub.terms':'ฉบับร่างสำหรับเดโม', 'ac2.docSub.privacy':'ฉบับร่าง เก็บข้อมูลในเครื่องนี้เท่านั้น', 'ac2.docSub.manual':'ทุกหน้าในแอปทำอะไรได้บ้าง',
   'ac2.src':'แหล่งข้อมูลราคา', 'ac2.srcSub':'ราคามาจากไหน อัปเดตเมื่อไร', 'ac2.resetSub':'ล้างเงิน ทรัพย์สิน และประวัติจำลอง แตะ 2 ครั้งเพื่อยืนยัน',
+  'mk2.searchPh':'ค้นหุ้นหรือแบรนด์ เช่น เซเว่น, PTT, Apple', 'mk2.searchAria':'ค้นหาหุ้นไทยและหุ้นสหรัฐฯ', 'mk2.gold':'ทองคำแท่ง', 'mk2.mine':'แบรนด์ที่คุณใช้', 'mk2.popular':'แบรนด์ยอดนิยมวันนี้',
+  'mk2.upDown':'ขึ้น {up} · ลง {down}', 'mk2.movers':'หุ้นที่น่าดูวันนี้', 'mk2.k.gain':'ขึ้นแรง', 'mk2.k.lose':'ลงแรง', 'mk2.k.val':'ซื้อขายสูง', 'mk2.k.div':'ปันผลสูง', 'mk2.k.us':'หุ้นสหรัฐฯ',
+  'mk2.divSub':'ปันผลปีล่าสุดจากการ์ดหุ้น ÷ ราคาปิด', 'mk2.yield':'ปันผล ~{y}% ต่อปี', 'mk2.more':'ดูตลาดอื่น', 'mk2.goldSub':'ราคาสมาคมค้าทองคำ', 'mk2.goldSim':'ราคาจำลอง',
+  'mk2.bondSub':'ดอกเบี้ยพันธบัตรรัฐบาล', 'mk2.us':'หุ้นสหรัฐฯ', 'mk2.usSub':'Apple, Tesla และดัชนี', 'mk2.thAll':'ดัชนีหุ้นไทย', 'mk2.thAllSub':'SET, SET50 และหุ้นขึ้นลง', 'mk2.back':'กลับไปหน้าตลาด',
   'pwa.title':'ติดตั้งแอปลงมือถือ', 'pwa.sub':'เปิดจากหน้าจอโฮมได้เลย ใช้ได้แม้เน็ตหลุด', 'pwa.ios':'กดปุ่มแชร์ของ Safari แล้วเลือก "เพิ่มไปยังหน้าจอโฮม"', 'pwa.done':'เปิดจากหน้าจอโฮมอยู่', 'pwa.doneChip':'ติดตั้งแล้ว',
   'pf.privacy':'ข้อมูลโปรไฟล์ทั้งหมดเก็บในเบราว์เซอร์เครื่องนี้ ไม่ได้ส่งไปที่ใด',
   /* 14 funds */
@@ -217,6 +221,10 @@ Object.assign(I18N.en, {
   'ac2.gDocs':'Documents and data', 'ac2.doc.terms':'Terms of use', 'ac2.doc.privacy':'Privacy policy (PDPA)', 'ac2.doc.manual':'User manual',
   'ac2.docSub.terms':'Draft for the demo', 'ac2.docSub.privacy':'Draft: data stays on this device', 'ac2.docSub.manual':'What each page does',
   'ac2.src':'Price data source', 'ac2.srcSub':'Where prices come from and when', 'ac2.resetSub':'Clears demo money, holdings and history. Tap twice to confirm.',
+  'mk2.searchPh':'Search a stock or brand, e.g. 7-Eleven, PTT, Apple', 'mk2.searchAria':'Search Thai and US stocks', 'mk2.gold':'Gold bar', 'mk2.mine':'Brands you use', 'mk2.popular':'Popular brands today',
+  'mk2.upDown':'{up} up · {down} down', 'mk2.movers':'Stocks to watch today', 'mk2.k.gain':'Top gainers', 'mk2.k.lose':'Top losers', 'mk2.k.val':'Most traded', 'mk2.k.div':'High dividend', 'mk2.k.us':'US stocks',
+  'mk2.divSub':'Latest yearly dividend from the stock card ÷ closing price', 'mk2.yield':'Dividend ~{y}% a year', 'mk2.more':'Other markets', 'mk2.goldSub':'Gold Traders Association price', 'mk2.goldSim':'Demo price',
+  'mk2.bondSub':'Government bond yields', 'mk2.us':'US stocks', 'mk2.usSub':'Apple, Tesla and indexes', 'mk2.thAll':'Thai indexes', 'mk2.thAllSub':'SET, SET50 and movers', 'mk2.back':'Back to Market',
   'pwa.title':'Install on your phone', 'pwa.sub':'Open it from the home screen, even offline', 'pwa.ios':'Tap Safari\'s Share button, then "Add to Home Screen"', 'pwa.done':'Running from the home screen', 'pwa.doneChip':'Installed',
   'pf.privacy':'All profile data stays in this browser on this device. Nothing is sent anywhere.',
   /* 14 funds */

@@ -1,0 +1,37 @@
+/* Market page helpers (js/40-market.js): search incl. Thai brand words, dividend yield, "brands you use". */
+const {load, check, done} = require('./_load');
+const c = load(['js/40-market.js']);
+const data = {
+  ipos:{cpall:{id:'cpall', ticker:'CPALL', brand:'7-Eleven', name:'บมจ. ซีพี ออลล์'}, or:{id:'or', ticker:'OR', brand:'Café Amazon · PTT Station', name:'บมจ. ปตท. น้ำมัน'}},
+  th:{CPALL:{l:50}, OR:{l:12}, PTT:{l:33}, PTTEP:{l:120}, AOT:{l:60}},
+  names:{PTT:'ปตท.', PTTEP:'ปตท.สผ.', AOT:'ท่าอากาศยานไทย'},
+  us:{AAPL:{n:'Apple'}, TSLA:{n:'Tesla'}}
+};
+const syms = r => r.map(x => x.sym).join();
+check('Thai brand word finds the stock', syms(c.mkFind('เซเว่น', data)) === 'CPALL');
+check('brand result opens the Trinity card', c.mkFind('เซเว่น', data)[0].open === 'cpall');
+check('brand name finds it', syms(c.mkFind('amazon', data)) === 'OR');
+check('ticker finds SET100 names without a card', ['PTT', 'PTTEP'].every(s => syms(c.mkFind('ptt', data)).split(',').includes(s)));
+check('brands come before plain SET100 names', c.mkFind('ptt', data)[0].open === 'or');
+check('no duplicate when brand and SET list both match', c.mkFind('cpall', data).length === 1);
+check('Thai company name in SET100 list', syms(c.mkFind('ท่าอากาศ', data)) === 'AOT');
+check('US by company name', syms(c.mkFind('apple', data)) === 'AAPL' && c.mkFind('apple', data)[0].mkt === 'US');
+check('US by Thai word', syms(c.mkFind('เทสลา', data)) === 'TSLA');
+check('empty query gives nothing', c.mkFind('  ', data).length === 0);
+check('max results', c.mkFind('p', data, 2).length === 2);
+
+const ipo = {kv:[['รายได้ปี 68', '1,022,143', 'ล้านบาท'], ['ปันผลปี 68', '1.65', 'บาท']]};
+check('dividend yield = DPS / price', Math.abs(c.mkDivYield(ipo, 50) - 3.3) < 1e-9);
+check('no dividend row gives null', c.mkDivYield({kv:[['กำไร', '5']]}, 50) === null);
+check('zero price gives null', c.mkDivYield(ipo, 0) === null);
+check('total dividend in million baht is ignored', c.mkDivYield({kv:[['ปันผลรวมปี 68', '10,700', 'ล้านบาท']]}, 13) === null);
+check('half-year payment is ignored', c.mkDivYield({kv:[['ปันผลงวดหลัง', '0.30', 'บาท']]}, 13) === null);
+check('proposed full-year dividend counts', Math.abs(c.mkDivYield({kv:[['ปันผล (เสนอ)', '1.11', 'บาท']]}, 11.1) - 10) < 1e-9);
+check('missing kv gives null', c.mkDivYield({}, 50) === null);
+
+check('watched + recent, watched first, no repeats', c.mkMyBrands(['a', 'b'], ['b', 'c'], ['x']).join() === 'a,b,c');
+check('falls back to popular', c.mkMyBrands([], [], ['x', 'y']).join() === 'x,y');
+check('at most 6', c.mkMyBrands(['1', '2', '3', '4', '5', '6', '7'], [], []).length === 6);
+const ud = require('vm').runInContext('mkUpDown', c)([1.2, -0.3, 0, 2]);
+check('up / down count', ud.up === 2 && ud.down === 1 && ud.flat === 1);
+done();

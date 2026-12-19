@@ -47,7 +47,8 @@ function recTab(){
 function marketScreen(){
   const mt = state.mt || 'rec';
   let body = '';
-  if (mt === 'rec') body = recTab();
+  const mk2 = typeof mkOverviewHTML === 'function';   /* mixed layout: js/40-market.js */
+  if (mt === 'rec') body = mk2 ? mkOverviewHTML() : recTab();
   else if (mt === 'th'){
     body = `${idxCard('SET', true)}
       <div class="idxgrid">${['SET50','SET100','SETHD','SETESG','mai'].map(k => idxCard(k)).join('')}</div>
@@ -97,7 +98,7 @@ function marketScreen(){
     <div class="topband">${appbar()}
       <section class="hero mhero" aria-label="${t('mk.today')}"><h1>${t('mk.today')}</h1><p>${t('mk.heroSub')}</p></section>
     </div>
-    <div class="seg fseg scroll"><div class="track" role="tablist" aria-label="${t('mk.tabsAria')}">${MKT_TABS.map(k => `<button role="tab" type="button" data-mt="${k}" aria-selected="${mt === k}">${t('mk.tab.' + k)}</button>`).join('')}</div></div>
+    ${mk2 ? (mt === 'rec' ? '' : mkDetailBar(mt)) : `<div class="seg fseg scroll"><div class="track" role="tablist" aria-label="${t('mk.tabsAria')}">${MKT_TABS.map(k => `<button role="tab" type="button" data-mt="${k}" aria-selected="${mt === k}">${t('mk.tab.' + k)}</button>`).join('')}</div></div>`}
     <div class="mbody">${body}</div>
     <div class="card" style="margin:16px 16px 0"><p class="small" style="margin:0 0 6px"><b>${t('mk.sources')}</b></p><ul class="fsrc">${mktSrc(mt).map(([u, n]) => `<li><a href="${u}">${esc(n)}</a></li>`).join('')}</ul></div>
     <p class="disclaimer">${state.mdata && state.mdata.mode === 'local' ? t('mk.discLocal', {d:LIVE.asof}) : state.mdata && state.mdata.mode === 'real' ? t('mk.discReal', {d:LIVE.asof}) : t('mk.discMock')} ${t('mk.discEnd')}</p>`;
