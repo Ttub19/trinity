@@ -48,6 +48,8 @@ function fundsScreen(){
     <div class="sec-title"><h2>${t('fd.watched')}</h2><em>${t('fd.nFunds', {n:state.watch.length})}</em></div>
     ${state.watch.length ? `<div class="slist">${state.watch.map(fundRow).join('')}</div>` : watchEmpty}
     <p class="disclaimer">${t('fd.watchDisc')}</p>`;
+  } else if (typeof fdBodyHTML === 'function'){
+    body = fdBodyHTML();   /* mixed layout: js/41-funds.js */
   } else {
     const ids = fundsOfKind(fv, filt);
     body = `<div class="cats kinds" role="group" aria-label="${t('fd.kindsAria')}">${KINDS.map(k => `<button type="button" data-fv="${k}" aria-pressed="${fv === k}">${t('fd.kind.' + k)} <span class="num">${kindCount(k)}</span></button>`).join('')}</div>

@@ -1,0 +1,40 @@
+/* Funds page, mixed layout (js/41-funds.js) */
+.fgoals{display:flex;gap:10px;overflow-x:auto;padding:4px 16px 6px;scroll-padding:0 16px;scrollbar-width:none;scroll-snap-type:x proximity}
+.fgoals::-webkit-scrollbar{display:none}
+.fgoal{flex:none;display:grid;align-content:start;gap:4px;width:148px;min-height:92px;padding:12px;border:1px solid var(--line);border-radius:18px;background:var(--surface);color:var(--ink);font:inherit;text-align:left;cursor:pointer;scroll-snap-align:start}
+.fgoal b{font-family:var(--display);font-size:16px;font-weight:700;line-height:1.25}
+.fgoal small{font-size:12px;color:var(--muted)}
+.fgoal[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.fgoal[aria-pressed="true"] small{color:var(--paper);opacity:.8}
+.fgoal.g-tax small{color:var(--crit);font-weight:600}
+.fgoal.g-tax[aria-pressed="true"] small{color:var(--paper)}
+
+.fdtools{display:flex;align-items:center;gap:8px;padding:0 16px 0 0;flex-wrap:wrap}
+.fdtools .cats{flex:1 1 auto;padding-bottom:8px}
+.fdtools .fdhide{flex:none;margin-left:16px}
+.fdhide-l{font-size:12px;color:var(--muted)}
+
+.fdtab{margin:6px 16px 0;border:1px solid var(--line);border-radius:18px;background:var(--surface);overflow:hidden}
+.fdhead,.fdrow{display:grid;grid-template-columns:minmax(0,1fr) 72px 54px 52px;gap:8px;align-items:center;padding:10px 12px}
+.fdhead{font-size:11px;color:var(--muted);font-weight:600;border-bottom:1px solid var(--line)}
+.fdhead span:not(:first-child){text-align:right}
+.fdrow{width:100%;min-height:64px;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.fdhead + .fdrow{border-top:0}
+.fdrow:hover{background:var(--track)}
+.fd-id{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;min-width:0}
+.fd-id b{font-family:var(--display);font-size:15px;font-weight:700}
+.fd-id small{flex-basis:100%;font-size:12px;color:var(--muted);line-height:1.35}
+.fd-id small.fd-hits{color:var(--good);font-weight:600}
+.fd-tag{font-style:normal;font-size:10px;font-weight:600;padding:1px 6px;border-radius:999px;background:var(--track);color:var(--ink-2)}
+.fd-tag.soon{background:var(--good-soft);color:var(--good)}
+.fd-tag.off{color:var(--muted)}
+.fdrisk{display:flex;align-items:center;justify-content:flex-end;gap:4px}
+.fdr-bar{display:flex;gap:1px}
+.fdr-bar i{width:5px;height:12px;border-radius:2px;background:var(--track)}
+.fdrisk.lo .fdr-bar i.on{background:var(--good)}
+.fdrisk.mid .fdr-bar i.on{background:var(--warn-fill)}
+.fdrisk.hi .fdr-bar i.on{background:var(--crit)}
+.fdrisk b{font-size:12px;color:var(--muted);min-width:7px;text-align:right}
+.fd-ret,.fd-fee{text-align:right;font-size:14px;font-weight:600}
+.fd-ret.up{color:var(--good)} .fd-ret.down{color:var(--crit)}
+.fd-fee{color:var(--ink-2);font-weight:500}
