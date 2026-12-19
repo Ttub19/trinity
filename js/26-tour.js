@@ -26,8 +26,8 @@ const PAGE_TIPS = {
   market:{steps:[
     {sel:'.mkchips, .seg.fseg', k:'tr.mkt1'}]},
   funds:{steps:[
-    {sel:'.cats.kinds', k:'tr.fund1'},
-    {sel:'.srow.fr .rk', k:'tr.fund2'}]},
+    {sel:'.fgoals, .cats.kinds', k:'tr.fund1'},
+    {sel:'.fdrow .fdrisk, .srow.fr .rk', k:'tr.fund2'}]},
   port:{when:() => state.pt === 'all', steps:[
     {sel:'.aschips', k:'tr.port1'},
     {sel:'.astools', k:'tr.port2'}]},
