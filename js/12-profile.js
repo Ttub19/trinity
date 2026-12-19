@@ -10,6 +10,7 @@ const IC = {
   moon:'<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M16.5 11.5A6.5 6.5 0 018.5 3.5a6.5 6.5 0 108 8z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>',
   bell:'<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 14V9a5 5 0 0110 0v5l1.5 2h-13zM8 18h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   lock:'<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><rect x="4" y="9" width="12" height="8" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M7 9V6.5a3 3 0 016 0V9" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>',
+  phone:'<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10.5 18h3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
   chat:'<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5.5A2.5 2.5 0 015.5 3h9A2.5 2.5 0 0117 5.5v6a2.5 2.5 0 01-2.5 2.5H9l-4 3v-3a2.5 2.5 0 01-2-2.4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>',
   info:'<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 9v5M10 6.2v.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
   audit:'<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.5l6 2.3v4.6c0 3.9-2.6 6.9-6 8.1-3.4-1.2-6-4.2-6-8.1V4.8z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M7.2 10.2l2 2 3.8-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
@@ -99,7 +100,8 @@ function profileScreen(){
       <div class="themeseg two" role="radiogroup" aria-label="ภาษา Language">${[['th', 'ไทย'], ['en', 'English']].map(([k, l]) => `<button type="button" role="radio" aria-checked="${LANG === k}" data-lang="${k}" lang="${k}">${l}</button>`).join('')}</div>
       ${typeof ageBtns === 'function' ? `<div class="mrow static"><span class="mic">${IC.clock}</span><span class="mtx"><b>${t('ux.ageTitle')}</b><small>${t('ux.ageSub')}</small></span></div>${ageBtns()}` : ''}
       <div class="mrow static"><span class="mic">${IC.bell}</span><span class="mtx"><b>${t('pf.notify')}</b><small>${t('pf.notifySub')}</small></span><button type="button" class="switch" role="switch" aria-checked="${!!prefs.notify}" data-pref="notify" aria-label="${t('pf.notify')}"><i></i></button></div>
-      ${mrow('lock', t('pf.pin'), t('pf.pinSub'), '', 'data-gosecure')}</div>
+      ${mrow('lock', t('pf.pin'), t('pf.pinSub'), '', 'data-gosecure')}
+      ${typeof pwaRowHTML === 'function' ? pwaRowHTML() : ''}</div>
     <div class="mgroup"><h3>${t('pf.gData')}</h3>${typeof dataSourceHTML === "function" ? dataSourceHTML() : ""}</div>
     <div class="mgroup"><h3>${t('pf.gHelp')}</h3>
       ${mrow('chat', t('pf.askAi'), t('pf.askAiSub'), '', 'data-askai')}
