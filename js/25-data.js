@@ -208,10 +208,10 @@ function applyLocalCsv(text, mode = 'local'){
     const src = mode === 'real' ? `ราคาสูงสุด-ต่ำสุดคำนวณจากราคาปิดรายวันจริง (Yahoo Finance) 1 ปีล่าสุดถึง ${asof}` : `ราคาสูงสุด-ต่ำสุดคำนวณจากข้อมูล SETSMART รายวันในเครื่อง (1 ปีล่าสุดถึง ${asof})`;
     if (drop >= 40){
       s.checks.swing = 'crit';
-      s.signals.unshift({key:'swing', level:'crit', title:'ราคาเหวี่ยงแรงในรอบ 1 ปี', text:`ช่วง 1 ปีถึง ${asof} ราคาสูงสุด ${nf(hi)} บาท ต่ำสุด ${nf(lo)} บาท จุดต่ำสุดห่างจากจุดสูงสุดราว ${Math.round(drop)}% ถ้าซื้อตอนราคาสูง อาจติดลบมากได้ในเวลาไม่นาน`, src});
+      s.signals.unshift({key:'swing', level:'crit', title:'ราคาเหวี่ยงแรงในรอบ 1 ปี', text:`ช่วง 1 ปีถึง ${asof} ราคาสูงสุด ${nf(hi)} บาท ต่ำสุด ${nf(lo)} บาท จุดต่ำสุดห่างจากจุดสูงสุดราว ${Math.round(drop)}% หุ้นตัวนี้เหวี่ยงแรงเป็นปกติ ไม่ได้แปลว่ากำลังจะขึ้นหรือลง แต่ถ้าซื้อตอนราคาสูง อาจติดลบมากได้ในเวลาไม่นาน เหมาะกับเงินที่ไม่ต้องใช้ในเร็ว ๆ นี้`, src});
     } else if (drop >= 30){
       s.checks.swing = 'warn';
-      s.signals.unshift({key:'swing', level:'warn', title:'ราคาแกว่งกว้างในรอบ 1 ปี', text:`ช่วง 1 ปีถึง ${asof} ราคาสูงสุด ${nf(hi)} บาท ต่ำสุด ${nf(lo)} บาท จุดต่ำสุดห่างจากจุดสูงสุดราว ${Math.round(drop)}%`, src});
+      s.signals.unshift({key:'swing', level:'warn', title:'ราคาแกว่งกว้างในรอบ 1 ปี', text:`ช่วง 1 ปีถึง ${asof} ราคาสูงสุด ${nf(hi)} บาท ต่ำสุด ${nf(lo)} บาท จุดต่ำสุดห่างจากจุดสูงสุดราว ${Math.round(drop)}% เป็นการแกว่งปกติของหุ้นตัวนี้ ไม่ได้บอกทิศทางต่อจากนี้`, src});
     } else {
       s.checks.swing = 'ok';
     }

@@ -518,6 +518,14 @@ a{color:var(--ink)}
 .scard{min-width:0}
 .scRow{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
 .scRow b{font-family:var(--display);font-size:16px;white-space:nowrap}
+/* real history under the scenario card: one stacked bar per view (with dividends / price only) */
+.scHist{margin:12px 0 0;padding:10px 0 0;border-top:1px solid var(--line)}
+.scBands{display:flex;height:12px;border-radius:6px;overflow:hidden;background:var(--track)}
+.scBands span{display:block;height:100%}
+.scB0{background:var(--crit,#c0392b)} .scB1{background:color-mix(in srgb, var(--good,#1b7f4a) 35%, var(--surface))}
+.scB2{background:color-mix(in srgb, var(--good,#1b7f4a) 70%, var(--surface))} .scB3{background:var(--good,#1b7f4a)}
+.scLegend{display:flex;flex-wrap:wrap;gap:4px 12px;margin:6px 0 0}
+.scLegend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
 .scWarn{margin:10px 0 0;padding:8px 10px;border-radius:10px;background:var(--warn-soft);color:var(--ink);font-size:13px;font-weight:600}
 
 /* ---------- TH/EN switch (31-i18n.js) ---------- */
