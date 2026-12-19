@@ -508,7 +508,7 @@ function quoteScreen(){
   return pageTop(sym, t(us ? 'pt.qUS' : 'pt.qTH')) + `
     <div class="pthero"><span>${esc(name)}${!us && q.sec ? ` · ${t('pt.qSec', {s:SEC_TH.includes(q.sec) ? t('pt.sec.' + q.sec) : esc(q.sec)})}` : ''}</span><b class="num">${nf(last)}<small> ${cur}</small></b>
       <p class="small" style="margin:4px 0 0">${chgHTML(pc)} <span class="muted">${q.short ? '≈' : ''}${chg > 0 ? '+' : ''}${t('pt.qChg', {n:nf(chg), c:cur})}</span></p>
-      <p class="small muted" style="margin:2px 0 0">${us ? t('pt.qMock') : (typeof priceNote === 'function' ? priceNote(sym) : t('pt.qMock'))}</p></div>
+      <p class="small muted" style="margin:2px 0 0">${us ? (q.sim === false ? t('pt.qUsReal', {d:LIVE.usAsof}) : t('pt.qMock')) : (typeof priceNote === 'function' ? priceNote(sym) : t('pt.qMock'))}</p></div>
     <div class="kv" style="margin:14px 16px 0;grid-template-columns:repeat(${kv.length},minmax(0,1fr))">${kv.map(([l, v, u]) => `<div><span>${l}</span><b class="num">${v} <small>${u}</small></b></div>`).join('')}</div>
     ${us ? '' : `<div class="card about" style="margin:12px 16px 0"><h3 style="margin:0 0 6px">${t('pt.qMeanT')}</h3><ul class="list">
       <li><b>P/E</b> ${t('pt.qPe1')}${q.pe ? t('pt.qPe2', {n:nf(q.pe), y:nf(q.pe, 0)}) : ''} ${t('pt.qPe3')}</li>

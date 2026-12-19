@@ -1,0 +1,43 @@
+/* Real closing-price snapshot (data/eod.csv + data/eod-meta.json) read by js/25-data.js. Run: node tests/realdata.test.js */
+const fs = require('fs'), path = require('path'), vm = require('vm');
+const L = c => vm.runInContext('LIVE', c); /* LIVE is a top-level const: not a property of the sandbox */
+const {load, check, done} = require('./_load');
+const csv = fs.readFileSync(path.join(__dirname, '..', 'data/eod.csv'), 'utf8');
+const meta = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data/eod-meta.json'), 'utf8'));
+const files = (url) => ({ok:true, text:async () => url.includes('eod.csv') ? csv : JSON.stringify(meta), json:async () => meta});
+const base = ['js/31-i18n.js', 'js/i18n-ai.js', 'js/i18n-screens.js', 'js/02-data-stocks.js', 'js/08-data-market.js', 'js/25-data.js'];
+const extra = fetchImpl => ({fetch:fetchImpl, rerender(){}, toast(){}, URLSearchParams, Promise, AbortController, Error, TypeError});
+
+(async () => {
+  /* the saved files themselves */
+  const head = csv.split('\n')[0].split(',');
+  check('CSV has the organizer column layout (date, symbol, prior, close, totalVolume, totalValue)', ['date', 'symbol', 'prior', 'close', 'totalVolume', 'totalValue'].every(k => head.includes(k)));
+  check('CSV rows have at least 15 columns (the parser skips shorter rows)', csv.trim().split('\n').slice(1).every(l => l.split(',').length >= 15));
+  check('meta: version 1, source and as-of date', meta.v === 1 && meta.source === 'Yahoo Finance' && /^\d{4}-\d{2}-\d{2}$/.test(meta.asof));
+
+  /* public site: loads the real snapshot */
+  const c = load(base, extra(async url => files(url)));
+  await new Promise(r => setTimeout(r, 50));
+  const m = c.state.mdata, cp = L(c).th.CPALL;
+  check('public site → real mode', m.mode === 'real' && m.status === 'ok');
+  check('CPALL price is the last close in the CSV and marked real', cp.sim === false && cp.date === meta.asof && cp.l > 0);
+  check('price label says real close with the date', c.priceNote('CPALL').includes('ราคาปิดจริง'));
+  check('not demo data any more', c.isMockData() === false && c.isStockMock('CPALL') === false);
+  check('SET index from meta, marked real', L(c).idx.SET.sim === false && L(c).idx.SET.l === meta.idx.SET.l);
+  check('US stocks from meta, marked real', L(c).us.NVDA.sim === false && L(c).us.NVDA.p === meta.us.NVDA.p);
+  check('gold stays demo and labeled', L(c).gold.sim === true);
+  check('price history for charts', L(c).hist && L(c).hist.CPALL && L(c).hist.CPALL.length > 200);
+
+  /* bad meta values keep their demo numbers (and demo labels) */
+  const bad = JSON.parse(JSON.stringify(meta)); bad.idx.SET.l = -1; bad.us.NVDA.p = NaN;
+  const b = load(base, extra(async url => ({ok:true, text:async () => url.includes('eod.csv') ? csv : '', json:async () => bad})));
+  await new Promise(r => setTimeout(r, 50));
+  check('a bad index value is refused (stays demo)', L(b).idx.SET.sim !== false && L(b).idx.SET.l === 1500);
+  check('a bad US price is refused (stays demo)', L(b).us.NVDA.sim !== false);
+
+  /* snapshot missing → demo numbers, nothing claims to be real */
+  const d = load(base, extra(async () => ({ok:false})));
+  await new Promise(r => setTimeout(r, 50));
+  check('no snapshot → demo mode', d.state.mdata.mode === 'demo' && d.isStockMock('CPALL') === true);
+  done();
+})();

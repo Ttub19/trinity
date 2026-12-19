@@ -10,10 +10,10 @@ const mktSrc = mt => ({
 })[mt];
 function idxCard(k, big){
   const i = LIVE.idx[k], up = i.p > 0 ? 'up' : i.p < 0 ? 'down' : 'flat';
-  const idxNote = (state.mdata && state.mdata.mode === 'trinity') ? LIVE.asof : t('mk.demoData');
+  const idxNote = (state.mdata && state.mdata.mode === 'trinity') ? LIVE.asof : i.sim === false ? t('mk.idxReal', {d:thaiShortDate(i.date)}) : t('mk.demoData');
   return big ? `<div class="idxbig"><div class="m">${t('mk.index', {k})} · ${idxNote}</div><div class="v num">${nf(i.l)}</div>
       <div class="vc">${chgHTML(i.p)}<span class="num ${up}">${t('mk.pts', {n:(i.c > 0 ? '+' : '') + nf(i.c)})}</span></div>
-      <div class="hl2"><span>${t('mk.high')} <b class="num">${nf(i.h)}</b></span><span>${t('mk.low')} <b class="num">${nf(i.lo)}</b></span><span>${t('mk.value')} <b class="num">${nf(i.v / 1000, 1)}</b> ${t('mk.bnBaht')}</span></div></div>`
+      <div class="hl2"><span>${t('mk.high')} <b class="num">${nf(i.h)}</b></span><span>${t('mk.low')} <b class="num">${nf(i.lo)}</b></span>${i.v ? `<span>${t('mk.value')} <b class="num">${nf(i.v / 1000, 1)}</b> ${t('mk.bnBaht')}</span>` : ''}</div></div>`
     : `<div class="idxmini"><span class="m">${k}</span><b class="num">${nf(i.l)}</b>${chgHTML(i.p)}</div>`;
 }
 function moverRow([s, last, p, v]){
@@ -100,6 +100,6 @@ function marketScreen(){
     <div class="seg fseg scroll"><div class="track" role="tablist" aria-label="${t('mk.tabsAria')}">${MKT_TABS.map(k => `<button role="tab" type="button" data-mt="${k}" aria-selected="${mt === k}">${t('mk.tab.' + k)}</button>`).join('')}</div></div>
     <div class="mbody">${body}</div>
     <div class="card" style="margin:16px 16px 0"><p class="small" style="margin:0 0 6px"><b>${t('mk.sources')}</b></p><ul class="fsrc">${mktSrc(mt).map(([u, n]) => `<li><a href="${u}">${esc(n)}</a></li>`).join('')}</ul></div>
-    <p class="disclaimer">${state.mdata && state.mdata.mode === 'local' ? t('mk.discLocal', {d:LIVE.asof}) : t('mk.discMock')} ${t('mk.discEnd')}</p>`;
+    <p class="disclaimer">${state.mdata && state.mdata.mode === 'local' ? t('mk.discLocal', {d:LIVE.asof}) : state.mdata && state.mdata.mode === 'real' ? t('mk.discReal', {d:LIVE.asof}) : t('mk.discMock')} ${t('mk.discEnd')}</p>`;
 }
 

@@ -75,7 +75,7 @@ function qrow({sym, mkt, sub, sub2, p, last, cur, open, badge, pre, sim, title})
   const body = `
     <span class="sr-id"><b>${pre || ''}${esc(title || sym)}</b>${badge ? `<span class="sr-badge">${badge}</span>` : ''}<span class="sub">${flag(mkt)}<em>${esc(sub || mkt)}</em></span>${sub2 ? `<span class="sub2 num">${esc(sub2)}</span>` : ''}</span>
     ${chgHTML(p)}
-    <span class="sr-px"><b class="num">${nf(last)}</b> <small>${cur}</small>${(sim !== undefined ? sim : (typeof isStockMock === 'function' ? (mkt === 'US' ? isMockData() : isStockMock(sym)) : true)) ? `<span class="simpx">${t('pz.sim')}</span>` : ''}</span>
+    <span class="sr-px"><b class="num">${nf(last)}</b> <small>${cur}</small>${(sim !== undefined ? sim : (typeof isStockMock === 'function' ? (mkt === 'US' ? !(LIVE.us[sym] && LIVE.us[sym].sim === false) : isStockMock(sym)) : true)) ? `<span class="simpx">${t('pz.sim')}</span>` : ''}</span>
     ${open ? CHEV : '<span></span>'}`;
   if (open) return `<button type="button" class="srow" data-open="${open}" data-find="${esc((sym + ' ' + (sub || '')).toLowerCase())}">${body}</button>`;
   /* no Trinity card yet: still tappable, opens a plain quote page */

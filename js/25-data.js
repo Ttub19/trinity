@@ -1,9 +1,13 @@
 /* ================= market data layer (one switch: demo mock / local SETSMART CSV / Trinity API) =================
    Public demo (github.io): always uses clearly fictional round numbers labeled "ข้อมูลจำลองสำหรับเดโม".
    Local team mode (localhost + local-data/*.csv): reads the organizer's SET100 CSV and computes 1Y swing checks.
-   Future live mode (?api=trinity or live worker): calls AI_ENDPOINT + /market and validates every quote. */
+   Public real mode (default when data/eod.csv exists): real closing prices saved by tools/snapshot.mjs (Yahoo Finance,
+   end of day, fetched the day before a presentation). Same columns as the SETSMART CSV, read by the same parser.
+   Future live mode (?api=trinity or live worker): calls AI_ENDPOINT + /market and validates every quote.
+   ?api=demo forces the made-up demo numbers. */
 const MARKET_TIMEOUT = 5000;
 const LOCAL_CSV_PATH = 'local-data/SET100_EOD_2024-12-02_2026-11-30.csv';
+const REAL_CSV_PATH = 'data/eod.csv', REAL_META_PATH = 'data/eod-meta.json';
 const THAI_MONTHS = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
 const SNAPSHOT = {
   asof:LIVE.asof, bondAsof:LIVE.bondAsof, usAsof:LIVE.usAsof,
@@ -29,12 +33,12 @@ function isLocalHost(){ return ['localhost', '127.0.0.1'].includes(location.host
 function isMockData(){ return !state.mdata || state.mdata.mode === 'demo' || state.mdata.mode === 'mock' || state.mdata.mode === 'snapshot'; }
 function isStockMock(sym){
   if (isMockData()) return true;
-  if (state.mdata.mode === 'local') return !(LIVE.th[sym] && LIVE.th[sym].sim === false);
+  if (state.mdata.mode === 'local' || state.mdata.mode === 'real') return !(LIVE.th[sym] && LIVE.th[sym].sim === false);
   return false;
 }
 function priceNote(sym){
   if (sym ? isStockMock(sym) : isMockData()) return t('demo.price');
-  return state.mdata.mode === 'local' ? t('dt.pnLocal', {asof:LIVE.asof}) : t('dt.pnApi', {asof:LIVE.asof});
+  return state.mdata.mode === 'local' ? t('dt.pnLocal', {asof:LIVE.asof}) : state.mdata.mode === 'real' ? t('dt.pnReal', {asof:LIVE.asof}) : t('dt.pnApi', {asof:LIVE.asof});
 }
 function thaiShortDate(iso){
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || '').trim());
@@ -55,9 +59,9 @@ function syncDemoSimPrices(){
 function updateDemoBar(){
   const el = document.getElementById('demobar'); if (!el) return;
   const local = state.mdata && state.mdata.mode === 'local';
-  const tr = state.mdata && state.mdata.mode === 'trinity';
-  el.textContent = local ? t('dt.barLocal') : tr ? t('dt.barApi') : t('demo.bar');
-  el.classList.toggle('is-local', !!local);
+  const tr = state.mdata && state.mdata.mode === 'trinity', real = state.mdata && state.mdata.mode === 'real';
+  el.textContent = local ? t('dt.barLocal') : real ? t('dt.barReal', {asof:LIVE.asof}) : tr ? t('dt.barApi') : t('demo.bar');
+  el.classList.toggle('is-local', !!(local || real));
 }
 
 /* the checks: a quote is used only if it is a known ticker, a positive finite price and a move inside SET's ±30% limit */
@@ -121,7 +125,7 @@ function mockContract(broken){
 }
 
 /* parse organizer's SET100 EOD CSV (filtered by totalVolume > 0, latest date + 1Y swing check) */
-function applyLocalCsv(text){
+function applyLocalCsv(text, mode = 'local'){
   const lines = text.trim().split(/\r?\n/);
   if (lines.length < 2) throw new Error('ไฟล์ CSV ว่าง');
   const head = lines[0].split(',').map(s => s.trim()), col = k => head.indexOf(k);
@@ -201,7 +205,7 @@ function applyLocalCsv(text){
     if (!(hi > 0) || !(lo > 0)) return;
     const drop = (hi - lo) / hi * 100;
     s.low52 = lo;
-    const src = `ราคาสูงสุด-ต่ำสุดคำนวณจากข้อมูล SETSMART รายวันในเครื่อง (1 ปีล่าสุดถึง ${asof})`;
+    const src = mode === 'real' ? `ราคาสูงสุด-ต่ำสุดคำนวณจากราคาปิดรายวันจริง (Yahoo Finance) 1 ปีล่าสุดถึง ${asof}` : `ราคาสูงสุด-ต่ำสุดคำนวณจากข้อมูล SETSMART รายวันในเครื่อง (1 ปีล่าสุดถึง ${asof})`;
     if (drop >= 40){
       s.checks.swing = 'crit';
       s.signals.unshift({key:'swing', level:'crit', title:'ราคาเหวี่ยงแรงในรอบ 1 ปี', text:`ช่วง 1 ปีถึง ${asof} ราคาสูงสุด ${nf(hi)} บาท ต่ำสุด ${nf(lo)} บาท จุดต่ำสุดห่างจากจุดสูงสุดราว ${Math.round(drop)}% ถ้าซื้อตอนราคาสูง อาจติดลบมากได้ในเวลาไม่นาน`, src});
@@ -218,8 +222,32 @@ function applyLocalCsv(text){
   Object.values(IPOS).forEach(s => { const arr = bySym[s.ticker]; if (arr && arr.length) LIVE.hist[s.ticker] = arr.filter(x => x.close > 0).map(x => ({d:x.d, v:x.close})); });
   LIVE.asof = asof;
   syncDemoSimPrices();
-  state.mdata = {mode:'local', status:'ok', note:'dt.noteLocal', noteV:{n:updated, asof}, rejected:[], at:Date.now()};
+  state.mdata = {mode, status:'ok', note:mode === 'real' ? 'dt.noteReal' : 'dt.noteLocal', noteV:{n:updated, asof}, rejected:[], at:Date.now()};
   updateDemoBar();
+}
+
+/* indexes and US prices saved next to data/eod.csv. Each value is checked; a bad one keeps its demo number (and label). */
+function applyRealMeta(m){
+  if (!m || m.v !== 1) return 0;
+  const fin = x => typeof x === 'number' && Number.isFinite(x);
+  let n = 0;
+  Object.entries(m.idx || {}).forEach(([k, x]) => {
+    if (!LIVE.idx[k] || !fin(x.l) || x.l <= 0 || !fin(x.p) || Math.abs(x.p) > 30) return;
+    LIVE.idx[k] = {l:x.l, c:fin(x.c) ? x.c : 0, p:x.p, h:fin(x.h) ? x.h : x.l, lo:fin(x.lo) ? x.lo : x.l, v:null, sim:false, date:x.date}; n++;
+  });
+  const usSet = (to, from) => Object.entries(from || {}).forEach(([k, x]) => {
+    if (!to[k] || !fin(x.p) || !fin(x.prev) || x.p <= 0 || x.prev <= 0) return;
+    Object.assign(to[k], {p:x.p, prev:x.prev, c:x.p - x.prev, pc:(x.p / x.prev - 1) * 100, sim:false}); n++;
+  });
+  usSet(LIVE.us, m.us); usSet(LIVE.usIdx, m.usIdx);
+  if (m.usAsof) LIVE.usAsof = thaiShortDate(m.usAsof);
+  return n;
+}
+async function loadReal(){
+  const [c, m] = await Promise.all([fetch(REAL_CSV_PATH, {cache:'no-store'}), fetch(REAL_META_PATH, {cache:'no-store'})]);
+  if (!c.ok) throw new Error('no real snapshot');
+  applyLocalCsv(await c.text(), 'real');
+  if (m.ok){ try { applyRealMeta(await m.json()); } catch(e){ /* indexes and US stay demo, still labeled */ } }
 }
 
 async function refreshMarket(){
@@ -240,11 +268,13 @@ async function refreshMarket(){
       const d = await res.json(), r = checkContract(d);
       if (!r.ok){ state.mdata.rejected = r.bad || []; throw new Error(r.why); }
       applyContract(r, 'trinity');
-    } else if (isLocalHost() && mode !== 'demo'){
-      const res = await fetch(LOCAL_CSV_PATH, {cache:'no-store'});
-      if (!res.ok) throw new Error('ไม่พบไฟล์ CSV ใน local-data');
-      const csv = await res.text();
-      applyLocalCsv(csv);
+    } else if (mode !== 'demo'){
+      /* on the team's own computer the organizer's SETSMART file wins; everywhere else the saved real snapshot */
+      let done = false;
+      if (isLocalHost() && mode !== 'real'){
+        try { const res = await fetch(LOCAL_CSV_PATH, {cache:'no-store'}); if (res.ok){ applyLocalCsv(await res.text()); done = true; } } catch(e){ /* no local file: use the snapshot */ }
+      }
+      if (!done) await loadReal();
     } else {
       restoreSnapshot('', 'demo');
     }
@@ -258,15 +288,16 @@ async function refreshMarket(){
 function srcLine(){
   const m = state.mdata;
   if (m.mode === 'local') return t('dt.slLocal', {asof:LIVE.asof});
+  if (m.mode === 'real') return t('dt.slReal', {asof:LIVE.asof});
   if (m.mode === 'trinity') return t('dt.pnApi', {asof:LIVE.asof});
   if (m.mode === 'mock') return t('dt.slMock');
   return t('dt.slDemo');
 }
 function dataSourceHTML(){
-  const m = state.mdata, local = m.mode === 'local', tr = m.mode === 'trinity';
-  const badge = m.status === 'loading' ? t('dt.bLoading') : local ? t('dt.bLocal') : tr ? 'Trinity API' : m.mode === 'mock' ? t('dt.bMock') : t('dt.bDemo');
+  const m = state.mdata, local = m.mode === 'local', tr = m.mode === 'trinity', real = m.mode === 'real';
+  const badge = m.status === 'loading' ? t('dt.bLoading') : local ? t('dt.bLocal') : real ? t('dt.bReal') : tr ? 'Trinity API' : m.mode === 'mock' ? t('dt.bMock') : t('dt.bDemo');
   return `<div class="card dsrc">
-    <div class="dtop"><b>${t('dt.title')}</b><span class="chip ${local || tr ? 'c-good' : 'sim'}">${badge}</span></div>
+    <div class="dtop"><b>${t('dt.title')}</b><span class="chip ${local || tr || real ? 'c-good' : 'sim'}">${badge}</span></div>
     <p class="small" style="margin:6px 0 0">${esc(mdNote(m))}</p>
     ${m.rejected.length ? `<p class="small" style="margin:8px 0 0;color:var(--crit)">${t('dt.rejected', {n:m.rejected.length})} ${m.rejected.map(([k, w]) => `${esc(t(k) || k)} (${esc(t(w) || w)})`).join(', ')}</p>` : ''}
     <p class="small muted" style="margin:8px 0 0">${t('dt.howto')}</p>
