@@ -90,7 +90,7 @@ Get-ChildItem tests\*.test.js | ForEach-Object { node $_.FullName; if ($LASTEXIT
 3. กด Edit code แล้ววางโค้ดจาก `worker/worker.js` ทับทั้งหมด กด Deploy
 4. ไปที่ Settings → Variables and Secrets ของ Worker แล้วเพิ่ม
    - `GEMINI_API_KEY` แบบ Secret ใส่ key จากข้อ 1
-   - `ALLOWED_ORIGINS` แบบ Text ใส่ `https://ttub19.github.io` (ถ้าทดสอบในเครื่องเพิ่ม `,http://localhost:5500`)
+   - `ALLOWED_ORIGINS` แบบ Text ใส่ `https://ttub19.github.io` (ถ้าทดสอบในเครื่องเพิ่ม `,http://localhost:8000`) **ต้องใส่เสมอ** ถ้าเว้นว่าง Worker จะปฏิเสธทุกคำขอ
    - `GEMINI_MODEL` ไม่ต้องใส่ก็ได้ ค่าเริ่มต้นคือ `gemini-flash-lite-latest` (ตั้ง `FALLBACK_MODEL` เป็นโมเดลสำรองได้) ถ้าใช้ไม่ได้ ให้ดูชื่อโมเดลที่ฟรีในหน้า AI Studio
 5. ก๊อป URL ของ Worker เช่น `https://trinity-ai.xxxx.workers.dev` ไปใส่ใน `js/17-ai.js` ที่บรรทัด
 
@@ -113,6 +113,35 @@ curl -X POST https://trinity-ai.xxxx.workers.dev \
 - free tier ของ Gemini มีจำกัดจำนวนครั้งต่อนาทีและต่อวัน ถ้าเกินจะได้ error 429 หน้าเว็บจะสลับไปใช้คำตอบที่เตรียมไว้
 - ข้อมูลที่ส่งผ่าน free tier ทาง Google อาจนำไปปรับปรุงโมเดล อย่าส่งข้อมูลลูกค้าจริงผ่านช่องทางนี้
 - เมื่อเปิดผ่านลิงก์บน claude.ai หน้าเว็บจะใช้ Claude แทน ไม่ต้องตั้งค่าอะไร
+
+## ความปลอดภัย
+
+**Worker** (`worker/worker.js`)
+
+- **ปฏิเสธเมื่อไม่ได้ตั้งค่า (fail closed):** ถ้า `ALLOWED_ORIGINS` ว่าง Worker ไม่ตอบใครเลย
+- **จำกัดจำนวนครั้งต่อ IP ต่อนาที:** แชท AI 20 ครั้ง เสียง 60 ครั้ง ข้อมูลกองทุน 60 ครั้ง เกินแล้วตอบ 429
+  - เพราะ header `Origin` ปลอมได้นอกเบราว์เซอร์ เช่นยิงด้วย curl จึงใช้การเช็ก origin อย่างเดียวไม่พอ
+  - ค่าเริ่มต้นนับในแคชของ Cloudflare แต่ละศูนย์ข้อมูล ถ้าต้องการนับแม่นกว่า ให้เพิ่ม Rate Limiting binding ชื่อ `RATE_LIMITER`
+- **กฎของ AI อยู่ที่ Worker:**
+  - ห้ามทำนาย ห้ามแนะนำซื้อขาย และตอบจากการ์ดเท่านั้น
+  - Worker ใส่กฎเหล่านี้ไว้หน้าข้อความจากหน้าเว็บทุกครั้ง ข้อความจากหน้าเว็บถูกถือเป็นข้อมูลการ์ด จึงปิดกฎไม่ได้
+  - คำถามทำนายราคา Worker ปฏิเสธเอง (422) โดยไม่ส่งให้ AI
+- **ไม่ส่งรายละเอียด error ของผู้ให้บริการกลับไปหน้าเว็บ**
+
+**หน้าเว็บ** (`index.html`)
+
+- **Content Security Policy:**
+  - โหลดสคริปต์ได้จากเว็บนี้เท่านั้น
+  - เรียกเครือข่ายได้เฉพาะเว็บนี้และ Worker ของทีม
+  - ถ้าเปลี่ยน URL ของ Worker ต้องแก้ `connect-src` ใน `index.html` ด้วย
+- **ข้อความทุกจุดที่มาจากผู้ใช้หรือ AI ผ่าน `esc()` ก่อนแสดง** เพื่อกัน XSS
+
+**ข้อจำกัดของเดโม**
+
+- ข้อมูลพอร์ตจำลองและบันทึก AI เก็บใน localStorage ของเครื่องนั้นโดยไม่เข้ารหัส
+- ไม่มีข้อมูลจริงของลูกค้า
+
+เทสต์: `node tests/security.test.mjs`
 
 ## AI อย่างรับผิดชอบ และข้อมูลส่วนบุคคล
 
