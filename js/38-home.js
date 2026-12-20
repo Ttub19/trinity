@@ -47,7 +47,7 @@ function hmTileHTML(id){
   const name = s.brand.split(' · ')[0];
   return `<button class="htile" type="button" data-open="${id}" data-cat="${s.cat}" data-find="${esc((s.brand + ' ' + s.ticker + ' ' + s.name).toLowerCase())}">
     <span class="ht-tag">${t('hm.tagTh')}</span>
-    <span class="ht-av c-${s.cat}" aria-hidden="true">${esc([...name][0] || '')}</span>
+    ${typeof stockLogo === 'function' ? stockLogo(id, 'ht-av') : `<span class="ht-av c-${s.cat}" aria-hidden="true">${esc([...name][0] || '')}</span>`}
     <span class="ht-top"><b>${esc(name)}</b><small>${s.ticker} · ${t('cat.' + s.cat)}${sim ? ` · <i class="ht-sim">${t('hm.sim')}</i>` : ''}</small></span>
     ${hmSpark(s.ticker)}
     <span class="ht-px"><span class="num">${nf(px)}</span><em class="chg ${dir} num">${p > 0 ? '▲' : p < 0 ? '▼' : '–'} ${nf(Math.abs(p))}%</em></span>

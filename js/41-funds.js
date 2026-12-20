@@ -73,7 +73,7 @@ function fdRowHTML(id, x, mine){
   const holds = x.holds ? t('fd2.holds.' + x.holds.k, {p:x.holds.pct}) : f.index && INDEXES[f.index] ? dl(INDEXES[f.index].plain) : esc(f.tag || f.kind || '');
   const hits = mine && f.index && INDEXES[f.index] ? INDEXES[f.index].stocks.filter(s => mine.includes(s)) : [];
   return `<button type="button" class="fdrow" data-fund="${id}">
-    <span class="fd-id"><b>${f.code}</b>${f.tax ? `<i class="fd-tag">${f.tax === 'rmf' ? 'RMF' : 'ThaiESG'}</i>` : ''}${st && st.s !== 'closed' ? `<i class="fd-tag soon">${fundShort(f)}</i>` : st ? `<i class="fd-tag off">${t('pz.fClosed')}</i>` : ''}
+    ${typeof fundLogo === 'function' ? fundLogo(id, 'fd-lg') : ''}<span class="fd-id"><b>${f.code}</b>${f.tax ? `<i class="fd-tag">${f.tax === 'rmf' ? 'RMF' : 'ThaiESG'}</i>` : ''}${st && st.s !== 'closed' ? `<i class="fd-tag soon">${fundShort(f)}</i>` : st ? `<i class="fd-tag off">${t('pz.fClosed')}</i>` : ''}
       <small>${holds}</small>${hits.length ? `<small class="fd-hits">${t('fd2.hits', {b:hits.slice(0, 3).map(s => IPOS[s].brand.split(' · ')[0]).join(', ') + (hits.length > 3 ? ' +' + (hits.length - 3) : '')})}</small>` : ''}</span>
     ${fdRiskBar(x.risk)}
     <span class="fd-ret num ${x.ret > 0 ? 'up' : x.ret < 0 ? 'down' : ''}">${x.ret == null ? '–' : (x.ret > 0 ? '+' : '') + nf(x.ret, 1) + '%'}</span>

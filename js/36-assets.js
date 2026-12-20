@@ -125,7 +125,8 @@ function asRowHTML(r, T, mode){
   if (r.k === 'gold') sub.push(nf(r.q, 4) + ' ' + t('pt.unitGold'));
   if (r.k === 'cash') sub.push(t('pt.readyToBuy'));
   const right = r.k === 'cash' ? '' : r.k === 'fund' && r.c == null ? `<small class="muted">${t('asp.byIn')}</small>` : asChg(r.c && Math.abs(r.v - r.c) >= 0.005 ? (r.v - r.c) / r.c * 100 : null, mode === 'tab' ? r.v - r.c : undefined);
-  const body = `<span class="asic k-${r.k}" aria-hidden="true">${ic}</span>
+  const lg = typeof stockLogo === 'function' ? (r.k === 'stock' ? stockLogo(r.id, 'asic k-stock') : r.k === 'fund' ? fundLogo(r.id, 'asic k-fund') : '') : '';
+  const body = `${lg || `<span class="asic k-${r.k}" aria-hidden="true">${ic}</span>`}
     <span class="asid"><b>${name}${r.k === 'stock' ? ` <small>${esc(r.tk)}</small>` : ''}</b><em>${sub.filter(Boolean).join(' · ')}</em></span>
     <span class="asv"><b class="num">${asMoney(r.v)}</b>${right}</span>`;
   if (r.k === 'cash') return `<div class="asrow">${body}${iconBtn('aspill', 'data-pf-topup', IC.plus, t('pf.topup'))}</div>`;

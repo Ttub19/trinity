@@ -1,0 +1,90 @@
+{
+ "s-CPALL": {
+  "item": "Q259340",
+  "file": "7-Eleven logo 2021.svg",
+  "page": "https://commons.wikimedia.org/wiki/File:7-Eleven_logo_2021.svg"
+ },
+ "s-ADVANC": {
+  "item": "Q379592",
+  "file": "Advanced Info Service logo.svg",
+  "page": "https://commons.wikimedia.org/wiki/File:Advanced_Info_Service_logo.svg"
+ },
+ "s-KBANK": {
+  "item": "Q276557",
+  "via": "commons search",
+  "file": "Kasikornbank Logo.svg",
+  "page": "https://commons.wikimedia.org/wiki/File:Kasikornbank_Logo.svg",
+  "edit": "cropped to the emblem"
+ },
+ "s-TRUE": {
+  "item": "Q3268422",
+  "via": "wikidata",
+  "file": "True Corporation (Thailand).svg",
+  "page": "https://commons.wikimedia.org/wiki/File:True_Corporation_(Thailand).svg"
+ },
+ "s-CRC": {
+  "item": "Q97230020",
+  "via": "wikidata",
+  "file": "Central Retail Logo.svg",
+  "page": "https://commons.wikimedia.org/wiki/File:Central_Retail_Logo.svg"
+ },
+ "s-M": {
+  "item": "Q62075359",
+  "via": "wikidata",
+  "file": "MK Restaurant Logo.svg",
+  "page": "https://commons.wikimedia.org/wiki/File:MK_Restaurant_Logo.svg"
+ },
+ "s-COM7": {
+  "item": "Q124361344",
+  "via": "wikidata",
+  "file": "COM7 Logo.svg",
+  "page": "https://commons.wikimedia.org/wiki/File:COM7_Logo.svg"
+ },
+ "amc-krungsri": {
+  "item": "Q782537",
+  "via": "wikidata",
+  "file": "Krungsri Logo.svg",
+  "page": "https://commons.wikimedia.org/wiki/File:Krungsri_Logo.svg",
+  "edit": "cropped to the emblem"
+ },
+ "amc-bbl": {
+  "item": "Q806483",
+  "via": "wikidata",
+  "file": "Bangkok Bank 2023 (Thai version).svg",
+  "page": "https://commons.wikimedia.org/wiki/File:Bangkok_Bank_2023_(Thai_version).svg",
+  "edit": "cropped to the emblem"
+ },
+ "s-MINT": {
+  "item": "Q2413520",
+  "via": "wikidata",
+  "file": "The Pizza Company Logo (2023).svg",
+  "page": "https://commons.wikimedia.org/wiki/File:The_Pizza_Company_Logo_(2023).svg"
+ },
+ "amc-scb": {
+  "item": "Q2038986",
+  "via": "wikidata",
+  "file": "Siam Commercial Bank Logo.svg",
+  "page": "https://commons.wikimedia.org/wiki/File:Siam_Commercial_Bank_Logo.svg",
+  "edit": "cropped to the emblem"
+ },
+ "amc-abrdn": {
+  "item": "Q54621936",
+  "via": "wikidata",
+  "file": "Aberdeen Logo 2025.svg",
+  "page": "https://commons.wikimedia.org/wiki/File:Aberdeen_Logo_2025.svg"
+ },
+ "s-OR": {
+  "item": null,
+  "via": "named file",
+  "file": "PTT Public Company logo.svg",
+  "page": "https://commons.wikimedia.org/wiki/File:PTT_Public_Company_logo.svg"
+ },
+ "amc-kasikorn": {
+  "item": "Q276557",
+  "via": "commons search",
+  "file": "Kasikornbank Logo.svg",
+  "page": "https://commons.wikimedia.org/wiki/File:Kasikornbank_Logo.svg",
+  "edit": "cropped to the emblem"
+ },
+ "_note": "Logos are trademarks of their owners, shown only to identify the company or fund manager. Downloaded by tools/logos.mjs from Wikimedia Commons (128 px PNG renders)."
+}

@@ -69,3 +69,13 @@
 .htile .ht-px em.chg.up{background:rgb(34 197 94 / .15)}
 .htile .ht-px em.chg.down{background:rgb(248 113 113 / .15)}
 .htile .ht-px em.chg:not(.up):not(.down){background:var(--track);color:var(--muted)}
+
+/* logos (js/45-logos.js): white round tile so every logo reads on black; letter badge when there is no file */
+.lg{display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:50%;overflow:hidden;font-family:var(--display);font-weight:700;font-size:16px}
+.lg:not(.lg-letter){background:#FFFFFF !important;box-shadow:inset 0 0 0 1px rgb(0 0 0 / .06)}
+.lg img{display:block;width:76%;height:76%;object-fit:contain}
+.lg-letter{background:var(--track);color:var(--ink)}
+.lg.asic{width:36px;height:36px;font-size:13px}
+.lg.fd-lg{width:32px;height:32px;font-size:13px}
+.fdrow{grid-template-columns:32px minmax(0,1fr) 72px 54px 52px}
+.fdhead{grid-template-columns:minmax(0,1fr) 72px 54px 52px}
