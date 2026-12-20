@@ -112,5 +112,14 @@
 .lg-letter{background:var(--track);color:var(--ink)}
 .lg.asic{width:36px;height:36px;font-size:13px}
 .lg.fd-lg{width:32px;height:32px;font-size:13px}
-.fdrow{grid-template-columns:32px minmax(0,1fr) 72px 54px 52px}
-.fdhead{grid-template-columns:minmax(0,1fr) 72px 54px 52px}
+/* fund rows: logo | code, tags and what it holds, with the risk bar under it | 1-year return | fee.
+   Moving the risk bar under the name gives the name column room, so tags no longer stack a word per line. */
+.fdrow{grid-template-columns:32px minmax(0,1fr) 54px 54px;grid-template-areas:"lg id ret fee" "lg rk ret fee";row-gap:6px;align-items:center}
+.fdrow > .fd-lg{grid-area:lg;align-self:start} .fdrow > .fd-id{grid-area:id} .fdrow > .fdrisk{grid-area:rk;justify-self:start}
+.fdrow > .fd-ret{grid-area:ret} .fdrow > .fd-fee{grid-area:fee}
+.fdhead{grid-template-columns:minmax(0,1fr) 54px 54px} .fdhead span:nth-child(2){display:none}
+.fd-id b{overflow-wrap:anywhere}
+.fd-tag{background:transparent;padding:0;color:var(--muted)} .fd-tag.soon{background:transparent;color:var(--good)}
+.fdrow.off{opacity:.5}
+.fdhide2{margin-left:auto;padding:6px 0;border:0;background:none;color:var(--muted);font:inherit;font-size:13px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.fdhide2[aria-pressed="true"]{color:var(--ink)}
