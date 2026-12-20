@@ -606,3 +606,18 @@ a{color:var(--ink)}
 .asPlan .asBtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .asCheer{margin:8px 0 0;padding:8px 10px;border-radius:10px;background:var(--good-soft);color:var(--good);font-weight:600;font-size:14px}
 .asEntry{margin-top:12px}
+
+/* chart type switch, candles and the 1-day reference line (js/29-pricechart.js); order type switch (js/44-orders.js) */
+.pcMode{display:inline-flex;gap:0;margin:0 0 8px;border:1px solid var(--line-2);border-radius:999px;padding:2px;background:var(--surface)}
+.pcMode button{padding:4px 12px;border:0;border-radius:999px;background:transparent;color:var(--ink);font-size:13px;min-height:32px}
+.pcMode button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.pcMode.wide{display:flex;margin:8px 0 4px}
+.pcMode.wide button{flex:1;min-height:40px;font-size:14px}
+.pchart.pcc .cu line,.pchart.pcc .cu rect{stroke:var(--good);fill:var(--good)}
+.pchart.pcc .cd line,.pchart.pcc .cd rect{stroke:var(--crit);fill:var(--crit)}
+.pchart.pcc line{stroke-width:1}
+.pchart .pcref{stroke:var(--muted);stroke-width:1;stroke-dasharray:3 3}
+.ordcard label{display:block;margin:8px 0 4px;font-weight:600}
+.ordlist{display:grid;gap:8px;margin-bottom:12px}
+.ordrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:8px;border-top:1px solid var(--line-2)}
+.ordrow .tx3l{display:grid;gap:2px;min-width:0}

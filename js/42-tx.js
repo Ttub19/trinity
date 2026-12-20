@@ -34,7 +34,13 @@ function sellQuote(kind, id, p, prices){
     if (!(p.gold.w > 0)) return null;
     return {q:p.gold.w, avg:p.gold.cost / p.gold.w, px:prices.gold()};
   }
-  return null;   /* funds: not in the demo */
+  if (kind === 'fund'){
+    /* only units bought at a real NAV can be sold (money put in before NAV was used has no units) */
+    const h = p.funds[id], n = prices.fund ? prices.fund(id) : null;
+    if (!h || !(h.u > 0) || !n || !(n.nav > 0)) return null;
+    return {q:h.u, avg:(h.ua || 0) / h.u, px:n.nav, navDate:n.date};
+  }
+  return null;
 }
 /* sell q units: cash in, units and cost out at average cost, one 'sell' row in the history.
    Returns the new history row, or an error key: 'none' (nothing held) / 'qty' (zero, too many, or bad). */
@@ -48,50 +54,69 @@ function sellApply({kind, id, q, still}, w, p, prices, d){
   if (kind === 'stock'){
     const h = p.stocks[id]; h.q = r2(h.q - q) ; h.cost = r2(h.cost - cost);
     if (h.q <= 1e-9) delete p.stocks[id];
+  } else if (kind === 'fund'){
+    const h = p.funds[id]; h.u = Math.round((h.u - q) * 1e4) / 1e4; h.ua = r2((h.ua || 0) - cost); h.amt = r2(h.amt - cost);
+    if (h.u <= 1e-9){ delete h.u; delete h.ua; if (h.amt <= 0.005) delete p.funds[id]; }
   } else {
     p.gold.w = Math.round((p.gold.w - q) * 1e4) / 1e4; p.gold.cost = r2(p.gold.cost - cost);
     if (p.gold.w <= 1e-9){ p.gold.w = 0; p.gold.cost = 0; }
   }
-  const row = {d, k:'sell', a, t:kind, id, q, px:s.px, gain, still:still === 'yes' || still === 'no' ? still : null};
+  const row = {d, k:'sell', a, t:kind, id, q, px:s.px, gain, still:still === 'yes' || still === 'no' ? still : null, ...(s.navDate ? {navDate:s.navDate} : {})};
   w.tx.unshift(row);
   return row;
 }
-const SELL_PRICES = {stock:id => pxOf(id), gold:() => LIVE.gold.barBuy};
+const SELL_PRICES = {stock:id => pxOf(id), gold:() => LIVE.gold.barBuy, fund:id => typeof fundNav === 'function' ? fundNav(id) : null};
+const sellKind = () => state.sellK === 'gold' || state.sellK === 'fund' ? state.sellK : 'stock';
+/* shares already set aside for a waiting sell order (js/44-orders.js) */
+const sellHeld = (kind, id) => kind === 'stock' && typeof ordHeldQty === 'function' ? ordHeldQty(id) : 0;
 /* the most recent written reason for this holding, if any */
 const txWhy = (kind, id) => (journal().find(j => j.t === kind && j.id === id && j.why) || {}).why || '';
 const txName = x => x.t === 'stock' && IPOS[x.id] ? IPOS[x.id].brand.split(' · ')[0] + ' (' + IPOS[x.id].ticker + ')' : x.t === 'gold' ? t('pt.goldName') : x.t === 'fund' && FUNDS[x.id] ? FUNDS[x.id].code : '';
 
 /* ---------- sell screen ---------- */
 function sellScreen(){
-  const kind = state.sellK === 'gold' ? 'gold' : 'stock', id = kind === 'gold' ? 'gold' : state.sellId;
-  const name = kind === 'gold' ? t('pt.goldName') : IPOS[id] ? IPOS[id].brand.split(' · ')[0] : id;
+  const kind = sellKind(), id = kind === 'gold' ? 'gold' : state.sellId;
+  const name = kind === 'gold' ? t('pt.goldName') : kind === 'fund' ? (FUNDS[id] ? FUNDS[id].code : id) : IPOS[id] ? IPOS[id].brand.split(' · ')[0] : id;
   const top = pageTop(t('tx2.sellX', {x:name}), t('pt.sim'));
+  if (state.sdone && state.sdone.order) return top + `<div class="buywrap">${ordPlacedHTML(state.sdone.order)}</div>`;
   if (state.sdone){
     const x = state.sdone;
     return top + `<div class="buywrap"><div class="card done">${DONE_SVG}<h3>${t('tx2.sold')}</h3>
-      <p class="num">${t('tx2.soldLine', {q:fmtQ(x.q), u:unitOf(kind), px:nf(x.px), a:nf(x.a)})}</p>
+      <p class="num">${t('tx2.soldLine', {q:fmtQ(x.q), u:unitOf(kind), px:nf(x.px, kind === 'fund' ? 4 : 2), a:nf(x.a)})}</p>
       <p class="tx2gain ${x.gain > 0 ? 'up' : x.gain < 0 ? 'down' : ''}">${t('tx2.gainIs', {g:(x.gain > 0 ? '+' : '') + nf(x.gain)})}</p>
       <div class="openbtns"><button class="btn" type="button" data-gotx>${t('tx2.seeList')}</button><button class="ghostbtn" type="button" data-goport="${kind}">${t('tx2.backPort')}</button></div></div></div>`;
   }
   const s = sellQuote(kind, id, port(), SELL_PRICES);
   if (!s) return top + emptyCard(t('tx2.nothing'), t('tx2.nothingSub'));
-  const q = state.sellQ ?? (kind === 'stock' ? s.q : s.q);
+  const held = sellHeld(kind, id), free = kind === 'stock' ? s.q - held : s.q;
+  const q = state.sellQ ?? free;
   const why = txWhy(kind, id), still = state.sellStill || null;
-  const half = kind === 'stock' ? Math.max(1, Math.floor(s.q / 2)) : Math.round(s.q / 2 * 1e4) / 1e4;
+  const half = kind === 'stock' ? Math.max(1, Math.floor(free / 2)) : Math.round(free / 2 * 1e4) / 1e4;
+  const tk = kind === 'stock' && IPOS[id] ? IPOS[id].ticker : '';
+  const pxLabel = kind === 'gold' ? t('tx2.pxGold') : kind === 'fund' ? t('tx2.pxFund', {d:fmtD(s.navDate)}) : t('tx2.pxStock');
   return top + `<div class="buywrap">
     <div class="card selltop"><div class="askv"><span>${t('tx2.have')}</span><b class="num">${fmtQ(s.q)} ${unitOf(kind)}</b></div>
-      <div class="askv"><span>${t('tx2.avg')}</span><b class="num">${nf(s.avg)}</b></div>
-      <div class="askv"><span>${t(kind === 'gold' ? 'tx2.pxGold' : 'tx2.pxStock')}</span><b class="num">${nf(s.px)}</b></div></div>
+      ${held ? `<div class="askv"><span>${t('od.heldSell')}</span><b class="num">${fmtQ(held)} ${unitOf(kind)}</b></div>` : ''}
+      <div class="askv"><span>${t('tx2.avg')}</span><b class="num">${nf(s.avg, kind === 'fund' ? 4 : 2)}</b></div>
+      <div class="askv"><span>${pxLabel}</span><b class="num">${nf(s.px, kind === 'fund' ? 4 : 2)}</b></div></div>
+    ${tk && typeof ordTypeCard === 'function' ? ordTypeCard('sell', tk, s.px) : ''}
     <div class="card"><label for="sellq"><b>${t('tx2.howMany', {u:unitOf(kind)})}</b></label>
-      <div class="amtinput"><input id="sellq" type="number" inputmode="${kind === 'stock' ? 'numeric' : 'decimal'}" min="${kind === 'stock' ? 1 : 0.0001}" max="${s.q}" step="${kind === 'stock' ? 1 : 0.0001}" value="${q}"></div>
-      <div class="quick"><button type="button" data-sellq="${half}">${t('tx2.half')}</button><button type="button" data-sellq="${s.q}">${t('tx2.all')}</button></div>
-      <div id="sellout" aria-live="polite">${sellOutHTML(kind, s, q)}</div></div>
+      <div class="amtinput"><input id="sellq" type="number" inputmode="${kind === 'stock' ? 'numeric' : 'decimal'}" min="${kind === 'stock' ? 1 : 0.0001}" max="${free}" step="${kind === 'stock' ? 1 : 0.0001}" value="${q}"></div>
+      <div class="quick"><button type="button" data-sellq="${half}">${t('tx2.half')}</button><button type="button" data-sellq="${free}">${t('tx2.all')}</button></div>
+      <div id="sellout" aria-live="polite">${sellOutHTML(kind, sellEff(kind, s), q)}</div></div>
     ${why ? `<div class="card sellwhy"><b>${t('tx2.whyQ')}</b><p>“${esc(why)}”</p>
       <div class="quick" role="group" aria-label="${t('tx2.whyQ')}"><button type="button" data-sellstill="yes" aria-pressed="${still === 'yes'}">${t('tx2.stillYes')}</button><button type="button" data-sellstill="no" aria-pressed="${still === 'no'}">${t('tx2.stillNo')}</button></div>
       <p class="small muted" style="margin:6px 0 0">${t(still === 'yes' ? 'tx2.stillYesTip' : still === 'no' ? 'tx2.stillNoTip' : 'tx2.whyTip')}</p></div>` : `<div class="card sellwhy"><p class="small muted" style="margin:0">${t('tx2.noWhy')}</p></div>`}
-    <button class="btn" type="button" id="sellgo" data-sellgo>${t('tx2.sellBtn')}</button>
-    <p class="disclaimer" style="padding:0">${t('tx2.sellNote')}</p></div>`;
+    <button class="btn" type="button" id="sellgo" data-sellgo>${sellBtnText(kind, s)}</button>
+    <p class="disclaimer" style="padding:0">${t(kind === 'fund' ? 'tx2.sellNoteFund' : 'tx2.sellNote')}</p></div>`;
 }
+/* the sell screen's numbers: free units (not set aside for a waiting order) and, for a waiting order, its price */
+const sellWaiting = (kind, s) => kind === 'stock' && typeof ordWaiting === 'function' && ordCanLimit(IPOS[state.sellId] ? IPOS[state.sellId].ticker : '') && ordWaiting('sell', s.px);
+function sellEff(kind, s){
+  const free = kind === 'stock' ? s.q - sellHeld(kind, state.sellId) : s.q;
+  return {...s, q:free, px:sellWaiting(kind, s) ? state.lim : s.px};
+}
+const sellBtnText = (kind, s) => sellWaiting(kind, s) ? t('od.sellBtn', {p:nf(state.lim)}) : t('tx2.sellBtn');
 function sellOutHTML(kind, s, q){
   const n = kind === 'stock' ? Math.floor(+q) : +q, ok = n > 0 && n <= s.q + 1e-9;
   if (!ok) return `<p class="hint bad">${t('tx2.qtyBad', {n:fmtQ(s.q), u:unitOf(kind)})}</p>`;
@@ -119,6 +144,7 @@ function txRowHTML(x, i){
     const brand = x.t === 'stock' && IPOS[x.id] ? IPOS[x.id].brand.split(' · ')[0] : x.t === 'fund' ? t('pt.k.fund') : x.t === 'gold' ? t('pt.k.gold') : '';
     head = `<span class="tx3k k-${k}">${t('tx2.k.' + k)}</span> <b>${esc(code)}</b> <span class="muted">${esc(brand)}</span>`;
     sub = x.t === 'fund' && !(x.q > 0 && x.px) ? t('tx2.navWait') : x.t === 'fund' ? t('fn.txLine', {u:nf(x.q, 4), nav:nf(x.px, 4)}) : x.q > 0 && px ? t('tx2.lineBuy', {q:fmtQ(x.q), u:unitOf(x.t, x.unitLabel), px:nf(px)}) : '';
+    if (x.lim) sub += ' · ' + t('od.tag', {p:nf(x.lim)});
     const why = txWhyFor(x);
     if (k === 'sell'){
       right2 = `<small class="${pos ? 'up' : neg ? 'down' : 'muted'}">${t('tx2.gainPct', {g:(pos ? '+' : '') + nf(x.gain || 0), p:(pos ? '+' : '') + txGainPct(x).toFixed(1)})}</small>`;
@@ -160,6 +186,7 @@ function txScreen2(){
     <div class="tx3f" role="group" aria-label="${t('pt.txFilter')}">${TX_KINDS.map(k => chip('data-txk2', k, kind, t('tx2.f.' + k))).join('')}</div>
     <div class="tx3f" role="group" aria-label="${t('tx2.assetAria')}">${TX_ASSETS.slice(1).map(k => chip('data-txa', k, asset, t('tx2.a.' + k))).join('')}
       <label class="tx3m"><span class="sr-only">${t('tx2.monthAria')}</span><select id="txm">${['all', ...months].map(m => `<option value="${m}" ${m === month ? 'selected' : ''}>${mLabel(m)}</option>`).join('')}</select></label></div>
+    ${typeof ordListHTML === 'function' ? ordListHTML() : ''}
     ${n ? list : emptyCard(t('pt.noTx'), t(kind === 'sell' ? 'tx2.noSell' : 'pt.noTxCat'))}
     <p class="disclaimer">${t('tx2.note')}</p>`;
 }
@@ -171,7 +198,7 @@ if (typeof document !== 'undefined' && typeof document.addEventListener === 'fun
   document.addEventListener('click', e => {
     const el = e.target.closest ? e.target.closest('[data-sell],[data-sellq],[data-sellstill],[data-sellgo],[data-txk2],[data-txa],[data-txask],[data-txstill]') : null;
     if (!el) return;
-    if (el.dataset.sell){ const [k, id] = el.dataset.sell.split(':'); e.stopPropagation(); return go({screen:'sell', sellK:k, sellId:id, sellQ:null, sellStill:null, sdone:null, back:{screen:state.screen, pt:state.pt}}); }
+    if (el.dataset.sell){ const [k, id] = el.dataset.sell.split(':'); e.stopPropagation(); return go({screen:'sell', sellK:k, sellId:id, sellQ:null, sellStill:null, sdone:null, otype:'mkt', lim:null, back:{screen:state.screen, pt:state.pt}}); }
     if (state.screen === 'tx'){
       if (el.dataset.txk2) return keep(() => { state.txk2 = el.dataset.txk2; });
       if (el.dataset.txa) return keep(() => { state.txa = state.txa === el.dataset.txa ? 'all' : el.dataset.txa; });
@@ -184,8 +211,14 @@ if (typeof document !== 'undefined' && typeof document.addEventListener === 'fun
     if (el.dataset.sellq){ inp.value = el.dataset.sellq; state.sellQ = +el.dataset.sellq; inp.dispatchEvent(new Event('input', {bubbles:true})); return; }
     if (el.dataset.sellstill) return keep(() => { state.sellStill = el.dataset.sellstill; state.sellQ = +inp.value; });
     if (el.hasAttribute('data-sellgo')){
-      const kind = state.sellK === 'gold' ? 'gold' : 'stock', id = kind === 'gold' ? 'gold' : state.sellId;
-      const w = walletState(), p = port();
+      const kind = sellKind(), id = kind === 'gold' ? 'gold' : state.sellId;
+      const w = walletState(), p = port(), s = sellQuote(kind, id, p, SELL_PRICES);
+      if (s && sellWaiting(kind, s)){
+        const o = ordPlace({side:'sell', id, tk:IPOS[id].ticker, q:inp.value, lim:state.lim}, w, p, orders(), LIVE.histAsof, todayISO());
+        if (typeof o === 'string'){ toast(t('od.e.' + o)); return; }
+        saveOrders(); state.sdone = {order:o}; rerender(); document.getElementById('app').scrollTop = 0; return;
+      }
+      if (s && kind === 'stock' && Math.floor(+inp.value) > s.q - sellHeld(kind, id)){ toast(t('od.e.shares')); return; }
       const res = sellApply({kind, id, q:inp.value, still:state.sellStill}, w, p, SELL_PRICES, todayISO());
       if (typeof res === 'string'){ toast(t('tx2.err.' + res)); return; }
       w.tx = w.tx.slice(0, 80); saveWallet(); savePort();
@@ -197,11 +230,12 @@ if (typeof document !== 'undefined' && typeof document.addEventListener === 'fun
   });
   document.addEventListener('input', e => {
     if (!e.target || e.target.id !== 'sellq' || state.screen !== 'sell') return;
-    const kind = state.sellK === 'gold' ? 'gold' : 'stock', s = sellQuote(kind, kind === 'gold' ? 'gold' : state.sellId, port(), SELL_PRICES);
-    if (!s) return;
+    const kind = sellKind(), s0 = sellQuote(kind, kind === 'gold' ? 'gold' : state.sellId, port(), SELL_PRICES);
+    if (!s0) return;
+    const s = sellEff(kind, s0);
     state.sellQ = +e.target.value;
     document.getElementById('sellout').innerHTML = sellOutHTML(kind, s, e.target.value);
-    const n = kind === 'stock' ? Math.floor(+e.target.value) : +e.target.value;
-    document.getElementById('sellgo').disabled = !(n > 0 && n <= s.q + 1e-9);
+    const n = kind === 'stock' ? Math.floor(+e.target.value) : +e.target.value, go = document.getElementById('sellgo');
+    go.disabled = !(n > 0 && n <= s.q + 1e-9); go.textContent = sellBtnText(kind, s0);
   });
 }

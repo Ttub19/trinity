@@ -9,7 +9,7 @@ const SW_PREFIX = 'trinity-';
 /* Files the HTML does not name but the screens use. index.html adds every css/js link it has. */
 const SW_EXTRA = [
   './', 'manifest.webmanifest',
-  'data/eod.csv', 'data/eod-meta.json', 'data/factsheet.json',
+  'data/eod.csv', 'data/eod-meta.json', 'data/intraday.json', 'data/factsheet.json',
   'assets/bg-cmate.svg', 'assets/bg-phat.svg', 'assets/bg-spack.svg',
   'assets/reel-cmate.svg', 'assets/reel-phat.svg', 'assets/reel-spack.svg',
   'assets/brand/trinity-icon-192.png', 'assets/brand/trinity-icon-512.png',

@@ -5,8 +5,11 @@
 //                       in the same columns as the organizer's SETSMART CSV, so js/25-data.js reads both the same way
 //   data/eod-meta.json  latest SET indexes, US stocks and US indexes, plus the source and the fetch time,
 //                       and the Thai gold price announced by the Gold Traders Association (tools/gold-gta.mjs)
+//   data/intraday.json  5-minute prices of every Thai stock for the latest trading day (the chart's "1 day" view)
 // Gold only (prices on the association page change during the day; stock prices do not need a refetch):
 //   node tools/snapshot.mjs --gold-only
+// Intraday only, for the trading day already in data/eod-meta.json:
+//   node tools/snapshot.mjs --intraday-only
 // Source: Yahoo Finance chart data (delayed, end of day). Thai trading value is estimated as close x volume.
 // P/E and dividend yield are not in this source: those columns stay empty and the app shows "–" for them.
 import fs from 'node:fs';
@@ -37,8 +40,30 @@ async function chart(sym, range){
 }
 const round = (n, d = 2) => Math.round(n * 10 ** d) / 10 ** d;
 
+/* 5-minute prices of one Bangkok trading day (Yahoo keeps them for a few weeks). Each point is ['HH:MM', price]. */
+const INTRA_PATH = path.join(ROOT, 'data/intraday.json');
+async function intraday(date){
+  const s = {};
+  for (const tk of TH){
+    try {
+      const r = await fetch(`https://query1.finance.yahoo.com/v8/finance/chart/${tk}.BK?range=1mo&interval=5m`, {headers:{'User-Agent':'Mozilla/5.0 (trinity-demo snapshot)'}});
+      const x = r.ok ? (await r.json()).chart.result[0] : null; if (!x) throw new Error('HTTP ' + r.status);
+      const q = x.indicators.quote[0], pts = [];
+      x.timestamp.forEach((ts, i) => { const iso = new Date((ts + 7 * 3600) * 1000).toISOString(); if (iso.slice(0, 10) === date && q.close[i] > 0) pts.push([iso.slice(11, 16), round(q.close[i])]); });
+      if (pts.length >= 2) s[tk] = pts; else console.warn(`${tk}: no 5-minute prices for ${date}`);
+    } catch(e){ console.warn(`${tk}: intraday not read (${e.message})`); }
+  }
+  if (!Object.keys(s).length) throw new Error('no intraday prices for ' + date);
+  fs.writeFileSync(INTRA_PATH, JSON.stringify({v:1, source:'Yahoo Finance', date, step:5, s}) + '\n');
+  console.log(`Saved data/intraday.json (${Object.keys(s).length} stocks, ${date})`);
+}
+
 const META_PATH = path.join(ROOT, 'data/eod-meta.json');
 const oldMeta = (() => { try { return JSON.parse(fs.readFileSync(META_PATH, 'utf8')); } catch(e){ return null; } })();
+if (process.argv.includes('--intraday-only')){
+  if (!oldMeta || !oldMeta.asof){ console.error('No data/eod-meta.json yet: run the full snapshot first.'); process.exit(1); }
+  await intraday(oldMeta.asof); process.exit(0);
+}
 const goldLine = g => `Gold (สมาคมค้าทองคำ ${g.date} ${g.time}, ครั้งที่ ${g.no}): buy ${g.barBuy}, sell ${g.barSell}`;
 if (process.argv.includes('--gold-only')){
   if (!oldMeta){ console.error('No data/eod-meta.json yet: run the full snapshot first.'); process.exit(1); }
@@ -93,4 +118,6 @@ if (problems.length){ console.error('\nNot saved. Problems:\n- ' + problems.join
 fs.mkdirSync(path.join(ROOT, 'data'), {recursive:true});
 fs.writeFileSync(path.join(ROOT, 'data/eod.csv'), lines.join('\n') + '\n');
 fs.writeFileSync(META_PATH, JSON.stringify(meta, null, 1) + '\n');
+/* intraday is extra: if it cannot be read, the chart simply has no "1 day" view */
+try { await intraday(latest); } catch(e){ console.warn('Intraday not updated: ' + e.message); }
 console.log(`\nSaved data/eod.csv (${lines.length - 1} rows, Thai prices as of ${latest}) and data/eod-meta.json (US as of ${meta.usAsof}).`);

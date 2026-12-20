@@ -4,7 +4,8 @@ const L = c => vm.runInContext('LIVE', c); /* LIVE is a top-level const: not a p
 const {load, check, done} = require('./_load');
 const csv = fs.readFileSync(path.join(__dirname, '..', 'data/eod.csv'), 'utf8');
 const meta = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data/eod-meta.json'), 'utf8'));
-const files = (url) => ({ok:true, text:async () => url.includes('eod.csv') ? csv : JSON.stringify(meta), json:async () => meta});
+const intra = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data/intraday.json'), 'utf8'));
+const files = (url) => ({ok:true, text:async () => url.includes('eod.csv') ? csv : JSON.stringify(meta), json:async () => url.includes('intraday') ? intra : meta});
 const base = ['js/31-i18n.js', 'js/i18n-ai.js', 'js/i18n-screens.js', 'js/02-data-stocks.js', 'js/08-data-market.js', 'js/25-data.js'];
 const extra = fetchImpl => ({fetch:fetchImpl, rerender(){}, toast(){}, URLSearchParams, Promise, AbortController, Error, TypeError});
 
@@ -30,6 +31,9 @@ const extra = fetchImpl => ({fetch:fetchImpl, rerender(){}, toast(){}, URLSearch
     && c.realGold({barBuy:59, barSell:59.2, ornTax:58, ornSell:60, date:'2026-12-20'}) === null && c.realGold(null) === null && c.realGold({barBuy:59000, barSell:59200, ornTax:58000, ornSell:60000}) === null);
   check('realGold keeps a good record', c.realGold({barBuy:59000, barSell:59200, ornTax:58000, ornSell:60000, date:'2026-12-20', time:'09:31', no:2}).no === 2);
   check('price history for charts', L(c).hist && L(c).hist.CPALL && L(c).hist.CPALL.length > 200);
+  const lastBar = L(c).hist.CPALL[L(c).hist.CPALL.length - 1];
+  check('price history keeps open, high and low for candles (low <= open, close <= high)', lastBar.d === meta.asof && lastBar.l <= Math.min(lastBar.o, lastBar.v) && lastBar.h >= Math.max(lastBar.o, lastBar.v));
+  check('intraday file is for the latest trading day and is read', intra.date === meta.asof && L(c).intra && L(c).intra.date === meta.asof && L(c).intra.s.CPALL.length > 20);
 
   /* bad meta values keep their demo numbers (and demo labels) */
   const bad = JSON.parse(JSON.stringify(meta)); bad.idx.SET.l = -1; bad.us.NVDA.p = NaN;

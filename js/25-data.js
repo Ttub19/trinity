@@ -7,7 +7,19 @@
    ?api=demo forces the made-up demo numbers. */
 const MARKET_TIMEOUT = 5000;
 const LOCAL_CSV_PATH = 'local-data/SET100_EOD_2024-12-02_2026-11-30.csv';
-const REAL_CSV_PATH = 'data/eod.csv', REAL_META_PATH = 'data/eod-meta.json';
+const REAL_CSV_PATH = 'data/eod.csv', REAL_META_PATH = 'data/eod-meta.json', REAL_INTRA_PATH = 'data/intraday.json';
+/* 5-minute prices of the latest trading day, saved by tools/snapshot.mjs (Yahoo Finance). Returns
+   {date, step, s:{TICKER:[[ 'HH:MM', price ], ...]}} with only well-formed series, or null. */
+function realIntra(j){
+  if (!j || typeof j !== 'object' || !/^\d{4}-\d\d-\d\d$/.test(j.date || '') || !j.s || typeof j.s !== 'object') return null;
+  const s = {};
+  Object.entries(j.s).forEach(([tk, arr]) => {
+    if (!Array.isArray(arr)) return;
+    const pts = arr.filter(p => Array.isArray(p) && /^\d\d:\d\d$/.test(p[0]) && typeof p[1] === 'number' && p[1] > 0);
+    if (pts.length >= 2) s[tk] = pts;
+  });
+  return Object.keys(s).length ? {date:j.date, step:+j.step || 5, source:String(j.source || 'Yahoo Finance'), s} : null;
+}
 const THAI_MONTHS = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
 const SNAPSHOT = {
   asof:LIVE.asof, bondAsof:LIVE.bondAsof, usAsof:LIVE.usAsof,
@@ -113,7 +125,7 @@ function restoreSnapshot(note, mode, noteV){
   LIVE.bonds = JSON.parse(JSON.stringify(SNAPSHOT.bonds));
   LIVE.us = JSON.parse(JSON.stringify(SNAPSHOT.us));
   LIVE.usIdx = JSON.parse(JSON.stringify(SNAPSHOT.usIdx));
-  delete LIVE.hist;
+  delete LIVE.hist; delete LIVE.intra; delete LIVE.histAsof;
   resetSwingChecks();
   syncDemoSimPrices();
   state.mdata = {mode:mode || 'demo', status:note ? 'fallback' : 'ok', note:note || 'dt.noteDemo', noteV, rejected:state.mdata.rejected || [], at:Date.now()};
@@ -131,7 +143,7 @@ function applyLocalCsv(text, mode = 'local'){
   const lines = text.trim().split(/\r?\n/);
   if (lines.length < 2) throw new Error('ไฟล์ CSV ว่าง');
   const head = lines[0].split(',').map(s => s.trim()), col = k => head.indexOf(k);
-  const iDate = col('date'), iSym = col('symbol'), iPrior = col('prior'), iHi = col('high'), iLo = col('low'),
+  const iDate = col('date'), iSym = col('symbol'), iPrior = col('prior'), iOpen = col('open'), iHi = col('high'), iLo = col('low'),
         iClose = col('close'), iVol = col('totalVolume'), iVal = col('totalValue'), iPe = col('pe'), iDy = col('dividendYield');
   if ([iDate, iSym, iPrior, iHi, iLo, iClose, iVol, iVal].some(i => i < 0)) throw new Error('คอลัมน์ในไฟล์ CSV ไม่ครบ');
 
@@ -146,7 +158,7 @@ function applyLocalCsv(text, mode = 'local'){
     if (!d || !sym) continue;
     if (d > latestDate) latestDate = d;
     (bySym[sym] = bySym[sym] || []).push({
-      d, prior:parseFloat(c[iPrior]), hi:parseFloat(c[iHi]), lo:parseFloat(c[iLo]),
+      d, prior:parseFloat(c[iPrior]), op:iOpen >= 0 ? parseFloat(c[iOpen]) : NaN, hi:parseFloat(c[iHi]), lo:parseFloat(c[iLo]),
       close:parseFloat(c[iClose]), val:parseFloat(c[iVal]) || 0,
       pe:iPe >= 0 && c[iPe] !== '' ? parseFloat(c[iPe]) : null,
       dy:iDy >= 0 && c[iDy] !== '' ? parseFloat(c[iDy]) : null
@@ -219,9 +231,14 @@ function applyLocalCsv(text, mode = 'local'){
     }
   });
 
-  /* daily closes for the price chart (29-pricechart.js), stock cards only */
+  /* daily prices for the price chart (29-pricechart.js: v = close; o/h/l for candles) and for orders at a set price
+     (js/44-orders.js), stock cards only. A missing open, high or low falls back to the close. */
   LIVE.hist = {};
-  Object.values(IPOS).forEach(s => { const arr = bySym[s.ticker]; if (arr && arr.length) LIVE.hist[s.ticker] = arr.filter(x => x.close > 0).map(x => ({d:x.d, v:x.close})); });
+  const okOr = (x, c) => x > 0 ? x : c;
+  Object.values(IPOS).forEach(s => { const arr = bySym[s.ticker]; if (arr && arr.length) LIVE.hist[s.ticker] = arr.filter(x => x.close > 0).sort((a, b) => a.d < b.d ? -1 : a.d > b.d ? 1 : 0)
+    .map(x => { const o = okOr(x.op, x.close), h = Math.max(okOr(x.hi, x.close), o, x.close), l = Math.min(okOr(x.lo, x.close), o, x.close); return {d:x.d, v:x.close, o, h, l}; }); });
+  LIVE.histAsof = latestDate;
+  if (typeof ordSettleNow === 'function') ordSettleNow();
   LIVE.asof = asof;
   syncDemoSimPrices();
   state.mdata = {mode, status:'ok', note:mode === 'real' ? 'dt.noteReal' : 'dt.noteLocal', noteV:{n:updated, asof}, rejected:[], at:Date.now()};
@@ -260,6 +277,9 @@ async function loadReal(){
   if (!c.ok) throw new Error('no real snapshot');
   applyLocalCsv(await c.text(), 'real');
   if (m.ok){ try { applyRealMeta(await m.json()); } catch(e){ /* indexes and US stay demo, still labeled */ } }
+  /* intraday is extra: shown only when it is for the same day as the closing prices */
+  try { const r = await fetch(REAL_INTRA_PATH, {cache:'no-store'}); const x = r.ok ? realIntra(await r.json()) : null; LIVE.intra = x && x.date === LIVE.histAsof ? x : null; }
+  catch(e){ LIVE.intra = null; }
 }
 
 async function refreshMarket(){
