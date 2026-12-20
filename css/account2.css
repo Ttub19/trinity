@@ -38,3 +38,7 @@
 .acsrc[open] > summary .chev{transform:rotate(90deg)}
 .acsrc > :not(summary){padding:0 14px 14px}
 .acdanger .mrow b{color:var(--crit)}
+/* icon-only money buttons (topup, withdraw, list) */
+.acmoney .wbtns.wicons{display:flex;gap:12px;margin-top:14px}
+.acmoney .wbtns.wicons button{width:52px;height:52px;min-height:52px;padding:0;border-radius:50%;flex:none}
+.acmoney .wbtns.wicons svg{width:22px;height:22px;display:block}
