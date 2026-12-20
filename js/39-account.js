@@ -56,7 +56,7 @@ function acctMainHTML(){
     <section class="acmoney" aria-label="${t('pf.gMoney')}">
       <div class="acm-row"><button type="button" data-goport="all"><small>${t('ac2.total')}</small><b class="num">฿${nf(total)}</b><span>${t('ac2.nAssets', {n:nAssets})}</span></button>
         <div><small>${t('pf.cash')}</small><b class="num">฿${nf(w.bal)}</b></div></div>
-      <div class="wbtns"><button type="button" class="btn" data-pfgo="topup">${IC.plus}${t('pf.topup')}</button><button type="button" class="ghost" data-pfgo="withdraw">${IC.out}${t('pf.withdraw')}</button><button type="button" class="ghost" data-gotx>${IC.clock}${t('pf.tx')}</button></div></section>
+      ${wIconBtns()}</section>
 
     <div class="mgroup"><h3>${t('ac2.gSafe')}</h3>
       ${mrow('target', t('ac2.risk'), lv ? t('al.lv' + lv) : t('ac2.riskNone'), lv ? `<span class="chip">${t('ac2.riskLv', {n:lv})}</span>` : '', 'data-goalloc')}
