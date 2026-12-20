@@ -38,3 +38,4 @@
 .fd-ret,.fd-fee{text-align:right;font-size:14px;font-weight:600}
 .fd-ret.up{color:var(--good)} .fd-ret.down{color:var(--crit)}
 .fd-fee{color:var(--ink-2);font-weight:500}
+.fgoals{cursor:grab}.fgoals.dragging{cursor:grabbing;scroll-snap-type:none}.fgoals.dragging .fgoal{pointer-events:none}
