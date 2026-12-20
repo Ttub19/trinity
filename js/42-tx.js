@@ -118,7 +118,7 @@ function txRowHTML(x, i){
     const code = x.t === 'stock' && IPOS[x.id] ? IPOS[x.id].ticker : x.t === 'fund' && FUNDS[x.id] ? FUNDS[x.id].code : x.t === 'gold' ? t('tx2.goldBar') : esc(x.m || '');
     const brand = x.t === 'stock' && IPOS[x.id] ? IPOS[x.id].brand.split(' · ')[0] : x.t === 'fund' ? t('pt.k.fund') : x.t === 'gold' ? t('pt.k.gold') : '';
     head = `<span class="tx3k k-${k}">${t('tx2.k.' + k)}</span> <b>${esc(code)}</b> <span class="muted">${esc(brand)}</span>`;
-    sub = x.t === 'fund' ? t('tx2.navWait') : x.q > 0 && px ? t('tx2.lineBuy', {q:fmtQ(x.q), u:unitOf(x.t, x.unitLabel), px:nf(px)}) : '';
+    sub = x.t === 'fund' && !(x.q > 0 && x.px) ? t('tx2.navWait') : x.t === 'fund' ? t('fn.txLine', {u:nf(x.q, 4), nav:nf(x.px, 4)}) : x.q > 0 && px ? t('tx2.lineBuy', {q:fmtQ(x.q), u:unitOf(x.t, x.unitLabel), px:nf(px)}) : '';
     const why = txWhyFor(x);
     if (k === 'sell'){
       right2 = `<small class="${pos ? 'up' : neg ? 'down' : 'muted'}">${t('tx2.gainPct', {g:(pos ? '+' : '') + nf(x.gain || 0), p:(pos ? '+' : '') + txGainPct(x).toFixed(1)})}</small>`;

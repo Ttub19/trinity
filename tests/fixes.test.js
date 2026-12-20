@@ -25,7 +25,7 @@ const s = load(['js/31-i18n.js', 'js/i18n-ux.js', 'js/27-secfund-snap.js', 'js/2
 (async () => {
   await s.secFundLoad('k-set50');
   const S = vm.runInContext('SECF', s);
-  check('backup copy used when the Worker is down', S['k-set50'] && S['k-set50'].snap === '2026-12-10' && S['k-set50'].risk > 0);
+  check('backup copy used when the Worker is down', S['k-set50'] && S['k-set50'].snap === vm.runInContext('SECF_SNAP_AT', s) && /^\d{4}-\d{2}-\d{2}$/.test(S['k-set50'].snap) && S['k-set50'].risk > 0);
   check('card says it is the saved copy', /ข้อมูลสำรอง/.test(s.secFundBody('k-set50')));
   done();
 })();

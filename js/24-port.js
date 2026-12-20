@@ -56,14 +56,17 @@ const addDays = (iso, n) => new Date(Date.parse(iso) + n * 864e5).toISOString().
 
 /* one place that moves money and units: wallet out, holding in, history row, optional reason */
 /* unit word by type (old saved rows keep their own unitLabel for other types) */
-const unitOf = (kind, unitLabel) => kind === 'stock' ? t('pt.unitShare') : kind === 'gold' ? t('pt.unitGold') : (unitLabel || '');
+const unitOf = (kind, unitLabel) => kind === 'stock' ? t('pt.unitShare') : kind === 'gold' ? t('pt.unitGold') : kind === 'fund' ? t('fn.unit') : (unitLabel || '');
 function recordBuy({t:kind, id, name, q, amt, cost, why, unitLabel}){
   const w = walletState(), p = port(), d = todayISO();
+  /* funds: units at the latest real NAV (js/43-fundnav.js); without a NAV the buy keeps only the amount */
+  const fn = kind === 'fund' && typeof fundNav === 'function' ? fundNav(id) : null;
+  if (fn) q = fundUnits(amt, fn.nav);
   w.bal = Math.round((w.bal - amt) * 100) / 100;
-  w.tx.unshift({d, k:'out', a:amt, t:kind, id, q, ...(q > 0 && kind !== 'fund' ? {px:Math.round(amt / q * 1e4) / 1e4} : {}), m:t('pt.txBuy', {kind:t('pt.k.' + (kind === 'stock' || kind === 'fund' ? kind : 'gold')), name, qty:q ? ' ' + q + ' ' + unitOf(kind, unitLabel) : ''})});
+  w.tx.unshift({d, k:'out', a:amt, t:kind, id, q, ...(q > 0 ? {px:fn ? fn.nav : Math.round(amt / q * 1e4) / 1e4} : {}), ...(fn ? {navDate:fn.date} : {}), m:t('pt.txBuy', {kind:t('pt.k.' + (kind === 'stock' || kind === 'fund' ? kind : 'gold')), name, qty:q ? ' ' + q + ' ' + unitOf(kind, unitLabel) : ''})});
   w.tx = w.tx.slice(0, 80); saveWallet();
   if (kind === 'stock'){ const h = p.stocks[id] || {q:0, cost:0}; h.q += q; h.cost += amt; p.stocks[id] = h; }
-  if (kind === 'fund'){ const h = p.funds[id] || {amt:0}; h.amt += amt; p.funds[id] = h; }
+  if (kind === 'fund'){ const h = p.funds[id] || {amt:0}; h.amt += amt; if (fn && q > 0){ h.u = Math.round(((h.u || 0) + q) * 1e4) / 1e4; h.ua = (h.ua || 0) + amt; } p.funds[id] = h; }
   if (kind === 'gold'){ p.gold.w += q; p.gold.cost += amt; }
   savePort();
   if (why && why.trim()){ journal().unshift({d, t:kind, id, name, q, unitLabel, amt, why:why.trim().slice(0, 200), ans:null}); saveJournal(); }
@@ -88,7 +91,8 @@ const ptName = k => t('pt.tab.' + k);
 function portTotals(){
   const p = port(), g = LIVE.gold;
   const st = Object.entries(p.stocks).reduce((a, [id, h]) => ({v:a.v + h.q * pxOf(id), c:a.c + h.cost, n:a.n + 1}), {v:0, c:0, n:0});
-  const fd = Object.values(p.funds).reduce((a, h) => ({v:a.v + h.amt, c:a.c + h.amt, n:a.n + 1}), {v:0, c:0, n:0});
+  const fv = (id, h) => typeof fundValue === 'function' ? fundValue(h, (fundNav(id) || {}).nav) : h.amt;
+  const fd = Object.entries(p.funds).reduce((a, [id, h]) => ({v:a.v + fv(id, h), c:a.c + h.amt, n:a.n + 1}), {v:0, c:0, n:0});
   const gd = {v:p.gold.w * g.barBuy, c:p.gold.cost, n:p.gold.w > 0 ? 1 : 0};
   return {st, fd, gd, inv:st.v + fd.v + gd.v, cash:walletState().bal};
 }
@@ -115,7 +119,7 @@ function portScreen(){
   const head = state.back ? pageTop(t('pt.myAssets'), t('pt.sim')) : `<div class="ashead"><h1>${t('pt.myAssets')}</h1>${eye}<span class="chip sim">${t('pt.simMoney')}</span></div>`;
   const chips = `<div class="aschips" role="tablist" aria-label="${t('pt.assetTypes')}">${PT.map(k => `<button role="tab" type="button" class="k-${k}" data-pt="${k}" aria-selected="${pt === k}">${pt !== 'all' && k === 'all' ? '← ' : ''}${ptName(k)}</button>`).join('')}</div>`;
   const all = asHoldings(), sortBtn = `<button type="button" class="aspill" data-assort>${t(sortBy === 'pl' ? 'asp.sortP' : 'asp.sortV')} ⇅</button>`;
-  const note = `<p class="disclaimer" style="padding:0 20px">${typeof isMockData === 'function' && !isMockData() ? t('pt.allNoteLive', {d:LIVE.asof}) : t('pt.allNoteMock')} ${t('pt.allNoteFund')}</p>`;
+  const note = `<p class="disclaimer" style="padding:0 20px">${typeof isMockData === 'function' && !isMockData() ? t(state.mdata && state.mdata.mode === 'real' ? 'pt.allNoteReal' : 'pt.allNoteLive', {d:LIVE.asof, g:typeof goldNote === 'function' ? goldNote() : ''}) : t('pt.allNoteMock')} ${t('pt.allNoteFund')}</p>`;
   if (pt === 'all'){
     const T = asTotals(all);
     return head + chips + asSumHTML('all', all, T) + asNextHTML()
@@ -179,6 +183,7 @@ function fundBuyScreen(f){
       <div class="card"><label for="famt"><b>${t('pt.amtBaht')}</b></label>
         <div class="amtinput"><span>฿</span><input id="famt" type="number" inputmode="numeric" min="${min}" step="1" value="${amt}" ${closed ? 'disabled' : ''}></div>
         <div class="quick">${quick.map(x => `<button type="button" data-famt="${x}" ${closed ? 'disabled' : ''}>${x.toLocaleString('en-US')}</button>`).join('')}</div>
+        ${typeof fundNavLine === 'function' ? `<p class="hintline" id="fnavline">${fundNavLine(f.id, amt)}</p>` : ''}
         <p class="hintline" id="famthint">${f.min ? t('pt.fMin', {n:f.min.toLocaleString('en-US')}) : t('pt.fMinDemo', {n:DEMO_MIN})} · ${t('pt.haveSim', {n:nf(walletState().bal)})}</p></div>
       ${closed ? '' : whyBox(' ' + f.code, 'fund')}
       <label class="ack"><input type="checkbox" id="fack" ${closed ? 'disabled' : ''}><span>${t('pt.fAck')}</span></label>
@@ -191,7 +196,8 @@ function bindFundBuy(app){
   const min = f.min || DEMO_MIN, ack = document.getElementById('fack'), btn = document.getElementById('fgo'), hint = document.getElementById('famthint');
   const paint = () => { const v = Math.round(+inp.value || 0); state.famt = v; const ok = v >= min && balanceOK(v);
     hint.textContent = v < min ? t('pt.minN', {n:min.toLocaleString('en-US')}) : !balanceOK(v) ? shortMsg(v) : t('pt.afterBuy', {n:nf(walletState().bal - v)});
-    hint.classList.toggle('bad', !ok); btn.disabled = !(ok && ack.checked); };
+    hint.classList.toggle('bad', !ok); btn.disabled = !(ok && ack.checked);
+    const nl = document.getElementById('fnavline'); if (nl && typeof fundNavLine === 'function') nl.textContent = fundNavLine(f.id, v); };
   inp.addEventListener('input', paint); ack.addEventListener('change', paint);
   app.querySelectorAll('[data-famt]').forEach(b => b.addEventListener('click', () => { inp.value = b.dataset.famt; paint(); }));
   btn.addEventListener('click', () => { const v = Math.round(+inp.value); recordBuy({t:'fund', id:f.id, name:f.code, amt:v, why:document.getElementById('why').value}); state.fdone = v; rerender(); });

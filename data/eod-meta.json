@@ -108,5 +108,19 @@
    "date": "2026-12-19"
   }
  },
- "usAsof": "2026-12-19"
+ "usAsof": "2026-12-19",
+ "gold": {
+  "barBuy": 59200,
+  "barSell": 59400,
+  "ornTax": 58017.32,
+  "ornSell": 60200,
+  "barChgLast": 0,
+  "barChgDay": 0,
+  "date": "2026-12-20",
+  "time": "09:31",
+  "no": 1,
+  "source": "สมาคมค้าทองคำ",
+  "url": "https://www.goldtraders.or.th/",
+  "fetchedAt": "2026-12-20T07:17:06.287Z"
+ }
 }

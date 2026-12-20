@@ -16,7 +16,8 @@ function asHoldings(){
   });
   Object.entries(p.funds || {}).forEach(([id, h]) => {
     const f = FUNDS[id]; if (!f || !h.amt) return;
-    rows.push({k:'fund', id, name:f.code, tk:'', risk:f.risk || null, tax:f.tax || '', v:h.amt, c:null, day:null, why:''});
+    const n = typeof fundNav === 'function' ? fundNav(id) : null, priced = !!(n && h.u > 0);
+    rows.push({k:'fund', id, name:f.code, tk:'', risk:f.risk || null, tax:f.tax || '', v:priced ? fundValue(h, n.nav) : h.amt, c:priced ? h.amt : null, u:h.u || 0, navDate:priced ? n.date : '', day:null, why:''});
   });
   if (p.gold && p.gold.w > 0) rows.push({k:'gold', id:'gold', name:'', tk:'', q:p.gold.w, v:p.gold.w * (g.barBuy || 0), c:p.gold.cost, day:null, why:why('gold', 'gold')});
   rows.push({k:'cash', id:'cash', name:'', tk:'', v:walletState().bal, c:null, day:null, why:''});
@@ -97,7 +98,9 @@ function asSumHTML(kind, rows, T){
   const lines = kind === 'cash'
     ? `<div class="askv"><span>${t('asp.cashIn')}</span><b class="num">${asMoney(walletState().tx.filter(x => x.k === 'in').reduce((s, x) => s + x.a, 0))}</b></div>`
     : kind === 'fund'
-      ? `<div class="askv"><span>${t('asp.pl')}</span><span class="chg flat">${t('asp.noNav')}</span></div>`
+      ? (() => { /* funds with units are valued at the SEC NAV; money put in before that has no gain to show */
+          const pr = rows.filter(r => r.k === 'fund' && r.c != null), c = pr.reduce((s, r) => s + r.c, 0), pl = pr.reduce((s, r) => s + r.v - r.c, 0);
+          return `<div class="askv"><span>${t('asp.pl')}</span>${pr.length ? asChg(c ? pl / c * 100 : 0, pl) : `<span class="chg flat">${t('asp.noNav')}</span>`}</div>`; })()
       : `${kind === 'gold' ? '' : `<div class="askv"><span>${t('asp.day')} <small>${t('asp.dayOnly')}</small></span>${asChg(T.dayPct, T.day)}</div>`}
          <div class="askv"><span>${t('asp.pl')}</span>${asChg(T.plPct, T.pl)}</div>`;
   return `<div class="assum k-${kind}">${kind === 'all' ? `<div class="assum-top">${asDonut(T.mix)}<div class="assum-n">${top}${cost}</div></div>` : `<div class="assum-n">${top}${cost}</div>`}
@@ -117,10 +120,10 @@ function asRowHTML(r, T, mode){
   const sub = [];
   if (mode === 'all') sub.push('◔ ' + pct);
   if (r.k === 'stock') sub.push(mode === 'all' ? (r.why ? t('asp.why', {w:esc(r.why)}) : '') : t('asp.shares', {q:fmtQ(r.q), a:asMoney(r.c / r.q)}));
-  if (r.k === 'fund') sub.push(t('pt.riskN', {n:r.risk || '–'}) + (r.tax ? ' · ' + (r.tax === 'rmf' ? 'RMF' : 'ThaiESG') : ''));
+  if (r.k === 'fund') sub.push((mode === 'tab' && r.u > 0 ? t('fn.units', {u:nf(r.u, 4)}) + ' · ' : '') + t('pt.riskN', {n:r.risk || '–'}) + (r.tax ? ' · ' + (r.tax === 'rmf' ? 'RMF' : 'ThaiESG') : ''));
   if (r.k === 'gold') sub.push(nf(r.q, 4) + ' ' + t('pt.unitGold'));
   if (r.k === 'cash') sub.push(t('pt.readyToBuy'));
-  const right = r.k === 'cash' ? '' : r.k === 'fund' ? `<small class="muted">${t('asp.byIn')}</small>` : asChg(r.c && Math.abs(r.v - r.c) >= 0.005 ? (r.v - r.c) / r.c * 100 : null, mode === 'tab' ? r.v - r.c : undefined);
+  const right = r.k === 'cash' ? '' : r.k === 'fund' && r.c == null ? `<small class="muted">${t('asp.byIn')}</small>` : asChg(r.c && Math.abs(r.v - r.c) >= 0.005 ? (r.v - r.c) / r.c * 100 : null, mode === 'tab' ? r.v - r.c : undefined);
   const body = `<span class="asic k-${r.k}" aria-hidden="true">${ic}</span>
     <span class="asid"><b>${name}${r.k === 'stock' ? ` <small>${esc(r.tk)}</small>` : ''}</b><em>${sub.filter(Boolean).join(' · ')}</em></span>
     <span class="asv"><b class="num">${asMoney(r.v)}</b>${right}</span>`;
