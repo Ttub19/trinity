@@ -86,5 +86,45 @@
   "page": "https://commons.wikimedia.org/wiki/File:Kasikornbank_Logo.svg",
   "edit": "cropped to the emblem"
  },
- "_note": "Logos are trademarks of their owners, shown only to identify the company or fund manager. Downloaded by tools/logos.mjs from Wikimedia Commons (128 px PNG renders)."
+ "_note": "Logos are trademarks of their owners, shown only to identify the company or fund manager. Downloaded by tools/logos.mjs from Wikimedia Commons (128 px PNG renders).",
+ "amc-ktb": {
+  "company": "Krungthai Bank (Krungthai Asset Management)",
+  "via": "team-supplied image, 2026-12-20",
+  "edit": "cut to a round tile: the mark centred on its own background; words beside or under the mark removed for BCAP, ONE and DAOL"
+ },
+ "s-OSP": {
+  "company": "Osotspa",
+  "via": "team-supplied image, 2026-12-20",
+  "edit": "cut to a round tile: the mark centred on its own background; words beside or under the mark removed for BCAP, ONE and DAOL"
+ },
+ "amc-lh": {
+  "company": "LH Bank / Land and Houses (LH Fund)",
+  "via": "team-supplied image, 2026-12-20",
+  "edit": "cut to a round tile: the mark centred on its own background; words beside or under the mark removed for BCAP, ONE and DAOL"
+ },
+ "amc-bcap": {
+  "company": "BCAP Asset Management",
+  "via": "team-supplied image, 2026-12-20",
+  "edit": "cut to a round tile: the mark centred on its own background; words beside or under the mark removed for BCAP, ONE and DAOL"
+ },
+ "amc-one": {
+  "company": "ONE Asset Management",
+  "via": "team-supplied image, 2026-12-20",
+  "edit": "cut to a round tile: the mark centred on its own background; words beside or under the mark removed for BCAP, ONE and DAOL"
+ },
+ "amc-dao": {
+  "company": "DAOL (DAOL Investment Management)",
+  "via": "team-supplied image, 2026-12-20",
+  "edit": "cut to a round tile: the mark centred on its own background; words beside or under the mark removed for BCAP, ONE and DAOL"
+ },
+ "s-MAJOR": {
+  "company": "Major Cineplex Group",
+  "via": "team-supplied image, 2026-12-20",
+  "edit": "cut to a round tile: the mark centred on its own background; words beside or under the mark removed for BCAP, ONE and DAOL"
+ },
+ "s-CBG": {
+  "company": "Carabao Group",
+  "via": "team-supplied image, 2026-12-20",
+  "edit": "cut to a round tile: the mark centred on its own background; words beside or under the mark removed for BCAP, ONE and DAOL"
+ }
 }

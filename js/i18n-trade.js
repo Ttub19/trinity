@@ -78,7 +78,7 @@ Object.assign(I18N.th, {
   'demo.row':'โหลดพอร์ตตัวอย่าง', 'demo.rowSub':'หุ้น 2 ตัว กองทุน 1 กอง และทอง ด้วยเงินจำลอง สำหรับเดโม',
   'demo.done':'โหลดพอร์ตตัวอย่างแล้ว (เงินจำลอง)', 'demo.already':'มีพอร์ตตัวอย่างอยู่แล้ว', 'demo.noCash':'เงินจำลองไม่พอสำหรับพอร์ตตัวอย่าง',
   'demo.why':'ซื้อของที่เซเว่นทุกวัน',
-  'lg.note':'โลโก้เป็นเครื่องหมายการค้าของแต่ละบริษัท ใช้เพื่อบอกว่าเป็นบริษัทไหนเท่านั้น ไม่ได้แปลว่าบริษัทร่วมมือหรือรับรอง Trinity 2.0 ที่มาของไฟล์: Wikimedia Commons'
+  'lg.note':'โลโก้เป็นเครื่องหมายการค้าของแต่ละบริษัท ใช้เพื่อบอกว่าเป็นบริษัทไหนเท่านั้น ไม่ได้แปลว่าบริษัทร่วมมือหรือรับรอง Trinity 2.0 ที่มาของไฟล์: Wikimedia Commons และภาพที่ทีมรวบรวม'
 });
 Object.assign(I18N.en, {
   'hm.pickK':"Owly's pick today", 'hm.pickOk':'Try {b}? It passed all 6 checks', 'hm.pickWarn':'Try {b}? There are {n} things to know before you buy',
@@ -87,5 +87,5 @@ Object.assign(I18N.en, {
   'demo.row':'Load a sample portfolio', 'demo.rowSub':'2 stocks, 1 fund and gold with demo money, for demos',
   'demo.done':'Sample portfolio loaded (demo money)', 'demo.already':'The sample portfolio is already loaded', 'demo.noCash':'Not enough demo money for the sample portfolio',
   'demo.why':'I shop at 7-Eleven every day',
-  'lg.note':'Logos are trademarks of their companies, shown only to say which company a row is about. They do not mean the company works with or endorses Trinity 2.0. Files from Wikimedia Commons.'
+  'lg.note':'Logos are trademarks of their companies, shown only to say which company a row is about. They do not mean the company works with or endorses Trinity 2.0. Files from Wikimedia Commons and images collected by the team.'
 });

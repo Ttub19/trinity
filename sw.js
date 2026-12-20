@@ -17,7 +17,8 @@ const SW_EXTRA = [
   'assets/brand/apple-touch-icon.png', 'assets/brand/favicon-32.png',
   'assets/brand/trinity-mark.png', 'assets/brand/owly-mark.png',
   /* brand and fund-manager logos (js/45-logos.js) */
-  'assets/logos/s-ADVANC.png', 'assets/logos/s-COM7.png', 'assets/logos/s-CPALL.png', 'assets/logos/s-CRC.png', 'assets/logos/s-KBANK.png', 'assets/logos/s-M.png', 'assets/logos/s-MINT.png', 'assets/logos/s-OR.png', 'assets/logos/s-TRUE.png', 'assets/logos/amc-abrdn.png', 'assets/logos/amc-bbl.png', 'assets/logos/amc-kasikorn.png', 'assets/logos/amc-krungsri.png', 'assets/logos/amc-scb.png'
+  'assets/logos/s-ADVANC.png', 'assets/logos/s-COM7.png', 'assets/logos/s-CPALL.png', 'assets/logos/s-CRC.png', 'assets/logos/s-KBANK.png', 'assets/logos/s-M.png', 'assets/logos/s-MINT.png', 'assets/logos/s-OR.png', 'assets/logos/s-TRUE.png',
+  'assets/logos/s-CBG.png', 'assets/logos/s-OSP.png', 'assets/logos/s-MAJOR.png', 'assets/logos/amc-ktb.png', 'assets/logos/amc-lh.png', 'assets/logos/amc-bcap.png', 'assets/logos/amc-one.png', 'assets/logos/amc-dao.png', 'assets/logos/amc-abrdn.png', 'assets/logos/amc-bbl.png', 'assets/logos/amc-kasikorn.png', 'assets/logos/amc-krungsri.png', 'assets/logos/amc-scb.png'
 ];
 
 /* How one request is served: 'skip' (browser handles it, nothing stored), 'network' (fresh first, the

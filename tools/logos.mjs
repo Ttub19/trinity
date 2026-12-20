@@ -7,14 +7,15 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const OUT = path.resolve('assets/logos');
+/* not downloaded here: CBG, OSP, MAJOR, amc-ktb, amc-lh, amc-bcap, amc-one, amc-dao are team-supplied files (see credits.json) */
 const UA = {'User-Agent':'trinity-demo-logo-fetch/1.0 (hackathon demo)'};
 /* key: Wikidata item, a search phrase, or 'File:<Commons file>' to name the file directly. Stocks use the brand people know; funds use their manager's group. */
 const ITEMS = {
-  CPALL:'7-Eleven', ADVANC:'Advanced Info Service', CBG:'Carabao Dang', OR:'File:PTT Public Company logo.svg', KBANK:'Kasikornbank',
+  CPALL:'7-Eleven', ADVANC:'Advanced Info Service', OR:'File:PTT Public Company logo.svg', KBANK:'Kasikornbank',
   TRUE:'True Corporation', CRC:'Central Retail Corporation', MINT:'The Pizza Company', M:'MK Restaurants',
-  OSP:'M-150', COM7:'Com7', MAJOR:'Major Cineplex Group',
-  'amc-kasikorn':'Kasikornbank', 'amc-scb':'Siam Commercial Bank', 'amc-ktb':'Krung Thai Bank', 'amc-krungsri':'Bank of Ayudhya',
-  'amc-bbl':'Bangkok Bank', 'amc-lh':'LH Bank', 'amc-abrdn':'abrdn'
+  COM7:'Com7',
+  'amc-kasikorn':'Kasikornbank', 'amc-scb':'Siam Commercial Bank', 'amc-krungsri':'Bank of Ayudhya',
+  'amc-bbl':'Bangkok Bank', 'amc-abrdn':'abrdn'
 };
 const only = process.argv.slice(2);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
