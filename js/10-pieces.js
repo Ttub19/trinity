@@ -143,7 +143,8 @@ function setTheme(v){
   const r = document.documentElement; if (v === 'auto') r.removeAttribute('data-theme'); else r.setAttribute('data-theme', v);
   try { localStorage.setItem('owly.theme', v); } catch(e){}
 }
-function getTheme(){ try { return localStorage.getItem('owly.theme') || 'auto'; } catch(e){ return 'auto'; } }
+/* dark is the default look (black background, colour per asset type; css/vivid.css); auto and light stay selectable */
+function getTheme(){ try { return localStorage.getItem('owly.theme') || 'dark'; } catch(e){ return 'dark'; } }
 setTheme(getTheme());
 let toastT = 0;
 function toast(msg){

@@ -1,0 +1,71 @@
+/* Black, colourful look (picked 2026-12-20). Loaded last, after css/minimal.css.
+   Dark is the default theme (js/10-pieces.js getTheme); light stays selectable and uses the same type colours.
+   Colour per asset type, set 2: stocks electric blue, funds magenta, gold amber, cash cyan (same as AS_COL in
+   js/36-assets.js). Gain green and loss red keep their meaning and are not used for a type.
+   Patterns: a band in the open tab's colour behind the assets header, a type tag on each stock row, a filled
+   month line, today's change in a tinted pill, summary boxes as raised cards. */
+
+:root{
+  --k-stock:#3B82F6; --k-fund:#E879F9; --k-gold:#FBBF24; --k-cash:#22D3EE;
+  --acc:#2563EB; --lens:#2563EB;
+}
+:root[data-theme="dark"]{
+  --stage:#000000; --paper:#000000; --surface:#121214; --track:#1A1A1D; --lens-soft:#1A1A1D;
+  --ink:#F5F5F7; --ink-2:#E4E4E7; --muted:#9A9AA3; --line:#1E1E22; --line-2:#2A2A2F;
+  --night:#000000; --night-2:#121214; --btn:#F5F5F7; --btn-ink:#000000;
+  --good:#22C55E; --good-soft:#0E2A18; --crit:#F87171; --crit-soft:#2E1212;
+  --acc:#60A5FA; --acc-ink:#000000; --lens:#60A5FA;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --stage:#000000; --paper:#000000; --surface:#121214; --track:#1A1A1D; --lens-soft:#1A1A1D;
+    --ink:#F5F5F7; --ink-2:#E4E4E7; --muted:#9A9AA3; --line:#1E1E22; --line-2:#2A2A2F;
+    --night:#000000; --night-2:#121214; --btn:#F5F5F7; --btn-ink:#000000;
+    --good:#22C55E; --good-soft:#0E2A18; --crit:#F87171; --crit-soft:#2E1212;
+    --acc:#60A5FA; --acc-ink:#000000; --lens:#60A5FA;
+  }
+}
+.screen:not(.dark) .tabbar button[aria-current="page"]{color:var(--acc)}
+
+/* asset type colours on icons and tags */
+.asic.k-stock{background:var(--k-stock)} .asic.k-fund{background:var(--k-fund);color:#1A0420}
+.asic.k-gold{background:var(--k-gold);color:#1F1300} .asic.k-cash{background:var(--k-cash);color:#001A1F}
+.pti-stock{background:rgb(59 130 246 / .16);color:var(--k-stock)} .pti-fund{background:rgb(232 121 249 / .16);color:#C026D3}
+.pti-gold{background:rgb(251 191 36 / .18);color:#B45309}
+:root[data-theme="dark"] :is(.pti-fund){color:var(--k-fund)} :root[data-theme="dark"] .pti-gold{color:var(--k-gold)}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .pti-fund{color:var(--k-fund)} :root:not([data-theme="light"]) .pti-gold{color:var(--k-gold)} }
+
+/* assets: a band in the open tab's colour behind the title, tabs and top of the summary card.
+   Text on the band: white on blue, near-black on the light magenta, amber and cyan. */
+.ashero{height:220px;margin-bottom:-220px}
+.ashero.k-all{background:linear-gradient(180deg, rgb(59 130 246 / .30) 0, transparent 100%)}
+.ashero.k-stock{background:var(--k-stock)} .ashero.k-fund{background:var(--k-fund)}
+.ashero.k-gold{background:var(--k-gold)} .ashero.k-cash{background:var(--k-cash)}
+.ashero ~ .ashead, .ashero ~ .topbar, .ashero ~ .aschips, .ashero ~ .assum{position:relative}
+.ashero.k-stock ~ :is(.ashead, .topbar){--ink:#FFFFFF; --muted:rgb(255 255 255 / .75); color:#FFFFFF}
+.ashero:is(.k-fund, .k-gold, .k-cash) ~ :is(.ashead, .topbar){--ink:#0B0B0F; --muted:rgb(11 11 15 / .7); color:#0B0B0F}
+.screen:not(.dark) .ashero:not(.k-all) ~ .ashead h1{color:inherit}
+.ashero.k-stock ~ .aschips{--chip-ink:#FFFFFF; --chip-bg:rgb(255 255 255 / .16); --chip-line:rgb(255 255 255 / .35)}
+.ashero:is(.k-fund, .k-gold, .k-cash) ~ .aschips{--chip-ink:#0B0B0F; --chip-bg:rgb(255 255 255 / .35); --chip-line:rgb(11 11 15 / .25)}
+.screen:not(.dark) .aschips button{border:1px solid var(--chip-line, var(--line-2));background:var(--chip-bg, transparent);color:var(--chip-ink, var(--ink))}
+.screen:not(.dark) .aschips button[aria-selected="true"]{border:1.5px solid var(--chip-ink, var(--ink));background:var(--chip-bg, transparent);color:var(--chip-ink, var(--ink));font-weight:700}
+
+/* summary boxes become raised cards again (minimal.css flattened them) */
+.screen:not(.dark) :is(.assum, section.acmoney, .mki, .tx2sum div){
+  background:var(--surface);border:0;border-radius:20px;padding:14px 16px;box-shadow:0 8px 24px -16px rgb(0 0 0 / .45)}
+.screen:not(.dark) .assum{margin:10px 16px 0}
+.mki span::before{content:"";display:inline-block;width:8px;height:8px;margin-right:6px;border-radius:50%;background:var(--k-stock);vertical-align:1px}
+.mki:nth-child(3) span::before{background:var(--k-gold)}
+.mki:nth-child(n+4) span::before{background:var(--k-cash)}
+
+/* stock rows: type tag on top, filled month line, today's change in a tinted pill */
+.screen:not(.dark) .htile{grid-template-columns:40px minmax(0,1fr) 72px minmax(76px,auto);
+  grid-template-areas:"tag tag tag tag" "av top spark px" "av sgn spark px";padding:14px 0}
+.ht-tag{grid-area:tag;justify-self:start;margin-bottom:6px;padding:2px 9px;border-radius:999px;font-size:11px;font-weight:700;
+  background:rgb(59 130 246 / .16);color:var(--k-stock)}
+.ht-av{width:40px;height:40px;font-size:16px}
+.htile .ht-px > .num{font-size:16px}
+.htile .ht-px em.chg{padding:3px 8px;border-radius:8px;font-size:13px}
+.htile .ht-px em.chg.up{background:rgb(34 197 94 / .15)}
+.htile .ht-px em.chg.down{background:rgb(248 113 113 / .15)}
+.htile .ht-px em.chg:not(.up):not(.down){background:var(--track);color:var(--muted)}

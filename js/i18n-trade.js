@@ -69,3 +69,7 @@ Object.assign(I18N.en, {
   'buy.unitReal':'baht/share · latest real close (simulated buy)', 'ipo.buyReal':'Demo money · real close',
   'pt.cNoteReal':'Thai stock prices are real closes from Yahoo Finance as of {d}. P/E and dividend yield are still demo data.', 'pt.pSrcReal':'Real close from Yahoo Finance as of {d}.'
 });
+
+/* the type tag above each stock row (js/38-home.js hmTileHTML) */
+Object.assign(I18N.th, {'hm.tagTh':'หุ้นไทย'});
+Object.assign(I18N.en, {'hm.tagTh':'Thai stock'});

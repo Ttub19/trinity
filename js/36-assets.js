@@ -68,7 +68,8 @@ function asToggleHide(){ LS.set('trinity.hide.v1', !asHidden()); }
 const asMoney = (n, d = 2) => asHidden() ? '••••' : nf(n, d);
 
 /* ---------- drawing ---------- */
-const AS_COL = {cash:'#A3A39E', stock:'#4F46E5', fund:'#1A7343', gold:'#D4A017'};
+/* colour per asset type (picked 2026-12-20): stocks electric blue, funds magenta, gold amber, cash cyan; same values in css/vivid.css */
+const AS_COL = {cash:'#22D3EE', stock:'#3B82F6', fund:'#E879F9', gold:'#FBBF24'};
 const AS_KINDS = ['stock', 'fund', 'gold', 'cash'];
 /* donut of the mix; an empty portfolio draws one grey ring */
 function asDonut(mix){

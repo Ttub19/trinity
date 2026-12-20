@@ -118,7 +118,8 @@ const EYE_IC = on => on
 function portScreen(){
   const pt = state.pt || 'all', hid = asHidden(), sortBy = state.asSort === 'pl' ? 'pl' : 'value';
   const eye = `<button type="button" class="aseye" data-ashide aria-pressed="${hid}" aria-label="${t(hid ? 'asp.eyeShow' : 'asp.eyeHide')}">${EYE_IC(hid)}</button>`;
-  const head = state.back ? pageTop(t('pt.myAssets'), t('pt.sim')) : `<div class="ashead"><h1>${t('pt.myAssets')}</h1>${eye}<span class="chip sim">${t('pt.simMoney')}</span></div>`;
+  /* a band in the open tab's colour sits behind the title, the tabs and the top of the summary card (css/vivid.css) */
+  const head = `<div class="ashero k-${pt}" aria-hidden="true"></div>` + (state.back ? pageTop(t('pt.myAssets'), t('pt.sim')) : `<div class="ashead"><h1>${t('pt.myAssets')}</h1>${eye}<span class="chip sim">${t('pt.simMoney')}</span></div>`);
   const chips = `<div class="aschips" role="tablist" aria-label="${t('pt.assetTypes')}">${PT.map(k => `<button role="tab" type="button" class="k-${k}" data-pt="${k}" aria-selected="${pt === k}">${pt !== 'all' && k === 'all' ? '← ' : ''}${ptName(k)}</button>`).join('')}</div>`;
   const all = asHoldings(), sortBtn = `<button type="button" class="aspill" data-assort>${t(sortBy === 'pl' ? 'asp.sortP' : 'asp.sortV')} ⇅</button>`;
   const note = `<p class="disclaimer" style="padding:0 20px">${typeof isMockData === 'function' && !isMockData() ? t(state.mdata && state.mdata.mode === 'real' ? 'pt.allNoteReal' : 'pt.allNoteLive', {d:LIVE.asof, g:typeof goldNote === 'function' ? goldNote() : ''}) : t('pt.allNoteMock')} ${t('pt.allNoteFund')}</p>`;
