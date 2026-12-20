@@ -25,7 +25,10 @@ const extra = fetchImpl => ({fetch:fetchImpl, rerender(){}, toast(){}, URLSearch
   check('not demo data any more', c.isMockData() === false && c.isStockMock('CPALL') === false);
   check('SET index from meta, marked real', L(c).idx.SET.sim === false && L(c).idx.SET.l === meta.idx.SET.l);
   check('US stocks from meta, marked real', L(c).us.NVDA.sim === false && L(c).us.NVDA.p === meta.us.NVDA.p);
-  check('gold stays demo and labeled', L(c).gold.sim === true);
+  check('gold from the association, marked real', !meta.gold || (L(c).gold.sim === false && L(c).gold.barBuy === meta.gold.barBuy && L(c).gold.barSell === meta.gold.barSell && L(c).gold.t.includes(meta.gold.time)));
+  check('realGold refuses a broken gold record', c.realGold({barBuy:59000, barSell:58000, ornTax:58000, ornSell:60000, date:'2026-12-20'}) === null
+    && c.realGold({barBuy:59, barSell:59.2, ornTax:58, ornSell:60, date:'2026-12-20'}) === null && c.realGold(null) === null && c.realGold({barBuy:59000, barSell:59200, ornTax:58000, ornSell:60000}) === null);
+  check('realGold keeps a good record', c.realGold({barBuy:59000, barSell:59200, ornTax:58000, ornSell:60000, date:'2026-12-20', time:'09:31', no:2}).no === 2);
   check('price history for charts', L(c).hist && L(c).hist.CPALL && L(c).hist.CPALL.length > 200);
 
   /* bad meta values keep their demo numbers (and demo labels) */

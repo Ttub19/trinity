@@ -60,7 +60,7 @@ function marketScreen(){
     body = `<div class="goldcard"><div class="m">${t('mk.goldBar')}${g.sim ? ' · ' + t('mk.demoData') : ''}</div>
         <div class="gprice"><div><span>${t('mk.goldBuy')}</span><b class="num">${nf(g.barBuy)}</b></div><div><span>${t('mk.goldSell')}</span><b class="num">${nf(g.barSell)}</b></div></div>
         <div class="vc">${chgHTML(g.barChgDay / g.barSell * 100)}<span class="num ${g.barChgDay > 0 ? 'up' : g.barChgDay < 0 ? 'down' : 'flat'}">${t('mk.goldChg', {n:g.barChgDay})}</span></div>
-        <div class="m" style="margin-top:8px">${t('mk.goldNo', {n:g.no})} · ${g.t}</div></div>
+        <div class="m" style="margin-top:8px">${t('mk.goldNo', {n:g.no})} · ${g.sim ? g.t : t('pt.gta', {t:g.t})}</div></div>
       <div class="goldbuy"><button class="btn" type="button" data-buygold>${t('mk.goldSave')}</button><button class="ghostbtn" type="button" data-goport="gold">${t('mk.goldPort')}</button></div>
       <div class="slist kvlist">
         <div class="srow static"><span class="sr-id"><b>${t('mk.orn')}</b><span class="sub"><em>${t('mk.ornSell')}</em></span></span><span></span><span class="sr-px"><b class="num">${nf(g.ornSell)}</b> <small>THB</small></span><span></span></div>
@@ -101,6 +101,6 @@ function marketScreen(){
     ${mk2 ? (mt === 'rec' ? '' : mkDetailBar(mt)) : `<div class="seg fseg scroll"><div class="track" role="tablist" aria-label="${t('mk.tabsAria')}">${MKT_TABS.map(k => `<button role="tab" type="button" data-mt="${k}" aria-selected="${mt === k}">${t('mk.tab.' + k)}</button>`).join('')}</div></div>`}
     <div class="mbody">${body}</div>
     <div class="card" style="margin:16px 16px 0"><p class="small" style="margin:0 0 6px"><b>${t('mk.sources')}</b></p><ul class="fsrc">${mktSrc(mt).map(([u, n]) => `<li><a href="${u}">${esc(n)}</a></li>`).join('')}</ul></div>
-    <p class="disclaimer">${state.mdata && state.mdata.mode === 'local' ? t('mk.discLocal', {d:LIVE.asof}) : state.mdata && state.mdata.mode === 'real' ? t('mk.discReal', {d:LIVE.asof}) : t('mk.discMock')} ${t('mk.discEnd')}</p>`;
+    <p class="disclaimer">${state.mdata && state.mdata.mode === 'local' ? t('mk.discLocal', {d:LIVE.asof}) : state.mdata && state.mdata.mode === 'real' ? t('mk.discReal', {d:LIVE.asof, g:typeof goldNote === 'function' ? goldNote() : ''}) : t('mk.discMock')} ${t('mk.discEnd')}</p>`;
 }
 

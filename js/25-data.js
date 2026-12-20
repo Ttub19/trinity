@@ -25,7 +25,9 @@ const SNAPSHOT = {
 };
 /* note: an i18n key (dt.*) with noteV as its values, so it follows the language; a plain message is shown as is */
 state.mdata = {mode:'demo', status:'ok', note:'dt.noteDemo', rejected:[], at:Date.now()};
-const mdNote = m => (m && m.note) ? (t(m.note, m.noteV) || m.note) : t('dt.bDemo');
+/* where the gold price comes from, for the data notes */
+const goldNote = () => LIVE.gold && LIVE.gold.sim === false ? t('dt.goldReal', {t:LIVE.gold.t}) : t('dt.goldDemo');
+const mdNote = m => (m && m.note) ? (t(m.note, {...m.noteV, g:goldNote()}) || m.note) : t('dt.bDemo');
 /* an Error whose message is an i18n key */
 const keyErr = (k, v) => Object.assign(new Error(k), {v});
 
@@ -227,6 +229,14 @@ function applyLocalCsv(text, mode = 'local'){
 }
 
 /* indexes and US prices saved next to data/eod.csv. Each value is checked; a bad one keeps its demo number (and label). */
+/* gold price announced by the Gold Traders Association, saved by tools/snapshot.mjs; null if missing or not sane */
+function realGold(g){
+  const ok = x => typeof x === 'number' && Number.isFinite(x) && x > 10000 && x < 200000;
+  if (!g || ![g.barBuy, g.barSell, g.ornTax, g.ornSell].every(ok) || g.barSell < g.barBuy || !/^\d{4}-\d{2}-\d{2}$/.test(g.date || '')) return null;
+  const fin = x => typeof x === 'number' && Number.isFinite(x) ? x : 0;
+  return {barBuy:g.barBuy, barSell:g.barSell, ornTax:g.ornTax, ornSell:g.ornSell, barChgDay:fin(g.barChgDay), barChgLast:fin(g.barChgLast),
+    no:g.no || 1, date:g.date, t:thaiShortDate(g.date) + (/^\d\d:\d\d$/.test(g.time || '') ? ' ' + g.time : ''), sim:false};
+}
 function applyRealMeta(m){
   if (!m || m.v !== 1) return 0;
   const fin = x => typeof x === 'number' && Number.isFinite(x);
@@ -241,6 +251,8 @@ function applyRealMeta(m){
   });
   usSet(LIVE.us, m.us); usSet(LIVE.usIdx, m.usIdx);
   if (m.usAsof) LIVE.usAsof = thaiShortDate(m.usAsof);
+  const g = realGold(m.gold);
+  if (g){ Object.assign(LIVE.gold, g); n++; }
   return n;
 }
 async function loadReal(){
@@ -288,7 +300,7 @@ async function refreshMarket(){
 function srcLine(){
   const m = state.mdata;
   if (m.mode === 'local') return t('dt.slLocal', {asof:LIVE.asof});
-  if (m.mode === 'real') return t('dt.slReal', {asof:LIVE.asof});
+  if (m.mode === 'real') return t('dt.slReal', {asof:LIVE.asof, g:goldNote()});
   if (m.mode === 'trinity') return t('dt.pnApi', {asof:LIVE.asof});
   if (m.mode === 'mock') return t('dt.slMock');
   return t('dt.slDemo');
