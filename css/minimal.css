@@ -1,0 +1,49 @@
+/* Minimal look, style C "flat, no boxes" (picked 2026-12-20). Loaded last.
+   Cards lose their frame and fill and sit on the page, split by one thin line.
+   Chips lose their outline; only the picked chip keeps its ink fill.
+   Headings go back to ink; violet stays on the active bottom tab, step markers and dots (css/violet.css).
+   Form fields (inputs, selects, text areas, amount boxes) keep their borders so they still look typeable.
+   Warning and notice fills (demo money, tax hint, risk) keep their colours: they carry meaning.
+   The clips screen (.screen.dark) is left alone. */
+
+.screen:not(.dark) #app h1,
+.screen:not(.dark) #app h2{color:var(--ink)}
+#app h1{font-size:24px}
+
+/* cards: no frame, no fill, one hairline under each */
+.screen:not(.dark) :is(.card, section.hpath, details.hnotes, details.fold, .mki, .slist, .fdtab, .mgroup, section.acpath,
+  .kv, .hold, .tx3list, .assum, section.acmoney, .hcard, .mkentry, .hp-next){
+  border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;box-shadow:none;
+  padding-left:0;padding-right:0}
+.screen:not(.dark) :is(.mgroup, .slist, .fdtab, .tx3list){border-bottom:0;margin-left:16px;margin-right:16px}
+.screen:not(.dark) .card :is(.card, .kv){border-bottom:0}
+.screen:not(.dark) .card.done{border-bottom:0}
+/* small number tiles (transactions summary, fund facts): no fill */
+.screen:not(.dark) :is(.tx2sum div, .secfund .sfgrid div){background:transparent;border-radius:0;padding-left:0;padding-right:0}
+
+/* chips: text only, the picked one filled */
+.screen:not(.dark) :is(.cats button, .tx3f > button, .pcTabs button, .quick button, .aschips button, .fchip, .chipbtn){
+  border-color:transparent;background:transparent;box-shadow:none}
+.screen:not(.dark) :is(.cats button, .tx3f > button, .pcTabs button, .quick button, .aschips button, .chipbtn):is([aria-pressed="true"], [aria-selected="true"]){
+  background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.screen:not(.dark) .hmore{border:0;background:transparent;text-decoration:underline;text-underline-offset:3px}
+
+/* stocks: one row per stock (home brand list, market popular brands) */
+.hgrid{grid-template-columns:1fr;gap:0}
+.screen:not(.dark) .htile{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"top px" "sgn sim";align-items:center;column-gap:12px;row-gap:4px;
+  min-height:0;padding:12px 0;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent}
+.screen:not(.dark) .htile:hover{background:var(--track)}
+.htile .ht-top{grid-area:top;display:flex;align-items:baseline;gap:8px;padding-right:0;min-width:0}
+.htile .ht-top small{flex:none}
+.htile .ht-px{grid-area:px;justify-content:flex-end;flex-wrap:nowrap}
+.htile .sgn{grid-area:sgn}
+.htile .ht-sim{grid-area:sim;position:static;justify-self:end}
+.htile:active{transform:none}
+
+.mkbrands{grid-template-columns:1fr;gap:0}
+.screen:not(.dark) .mkbrands button{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"b chg" "s chg";align-items:center;column-gap:12px;
+  min-height:0;padding:12px 0;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent}
+.screen:not(.dark) .mkbrands button:hover{background:var(--track)}
+.mkbrands b{grid-area:b}
+.mkbrands small{grid-area:s}
+.mkbrands .chg{grid-area:chg;margin-top:0;justify-content:flex-end}
