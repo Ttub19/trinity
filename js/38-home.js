@@ -24,6 +24,17 @@ function hmPath(quiz, buys){
   return {done, next, n, pct:Math.round(done / 3 * 100)};
 }
 
+/* last month of closes as a small line, green when the month ended up, red when down; '' without history */
+function hmSpark(sym){
+  const h = (typeof LIVE !== 'undefined' && LIVE.hist && LIVE.hist[sym]) || [];
+  const v = h.slice(-22).map(x => x.v).filter(Number.isFinite);
+  if (v.length < 2) return '';
+  const lo = Math.min(...v), hi = Math.max(...v), r = hi - lo || 1, W = 56, H = 24;
+  const pts = v.map((x, i) => `${(i / (v.length - 1) * W).toFixed(1)},${(H - 2 - (x - lo) / r * (H - 4)).toFixed(1)}`).join(' ');
+  return `<svg class="ht-spark ${v[v.length - 1] >= v[0] ? 'up' : 'down'}" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
+}
+/* one stock per row (home brand list and the market's popular brands):
+   letter badge | name, ticker and category, then the check result | month line | price and change */
 function hmTileHTML(id){
   const s = IPOS[id], q = LIVE.th[s.ticker], n = foundCount(s), crit = Object.values(s.checks).includes('crit');
   const lv = n === 0 ? 'ok' : crit ? 'crit' : 'warn';
@@ -32,10 +43,11 @@ function hmTileHTML(id){
   const dir = p > 0 ? 'up' : p < 0 ? 'down' : '';
   const name = s.brand.split(' · ')[0];
   return `<button class="htile" type="button" data-open="${id}" data-cat="${s.cat}" data-find="${esc((s.brand + ' ' + s.ticker + ' ' + s.name).toLowerCase())}">
-    <span class="ht-top"><b>${esc(name)}</b><small>${s.ticker}</small></span>
+    <span class="ht-av c-${s.cat}" aria-hidden="true">${esc([...name][0] || '')}</span>
+    <span class="ht-top"><b>${esc(name)}</b><small>${s.ticker} · ${t('cat.' + s.cat)}${sim ? ` · <i class="ht-sim">${t('hm.sim')}</i>` : ''}</small></span>
+    ${hmSpark(s.ticker)}
     <span class="ht-px"><span class="num">${nf(px)}</span><em class="chg ${dir} num">${p > 0 ? '▲' : p < 0 ? '▼' : '–'} ${nf(Math.abs(p))}%</em></span>
-    <span class="sgn ${lv}">${SGN_ICON[lv]}${n ? t('sgn.know', {n}) : t('sgn.okShort')}<span class="sr-only"> ${lv === 'ok' ? t('sgn.okLong') : lv === 'crit' ? t('sgn.crit') : t('sgn.warn')}</span></span>
-    ${sim ? `<i class="ht-sim">${t('hm.sim')}</i>` : ''}</button>`;
+    <span class="sgn ${lv}">${SGN_ICON[lv]}${n ? t('sgn.know', {n}) : t('sgn.okShort')}<span class="sr-only"> ${lv === 'ok' ? t('sgn.okLong') : lv === 'crit' ? t('sgn.crit') : t('sgn.warn')}</span></span></button>`;
 }
 function hmBrandsHTML(){
   const ids = hmOrder(Object.keys(IPOS), typeof obGet === 'function' ? obGet().brands : []);

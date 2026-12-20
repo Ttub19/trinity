@@ -54,7 +54,7 @@ function mkBrandsHTML(){
   const own = (state.watchS || []).length || (typeof recentIds === 'function' && recentIds().length);
   const ps = mine.map(id => (LIVE.th[IPOS[id].ticker] || {}).p || 0), ud = mkUpDown(ps);
   return `<div class="sec-title"><h2>${t(own ? 'mk2.mine' : 'mk2.popular')}</h2><em>${t('mk2.upDown', ud)}</em></div>
-    <div class="mkbrands">${mine.map((id, i) => { const s = IPOS[id], p = ps[i]; return `<button type="button" data-open="${id}"><b>${esc(s.brand.split(' · ')[0])}</b><small>${s.ticker}</small>${chgHTML(p)}</button>`; }).join('')}</div>`;
+    <div class="hgrid mkbrands">${mine.map(hmTileHTML).join('')}</div>`;
 }
 function mkOverviewHTML(){
   const k = MK_KINDS.includes(state.mmv) ? state.mmv : 'gain';

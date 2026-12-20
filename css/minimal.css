@@ -28,22 +28,28 @@
   background:var(--ink);border-color:var(--ink);color:var(--paper)}
 .screen:not(.dark) .hmore{border:0;background:transparent;text-decoration:underline;text-underline-offset:3px}
 
-/* stocks: one row per stock (home brand list, market popular brands) */
-.hgrid{grid-template-columns:1fr;gap:0}
-.screen:not(.dark) .htile{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"top px" "sgn sim";align-items:center;column-gap:12px;row-gap:4px;
-  min-height:0;padding:12px 0;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent}
+/* stocks: one row per stock (home brand list, market popular brands; js/38-home.js hmTileHTML)
+   letter badge | name + ticker · category, then the check result | month line | price over change */
+.hgrid,.hgrid.mkbrands{grid-template-columns:1fr;gap:0;padding:0 16px}
+.screen:not(.dark) .htile{grid-template-columns:36px minmax(0,1fr) 56px minmax(64px,auto);grid-template-areas:"av top spark px" "av sgn spark px";
+  align-items:center;column-gap:12px;row-gap:3px;min-height:0;padding:12px 0;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent}
 .screen:not(.dark) .htile:hover{background:var(--track)}
-.htile .ht-top{grid-area:top;display:flex;align-items:baseline;gap:8px;padding-right:0;min-width:0}
-.htile .ht-top small{flex:none}
-.htile .ht-px{grid-area:px;justify-content:flex-end;flex-wrap:nowrap}
-.htile .sgn{grid-area:sgn}
-.htile .ht-sim{grid-area:sim;position:static;justify-self:end}
 .htile:active{transform:none}
-
-.mkbrands{grid-template-columns:1fr;gap:0}
-.screen:not(.dark) .mkbrands button{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"b chg" "s chg";align-items:center;column-gap:12px;
-  min-height:0;padding:12px 0;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent}
-.screen:not(.dark) .mkbrands button:hover{background:var(--track)}
-.mkbrands b{grid-area:b}
-.mkbrands small{grid-area:s}
-.mkbrands .chg{grid-area:chg;margin-top:0;justify-content:flex-end}
+.ht-av{grid-area:av;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;font-family:var(--display);font-size:15px;font-weight:700;background:var(--track);color:var(--ink)}
+.ht-av.c-food{background:rgb(234 88 12 / .12);color:#C2410C} .ht-av.c-shop{background:rgb(219 39 119 / .12);color:#BE185D}
+.ht-av.c-tech{background:rgb(2 132 199 / .12);color:#0369A1} .ht-av.c-life{background:rgb(5 150 105 / .12);color:#047857}
+:root[data-theme="dark"] .ht-av.c-food{color:#FDBA74} :root[data-theme="dark"] .ht-av.c-shop{color:#F9A8D4}
+:root[data-theme="dark"] .ht-av.c-tech{color:#7DD3FC} :root[data-theme="dark"] .ht-av.c-life{color:#6EE7B7}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]) .ht-av.c-food{color:#FDBA74} :root:not([data-theme="light"]) .ht-av.c-shop{color:#F9A8D4}
+  :root:not([data-theme="light"]) .ht-av.c-tech{color:#7DD3FC} :root:not([data-theme="light"]) .ht-av.c-life{color:#6EE7B7}}
+.htile .ht-top{grid-area:top;display:grid;gap:1px;padding-right:0;min-width:0}
+.htile .ht-top b{font-size:15px}
+.htile .ht-top small{font-size:12px;letter-spacing:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.htile .ht-sim{position:static;padding:0;background:none;font-style:normal;font-size:inherit;color:var(--muted)}
+.ht-spark{grid-area:spark;display:block}
+.ht-spark.up{color:var(--good)} .ht-spark.down{color:var(--crit)}
+.htile .ht-px{grid-area:px;display:grid;justify-items:end;gap:2px}
+.htile .ht-px > .num{font-size:15px}
+.htile .ht-px em{font-size:12px}
+.htile .sgn{grid-area:sgn;justify-self:start;font-size:11px}
