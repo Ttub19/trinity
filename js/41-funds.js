@@ -82,13 +82,16 @@ function fdRowHTML(id, x, mine){
 function fdGoalCards(goal){
   const left = fdDaysLeft(todayISO());
   const n = g => fdIds(g).filter(fdOpen).length;
-  const card = (g, sub) => `<button type="button" class="fgoal g-${g}" data-fv="${g}" aria-pressed="${goal === g}"><b>${t('fd2.goal.' + g)}</b><small>${sub}</small></button>`;
-  return `<div class="fgoals" role="group" aria-label="${t('fd2.goalsAria')}">
-    ${card('brand', fdMine().length ? t('fd2.goalSub.brandMine', {n:fdMine().length}) : t('fd2.goalSub.brand'))}
-    ${card('tax', left ? t('fd2.daysLeft', {n:left}) : t('fd2.goalSub.tax'))}
-    ${card('easy', t('fd2.nOpen', {n:n('easy')}))}
-    ${card('term', t('fd2.goalSub.term'))}
-    ${card('all', t('fd2.nAll', {n:Object.keys(FUNDS).length}))}</div>`;
+  /* small chips that wrap onto a second line (nothing hidden off-screen, so no sideways scrolling with a mouse);
+     the picked goal's one-line note shows under them */
+  const subs = {
+    brand:fdMine().length ? t('fd2.goalSub.brandMine', {n:fdMine().length}) : t('fd2.goalSub.brand'),
+    tax:left ? t('fd2.daysLeft', {n:left}) : t('fd2.goalSub.tax'),
+    easy:t('fd2.nOpen', {n:n('easy')}), term:t('fd2.goalSub.term'), all:t('fd2.nAll', {n:Object.keys(FUNDS).length})
+  };
+  const chip = g => `<button type="button" class="fgoal g-${g}" data-fv="${g}" aria-pressed="${goal === g}">${t('fd2.goal.' + g)}${g === 'tax' && left ? '<i class="fgdot" aria-hidden="true"></i>' : ''}</button>`;
+  return `<div class="fgoals" role="group" aria-label="${t('fd2.goalsAria')}">${['brand', 'tax', 'easy', 'term', 'all'].map(chip).join('')}</div>
+    <p class="fgsub ${goal === 'tax' && left ? 'due' : ''}" aria-live="polite">${subs[goal] || ''}</p>`;
 }
 function fdBodyHTML(){
   const goal = fdGoalOf(state.fv), by = ['risk', 'ret', 'fee'].includes(state.fsort) ? state.fsort : 'risk';
