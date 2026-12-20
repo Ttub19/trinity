@@ -52,4 +52,10 @@ check('filter stock in December', c.txFilter(tx, {asset:'stock', month:'2026-12'
 check('unit price from old rows: amount / units', fn('txUnitPx')(tx[2]) === 50.5);
 check('stored unit price wins', fn('txUnitPx')(tx[1]) === 55);
 check('fund rows have no unit price', fn('txUnitPx')(tx[5]) === null);
+check('gain percent of cost: 45 on 505 = 8.9%', fn('txGainPct')({a:550, gain:45}) === 8.9);
+check('loss percent', fn('txGainPct')({a:500, gain:-1}) === -0.2);
+const h = [{k:'sell', still:null}, {k:'out'}];
+check('answer a sell later', c.txSetStill(h, 0, 'no') && h[0].still === 'no');
+check('buys cannot take an answer', !c.txSetStill(h, 1, 'yes') && h[1].still === undefined);
+check('only yes or no', !c.txSetStill(h, 0, 'maybe') && h[0].still === 'no');
 done();

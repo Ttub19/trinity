@@ -3,20 +3,8 @@
 .tx2sum div{display:grid;gap:2px;padding:12px;border-radius:14px;background:var(--track)}
 .tx2sum span{font-size:12px;color:var(--muted)}
 .tx2sum b{font-family:var(--display);font-size:16px}
-.tx2sum .up,.tx2amt.up,.tx2id .up,.tx2gain.up{color:var(--good)}
-.tx2sum .down,.tx2id .down,.tx2gain.down{color:var(--crit)}
-.tx2cash{margin:8px 20px 10px;font-size:13px;color:var(--muted)}
-.tx2list{margin:0 16px;border:1px solid var(--line);border-radius:18px;background:var(--surface);overflow:hidden}
-.tx2row{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;min-height:64px;padding:10px 14px;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
-.tx2list > .tx2row:first-child{border-top:0}
-.tx2row.static{cursor:default}
-.tx2row .txi.k-sell{background:var(--good-soft);color:var(--good)}
-.tx2row .txi.k-money{font-size:18px}
-.tx2id{display:grid;gap:2px;min-width:0}
-.tx2id b{font-size:14px;font-weight:600;line-height:1.35}
-.tx2id em{font-style:normal;font-size:13px;color:var(--ink-2)}
-.tx2why{font-size:12px;color:var(--muted);line-height:1.4}
-.tx2amt{font-family:var(--display);font-size:15px;font-weight:600;white-space:nowrap}
+.tx2sum .up,.tx2gain.up{color:var(--good)}
+.tx2sum .down,.tx2gain.down{color:var(--crit)}
 
 .assell{display:flex;align-items:center;gap:8px}
 .assell > .asrow{flex:1 1 auto;min-width:0}
@@ -27,3 +15,32 @@
 #sellout{display:grid;gap:4px;margin-top:10px}
 #sellout .up{color:var(--good)} #sellout .down{color:var(--crit)}
 .tx2gain{font-weight:600}
+
+/* compact layout from the picked mockup */
+.tx3auto{flex:none;height:30px;padding:0 12px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink);font:inherit;font-size:12px;font-weight:600;white-space:nowrap;cursor:pointer}
+.tx3f{display:flex;gap:6px;align-items:center;padding:0 16px;margin-top:10px;overflow-x:auto;scrollbar-width:none}
+.tx3f + .tx3f{margin-top:8px}
+.tx3f > button{flex:none;height:30px;padding:0 12px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink);font:inherit;font-size:13px;cursor:pointer}
+.tx3f > button[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink);font-weight:600}
+.tx3m{margin-left:auto;flex:none}
+.tx3m select{height:30px;padding:0 26px 0 12px;border:1px solid var(--line);border-radius:999px;background:var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12'%3E%3Cpath d='M2.5 4.5L6 8l3.5-3.5' fill='none' stroke='%23888' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 9px center;color:var(--ink);font:inherit;font-size:13px;appearance:none;-webkit-appearance:none;cursor:pointer}
+.tx3list{margin:0 16px;border:1px solid var(--line);border-radius:18px;background:var(--surface);overflow:hidden}
+.tx3row{border-top:1px solid var(--line);padding:0 14px}
+.tx3list > .tx3row:first-child{border-top:0}
+.tx3main{display:flex;gap:10px;justify-content:space-between;align-items:flex-start;width:100%;padding:12px 0;border:0;background:none;color:var(--ink);font:inherit;text-align:left}
+button.tx3main{cursor:pointer}
+.tx3l,.tx3r{display:grid;gap:3px;min-width:0}
+.tx3r{text-align:right;justify-items:end;max-width:52%}
+.tx3h{font-size:14px;line-height:1.35}
+.tx3h b{font-weight:700}
+.tx3l small,.tx3r small{font-size:12px}
+.tx3r b{font-family:var(--display);font-size:15px;font-weight:600;white-space:nowrap}
+.tx3r .up,.tx3r b.up{color:var(--good)} .tx3r .down{color:var(--crit)}
+.tx3why{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tx3k{font-weight:700}
+.tx3k.k-buy{color:var(--good)} .tx3k.k-sell{color:var(--crit)}
+.tx3box{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;width:100%;margin:0 0 12px;padding:9px 12px;border:0;border-radius:10px;background:var(--track);color:var(--ink);font:inherit;font-size:13px;text-align:left}
+.tx3box.ask{cursor:pointer}
+.tx3box em{font-style:normal;color:var(--ink-2)}
+.tx3ans{display:flex;gap:6px}
+.tx3ans button{height:30px;padding:0 12px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink);font:inherit;font-size:13px;cursor:pointer}
