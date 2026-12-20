@@ -59,3 +59,29 @@
 .htile .ht-px > .num{font-size:15px}
 .htile .ht-px em{font-size:12px}
 .htile .sgn{grid-area:sgn;justify-self:start;font-size:11px}
+
+/* Round 2 (2026-12-20): fewer filled shapes on the detail pages.
+   Tags and labels become plain small text; secondary buttons become outlines or text; the order-type
+   toggle becomes underlined text like the other tabs. Main actions (buy, confirm) keep their filled button. */
+:root{--note-ink:#B45309}
+:root[data-theme="dark"]{--note-ink:#FBBF24}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){--note-ink:#FBBF24} }
+.screen:not(.dark) .chip{background:transparent !important;border:0 !important;padding:0 !important;color:var(--muted);font-weight:600}
+.screen:not(.dark) .chip.c-good{color:var(--good)}
+.screen:not(.dark) .chip.sim{color:var(--note-ink)}
+.screen:not(.dark) .pgband .chip.sim{color:#FFFFFF;opacity:.85}
+.screen:not(.dark) .qa3 li b{background:transparent;padding:0;border-radius:0;text-align:left}
+.screen:not(.dark) .qa3 .qa-what b{color:var(--ink)}
+.screen:not(.dark) .ghostbtn{background:transparent;box-shadow:inset 0 0 0 1px var(--line-2)}
+.screen:not(.dark) .ghostbtn:hover{background:var(--track)}
+.screen:not(.dark) .pcMode{border:0;border-bottom:1px solid var(--line);border-radius:0;padding:0;background:transparent}
+.screen:not(.dark) .pcMode button{flex:1;border-radius:0;color:var(--muted)}
+.screen:not(.dark) .pcMode button[aria-pressed="true"]{background:transparent;color:var(--ink);font-weight:700;box-shadow:inset 0 -2px 0 var(--ink)}
+.screen:not(.dark) .astools{gap:18px}
+.screen:not(.dark) .astools button{padding:0;min-height:36px;border:0;background:transparent;color:var(--muted);font-weight:600}
+.screen:not(.dark) .astools button:hover{color:var(--ink)}
+.screen:not(.dark) .aspill:not(.icobtn){padding:0;border:0;color:var(--muted)}
+.screen:not(.dark) .asnext{background:var(--surface) !important;color:var(--ink)}
+.screen:not(.dark) .asnext b{color:var(--note-ink)}
+/* cards that sit straight on the page (fund page) lost their side space when they were flattened */
+.screen:not(.dark) #app > .card{margin-left:16px;margin-right:16px}
