@@ -73,7 +73,7 @@ function fdRowHTML(id, x, mine){
   const holds = x.holds ? t('fd2.holds.' + x.holds.k, {p:x.holds.pct}) : f.index && INDEXES[f.index] ? dl(INDEXES[f.index].plain) : esc(f.tag || f.kind || '');
   const hits = mine && f.index && INDEXES[f.index] ? INDEXES[f.index].stocks.filter(s => mine.includes(s)) : [];
   return `<button type="button" class="fdrow" data-fund="${id}">
-    <span class="fd-id"><b>${f.code}</b>${f.tax ? `<i class="fd-tag">${f.tax === 'rmf' ? 'RMF' : 'ThaiESG'}</i>` : ''}${st && st.s !== 'closed' ? `<i class="fd-tag soon">${fundShort(f)}</i>` : st ? `<i class="fd-tag off">${t('pz.fClosed')}</i>` : ''}
+    ${typeof fundLogo === 'function' ? fundLogo(id, 'fd-lg') : ''}<span class="fd-id"><b>${f.code}</b>${f.tax ? `<i class="fd-tag">${f.tax === 'rmf' ? 'RMF' : 'ThaiESG'}</i>` : ''}${st && st.s !== 'closed' ? `<i class="fd-tag soon">${fundShort(f)}</i>` : st ? `<i class="fd-tag off">${t('pz.fClosed')}</i>` : ''}
       <small>${holds}</small>${hits.length ? `<small class="fd-hits">${t('fd2.hits', {b:hits.slice(0, 3).map(s => IPOS[s].brand.split(' · ')[0]).join(', ') + (hits.length > 3 ? ' +' + (hits.length - 3) : '')})}</small>` : ''}</span>
     ${fdRiskBar(x.risk)}
     <span class="fd-ret num ${x.ret > 0 ? 'up' : x.ret < 0 ? 'down' : ''}">${x.ret == null ? '–' : (x.ret > 0 ? '+' : '') + nf(x.ret, 1) + '%'}</span>
@@ -124,5 +124,26 @@ if (typeof document !== 'undefined' && typeof document.addEventListener === 'fun
     rerender(true); app.scrollTop = y;
     const b = app.querySelector(el.dataset.fsort ? `[data-fsort="${state.fsort}"]` : '[data-fhide]'); if (b) b.focus();
   });
+}
+/* the goal-card row scrolls sideways; touch can swipe it, but a mouse could not (the scrollbar is hidden and the wheel
+   only scrolls up and down). With a mouse: the wheel scrolls the row sideways until its end, and the row can be dragged. */
+if (typeof document !== 'undefined' && typeof document.addEventListener === 'function'){
+  const row = e => e.target && e.target.closest ? e.target.closest('.fgoals') : null;
+  document.addEventListener('wheel', e => {
+    const r = row(e); if (!r || Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+    const max = r.scrollWidth - r.clientWidth;
+    if (max <= 0 || (e.deltaY < 0 && r.scrollLeft <= 0) || (e.deltaY > 0 && r.scrollLeft >= max - 1)) return;   /* at an end: let the page scroll */
+    r.scrollLeft += e.deltaY; e.preventDefault();
+  }, {passive:false});
+  let drag = null;
+  document.addEventListener('pointerdown', e => { const r = row(e); if (r && e.pointerType === 'mouse' && e.button === 0) drag = {r, x:e.clientX, left:r.scrollLeft, moved:false}; });
+  document.addEventListener('pointermove', e => {
+    if (!drag) return;
+    const dx = e.clientX - drag.x; if (Math.abs(dx) > 5) drag.moved = true;
+    if (drag.moved){ drag.r.scrollLeft = drag.left - dx; drag.r.classList.add('dragging'); }
+  });
+  document.addEventListener('pointerup', () => { if (drag && drag.moved){ const r = drag.r; r.classList.remove('dragging'); r.dataset.dragged = '1'; setTimeout(() => { delete r.dataset.dragged; }, 0); } drag = null; });
+  /* a drag must not also pick the card under the pointer */
+  document.addEventListener('click', e => { const r = row(e); if (r && r.dataset.dragged){ e.stopPropagation(); e.preventDefault(); } }, true);
 }
 if (typeof rerender === 'function' && typeof document !== 'undefined' && document.getElementById && document.getElementById('app') && state.screen === 'funds') rerender(true);

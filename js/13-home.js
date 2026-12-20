@@ -11,16 +11,17 @@ function tileHTML(ipo){
 }
 function home(){
   const ids = Object.keys(IPOS), bal = walletState().bal;
-  return `
+  return `<div class="pgband pg-home">
     <header class="bhead"><span class="bbrand"><img src="${MARK}" alt="" width="34" height="34"><b class="wordmark">Trinity 2.0</b></span>
       <span class="hright"><button class="hbal" type="button" data-goport="all" aria-label="${t('hm.balAria', {bal:nf(bal)})}"><small>${t('hm.bal')}</small><b class="num">฿${nf(bal)}</b></button>
       <button class="profbtn hav" type="button" data-profile aria-label="${t('home.profile', {bal:nf(bal)})}"><span class="av" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 22 22"><circle cx="11" cy="7.5" r="3.6" fill="currentColor"/><path d="M3.8 19c.6-4 3.5-6 7.2-6s6.6 2 7.2 6" fill="currentColor"/></svg></span></button></span></header>
     <section class="hero bsearch" aria-label="ค้นหาหุ้นจากแบรนด์">
       <h1>${t('home.h1')}</h1>
       <div class="search"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="8" cy="8" r="5.6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12.3 12.3L16 16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input id="find" type="search" aria-label="${t('home.searchAria')}" placeholder="${t('home.searchPh')}" autocomplete="off" aria-controls="findres"></div><div class="findres" id="findres" aria-live="polite" hidden></div>
-      <div class="cats" role="group" aria-label="${t('home.catAria')}">${CATS.map(([k, l], i) => `<button type="button" data-cat-btn="${k}" aria-pressed="${i === 0}">${t(l)}</button>`).join('')}<button type="button" data-cat-btn="watch" aria-pressed="false">${t('cat.watch')}${state.watchS.length ? ' ' + state.watchS.length : ''}</button></div>
     </section>
-    ${typeof hmPathHTML === 'function' ? hmPathHTML() : ''}
+    ${typeof hmPickHTML === 'function' ? hmPickHTML() : ''}
+    ${typeof hmPathHTML === 'function' ? hmPathHTML() : ''}</div>
+    <div class="cats" role="group" aria-label="${t('home.catAria')}">${CATS.map(([k, l], i) => `<button type="button" data-cat-btn="${k}" aria-pressed="${i === 0}">${t(l)}</button>`).join('')}<button type="button" data-cat-btn="watch" aria-pressed="false">${t('cat.watch')}${state.watchS.length ? ' ' + state.watchS.length : ''}</button></div>
     ${typeof recentHTML === 'function' ? recentHTML() : ''}
     <div class="sec-title"><h2>${t('home.brands')}</h2><em>${t('home.brandsSub', {n:ids.length})}</em></div>
     <p class="sgnkey" aria-hidden="true"><span class="sgn ok">${SGN_ICON.ok}${t('sgn.ok')}</span> <span class="sgn warn">${SGN_ICON.warn}${t('sgn.warn')}</span> <span class="sgn crit">${SGN_ICON.crit}${t('sgn.crit')}</span></p>
@@ -29,7 +30,8 @@ function home(){
     <p class="asof">${typeof srcLine === "function" ? srcLine() : `ราคา ณ ${LIVE.asof} · สแนปช็อตจาก SET ไม่ใช่เรียลไทม์`}</p>${LANG === 'en' ? `<p class="asof">${t('home.thaiData')}</p>` : ''}
     <div class="sec-title"><h2>${t('hm.today')}</h2></div>
     ${typeof hmCardsHTML === 'function' ? hmCardsHTML() + hmNotesHTML() : ''}
-    <p class="disclaimer">${t('home.disclaimer')}</p>`;
+    <p class="disclaimer">${t('home.disclaimer')}</p>
+    <p class="disclaimer">${t('lg.note')}</p>`;
 }
 
 

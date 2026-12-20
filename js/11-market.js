@@ -94,10 +94,10 @@ function marketScreen(){
       <div class="idxgrid" style="margin-top:14px">${Object.entries(LIVE.usIdx).map(([k, u]) => `<div class="idxmini"><span class="m">${k}</span><b class="num">${nf(u.p)}</b>${chgHTML(u.pc)}</div>`).join('')}</div>
       <p class="small muted" style="margin:10px 20px 0">${typeof srcLine === 'function' ? srcLine() : t('mk.demoData')} · ${t('mk.stockNote')}</p>`;
   }
-  return `
+  return `<div class="pgband pg-market">
     <div class="topband">${appbar()}
       <section class="hero mhero" aria-label="${t('mk.today')}"><h1>${t('mk.today')}</h1><p>${t('mk.heroSub')}</p></section>
-    </div>
+    </div>${mk2 && mt === 'rec' && typeof mkTopHTML === 'function' ? mkTopHTML() : ''}</div>
     ${mk2 ? (mt === 'rec' ? '' : mkDetailBar(mt)) : `<div class="seg fseg scroll"><div class="track" role="tablist" aria-label="${t('mk.tabsAria')}">${MKT_TABS.map(k => `<button role="tab" type="button" data-mt="${k}" aria-selected="${mt === k}">${t('mk.tab.' + k)}</button>`).join('')}</div></div>`}
     <div class="mbody">${body}</div>
     <div class="card" style="margin:16px 16px 0"><p class="small" style="margin:0 0 6px"><b>${t('mk.sources')}</b></p><ul class="fsrc">${mktSrc(mt).map(([u, n]) => `<li><a href="${u}">${esc(n)}</a></li>`).join('')}</ul></div>

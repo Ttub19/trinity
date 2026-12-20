@@ -155,7 +155,9 @@ function txRowHTML(x, i){
     } else if (why) right2 = `<small class="muted tx3why">${t('tx2.boughtFor', {w:esc(why)})}</small>`;
   }
   const plus = k === 'sell' || x.k === 'in';
-  const main = `<span class="tx3l"><span class="tx3h">${head}</span><small class="muted">${sub}</small></span>
+  const lg = typeof stockLogo !== 'function' ? '' : x.t === 'stock' && IPOS[x.id] ? stockLogo(x.id, 'tx3lg') : x.t === 'fund' && FUNDS[x.id] ? fundLogo(x.id, 'tx3lg')
+    : `<span class="lg lg-letter tx3lg k-${k === 'money' ? 'cash' : x.t || 'cash'}" aria-hidden="true">${k === 'money' ? '฿' : x.t === 'gold' ? 'Au' : '•'}</span>`;
+  const main = `${lg}<span class="tx3l"><span class="tx3h">${head}</span><small class="muted">${sub}</small></span>
     <span class="tx3r"><b class="num ${plus && k === 'money' ? 'up' : ''}">${plus ? '+' : '−'}${nf(x.a)}</b>${right2}</span>`;
   return `<div class="tx3row">${open ? `<button type="button" class="tx3main" ${open}>${main}</button>` : `<div class="tx3main">${main}</div>`}${box}</div>`;
 }
@@ -177,12 +179,12 @@ function txScreen2(){
   const gc = sum.gain > 0 ? 'up' : sum.gain < 0 ? 'down' : '';
   /* opened from the bottom tab: a main page, so no back arrow (a same-size spacer keeps the title centred) */
   const back = state.back ? `<button class="back" type="button" data-goback aria-label="${t('pt.back')}">${BACK_SVG}</button>` : '<span class="tx3sp" aria-hidden="true"></span>';
-  return `<div class="topbar">${back}<b class="pftitle">${t('tx2.title')}</b>
+  return `<div class="pgband pg-tx"><div class="topbar">${back}<b class="pftitle">${t('tx2.title')}</b>
       <button type="button" class="tx3auto" data-as-list>${t('tx2.autoPill')} ›</button></div>
     <div class="tx2sum" aria-label="${t('tx2.sumAria', {m:mLabel(month)})}">
       <div><span>${t('tx2.bought')}</span><b class="num">${nf(sum.buy)}</b></div>
       <div><span>${t('tx2.soldSum')}</span><b class="num">${nf(sum.sell)}</b></div>
-      <div><span>${t('tx2.gainSum')}</span><b class="num ${gc}">${sum.gain > 0 ? '+' : ''}${nf(sum.gain)}</b></div></div>
+      <div><span>${t('tx2.gainSum')}</span><b class="num ${gc}">${sum.gain > 0 ? '+' : ''}${nf(sum.gain)}</b></div></div></div>
     <div class="tx3f" role="group" aria-label="${t('pt.txFilter')}">${TX_KINDS.map(k => chip('data-txk2', k, kind, t('tx2.f.' + k))).join('')}</div>
     <div class="tx3f" role="group" aria-label="${t('tx2.assetAria')}">${TX_ASSETS.slice(1).map(k => chip('data-txa', k, asset, t('tx2.a.' + k))).join('')}
       <label class="tx3m"><span class="sr-only">${t('tx2.monthAria')}</span><select id="txm">${['all', ...months].map(m => `<option value="${m}" ${m === month ? 'selected' : ''}>${mLabel(m)}</option>`).join('')}</select></label></div>

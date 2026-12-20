@@ -68,7 +68,8 @@ function asToggleHide(){ LS.set('trinity.hide.v1', !asHidden()); }
 const asMoney = (n, d = 2) => asHidden() ? '••••' : nf(n, d);
 
 /* ---------- drawing ---------- */
-const AS_COL = {cash:'#A3A39E', stock:'#4F46E5', fund:'#1A7343', gold:'#D4A017'};
+/* colour per asset type (picked 2026-12-20): stocks electric blue, funds magenta, gold amber, cash cyan; same values in css/vivid.css */
+const AS_COL = {cash:'#22D3EE', stock:'#3B82F6', fund:'#E879F9', gold:'#FBBF24'};
 const AS_KINDS = ['stock', 'fund', 'gold', 'cash'];
 /* donut of the mix; an empty portfolio draws one grey ring */
 function asDonut(mix){
@@ -124,7 +125,8 @@ function asRowHTML(r, T, mode){
   if (r.k === 'gold') sub.push(nf(r.q, 4) + ' ' + t('pt.unitGold'));
   if (r.k === 'cash') sub.push(t('pt.readyToBuy'));
   const right = r.k === 'cash' ? '' : r.k === 'fund' && r.c == null ? `<small class="muted">${t('asp.byIn')}</small>` : asChg(r.c && Math.abs(r.v - r.c) >= 0.005 ? (r.v - r.c) / r.c * 100 : null, mode === 'tab' ? r.v - r.c : undefined);
-  const body = `<span class="asic k-${r.k}" aria-hidden="true">${ic}</span>
+  const lg = typeof stockLogo === 'function' ? (r.k === 'stock' ? stockLogo(r.id, 'asic k-stock') : r.k === 'fund' ? fundLogo(r.id, 'asic k-fund') : '') : '';
+  const body = `${lg || `<span class="asic k-${r.k}" aria-hidden="true">${ic}</span>`}
     <span class="asid"><b>${name}${r.k === 'stock' ? ` <small>${esc(r.tk)}</small>` : ''}</b><em>${sub.filter(Boolean).join(' · ')}</em></span>
     <span class="asv"><b class="num">${asMoney(r.v)}</b>${right}</span>`;
   if (r.k === 'cash') return `<div class="asrow">${body}${iconBtn('aspill', 'data-pf-topup', IC.plus, t('pf.topup'))}</div>`;

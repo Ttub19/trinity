@@ -1,0 +1,116 @@
+/* Black, colourful look (picked 2026-12-20). Loaded last, after css/minimal.css.
+   Dark is the default theme (js/10-pieces.js getTheme); light stays selectable and uses the same type colours.
+   Colour per asset type, set 2: stocks electric blue, funds magenta, gold amber, cash cyan (same as AS_COL in
+   js/36-assets.js). Gain green and loss red keep their meaning and are not used for a type.
+   Patterns: one solid colour block per page behind its top part only, logos on rows, a filled month line,
+   today's change in a tinted pill, summary boxes as raised cards. */
+
+:root{
+  --k-stock:#3B82F6; --k-fund:#E879F9; --k-gold:#FBBF24; --k-cash:#22D3EE;
+  --acc:#2563EB; --lens:#2563EB;
+}
+:root[data-theme="dark"]{
+  --stage:#000000; --paper:#000000; --surface:#121214; --track:#1A1A1D; --lens-soft:#1A1A1D;
+  --ink:#F5F5F7; --ink-2:#E4E4E7; --muted:#9A9AA3; --line:#1E1E22; --line-2:#2A2A2F;
+  --night:#000000; --night-2:#121214; --btn:#F5F5F7; --btn-ink:#000000;
+  --good:#22C55E; --good-soft:#0E2A18; --crit:#F87171; --crit-soft:#2E1212;
+  --acc:#60A5FA; --acc-ink:#000000; --lens:#60A5FA;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --stage:#000000; --paper:#000000; --surface:#121214; --track:#1A1A1D; --lens-soft:#1A1A1D;
+    --ink:#F5F5F7; --ink-2:#E4E4E7; --muted:#9A9AA3; --line:#1E1E22; --line-2:#2A2A2F;
+    --night:#000000; --night-2:#121214; --btn:#F5F5F7; --btn-ink:#000000;
+    --good:#22C55E; --good-soft:#0E2A18; --crit:#F87171; --crit-soft:#2E1212;
+    --acc:#60A5FA; --acc-ink:#000000; --lens:#60A5FA;
+  }
+}
+.screen:not(.dark) .tabbar button[aria-current="page"]{color:var(--acc)}
+
+/* asset type colours on icons and tags */
+.asic.k-stock{background:var(--k-stock)} .asic.k-fund{background:var(--k-fund);color:#1A0420}
+.asic.k-gold{background:var(--k-gold);color:#1F1300} .asic.k-cash{background:var(--k-cash);color:#001A1F}
+.pti-stock{background:rgb(59 130 246 / .16);color:var(--k-stock)} .pti-fund{background:rgb(232 121 249 / .16);color:#C026D3}
+.pti-gold{background:rgb(251 191 36 / .18);color:#B45309}
+:root[data-theme="dark"] :is(.pti-fund){color:var(--k-fund)} :root[data-theme="dark"] .pti-gold{color:var(--k-gold)}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .pti-fund{color:var(--k-fund)} :root:not([data-theme="light"]) .pti-gold{color:var(--k-gold)} }
+
+/* one colour per page (picked 2026-12-20): a solid block behind the top of the page only, rounded at the bottom;
+   the rest of the page stays plain. White text on every page colour (all at least 4.5:1). */
+.pgband{--pg:#2563EB;background:var(--pg);color:#FFFFFF;border-radius:0 0 28px 28px;padding-bottom:18px;margin-bottom:6px}
+.pg-home{--pg:#2563EB} .pg-market{--pg:#C2410C} .pg-fund{--pg:#A21CAF} .pg-assets{--pg:#0E7490} .pg-tx{--pg:#7C3AED}
+:root:is([data-theme],:not([data-theme])) .pgband :is(.topband, .bhead, .hero, .ashead, .topbar, .pagetop, .aschips, .mkidx, .tx2sum, .hpath, .hm-pick){
+  --ink:#FFFFFF; --ink-2:#FFFFFF; --muted:rgb(255 255 255 / .8); --line:rgb(255 255 255 / .22); --track:rgb(255 255 255 / .18);
+  --lens:#FFFFFF; --mark-y:#FFFFFF; color:#FFFFFF; background:transparent}
+.pgband :is(h1, h2, .wordmark, .pftitle){color:#FFFFFF}
+/* the search box and its results keep their own light look */
+:root:is([data-theme],:not([data-theme])) .pgband :is(.search, .mfres){
+  --ink:#111111; --ink-2:#2B2B28; --muted:#6E6E6A; --line:#E5E5E2; --track:#F3F3F1; --surface:#FFFFFF; color:#111111}
+.pgband .search{background:#FFFFFF;border-color:transparent}
+.pgband .search input{color:#111111}
+/* boxes on the colour: flat, a little darker than the page colour */
+.screen:not(.dark) .pgband :is(.mki, .tx2sum div, section.hpath, .hm-pick){background:rgb(0 0 0 / .2) !important;border:0 !important;box-shadow:none !important}
+.screen:not(.dark) .pgband :is(.mki, .tx2sum div){border-radius:16px !important;padding:10px 12px !important}
+.screen:not(.dark) .pgband section.hpath{margin:10px 16px 0 !important;padding:14px 16px !important;border-radius:20px !important}
+.pgband .profbtn .av{background:#FFFFFF;color:#111111}
+.pgband .hp-next{background:rgb(255 255 255 / .16)}
+.pgband .hp-bar{background:rgb(255 255 255 / .25)} .pgband .hp-bar i{background:#FFFFFF}
+.pgband .mki span::before{display:none}
+.pgband .mki .chg{color:#FFFFFF}
+/* asset tabs on the colour: outlined, the open one filled white */
+.screen:not(.dark) .pgband .aschips button{border:1px solid rgb(255 255 255 / .5);background:transparent;color:#FFFFFF}
+.screen:not(.dark) .pgband .aschips button[aria-selected="true"]{border-color:#FFFFFF;background:#FFFFFF;color:#000000;font-weight:700}
+.ashero{display:none}
+
+/* Owly's pick on home */
+.hm-pick{display:flex;align-items:center;gap:12px;width:calc(100% - 32px);margin:14px 16px 0;padding:12px 14px;border-radius:20px;font:inherit;text-align:left;cursor:pointer}
+.hm-pick img{flex:none;width:52px;height:52px}
+.hm-pick span{flex:1;display:grid;gap:3px;min-width:0} .hm-pick small{font-size:12px;opacity:.85} .hm-pick b{font-size:15px;line-height:1.35}
+.hm-pick svg{flex:none}
+
+/* summary boxes below the colour stay raised cards (minimal.css flattened them) */
+.screen:not(.dark) :is(.assum, section.acmoney){background:var(--surface);border:0;border-radius:20px;padding:14px 16px;box-shadow:0 8px 24px -16px rgb(0 0 0 / .45)}
+.screen:not(.dark) .assum{margin:10px 16px 0}
+
+/* market: brand groups and the two check boxes */
+.mkgroups{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:4px 16px 0}
+.mkgrp{display:grid;gap:10px;padding:14px;border:1.5px solid var(--line);border-radius:20px;background:var(--surface);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.mkgrp[aria-pressed="true"]{border-color:var(--ink)}
+.mkg-h{display:flex;align-items:center;gap:8px;font-weight:700;font-size:15px}
+.mkg-h i{display:grid;place-items:center;width:34px;height:34px;border-radius:12px;background:var(--track)}
+.mkg-lg{display:flex;min-height:30px} .mkg-lg .lg{width:30px;height:30px;font-size:12px;margin-right:-8px;box-shadow:0 0 0 2px var(--surface)}
+.mkgrp small{color:var(--muted);font-size:12px}
+.mkgroups + .mkbrands{margin-top:6px}
+.mkchecks{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:4px 16px 0}
+.mkc{display:grid;align-content:start;gap:4px;padding:12px;border:1px solid var(--line);border-radius:20px;background:var(--surface)}
+.mkc h3{display:flex;align-items:center;gap:6px;margin:0 0 4px;font-size:14px} .mkc h3 svg{width:18px;height:18px}
+.mkc.ok h3, .mkc.ok em{color:var(--good)} .mkc.bad h3, .mkc.bad em{color:var(--crit)}
+.mkc-row{display:flex;align-items:center;gap:8px;padding:6px 0;border:0;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.mkc-row .lg{width:30px;height:30px;font-size:12px}
+.mkc-row span{display:grid;min-width:0} .mkc-row b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .mkc-row em{font-style:normal;font-size:12px;font-weight:700}
+
+/* list rows: logo first */
+.tx3main .tx3l{flex:1;min-width:0}
+.lg.tx3lg{width:36px;height:36px;font-size:13px}
+.lg-letter.tx3lg.k-gold{background:var(--k-gold);color:#1F1300} .lg-letter.tx3lg.k-cash{background:var(--k-cash);color:#001A1F}
+
+/* stock rows: logo, filled month line, today's change in a tinted pill */
+.screen:not(.dark) .htile{grid-template-columns:40px minmax(0,1fr) 72px minmax(76px,auto);
+  grid-template-areas:"av top spark px" "av sgn spark px";padding:14px 0}
+.ht-av{width:40px;height:40px;font-size:16px}
+.htile .ht-px > .num{font-size:16px}
+.htile .ht-px em.chg{padding:3px 8px;border-radius:8px;font-size:13px}
+.htile .ht-px em.chg.up{background:rgb(34 197 94 / .15)}
+.htile .ht-px em.chg.down{background:rgb(248 113 113 / .15)}
+.htile .ht-px em.chg:not(.up):not(.down){background:var(--track);color:var(--muted)}
+
+/* logos (js/45-logos.js): white round tile so every logo reads on black; letter badge when there is no file */
+.lg{display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:50%;overflow:hidden;font-family:var(--display);font-weight:700;font-size:16px}
+.lg:not(.lg-letter){background:#FFFFFF !important;box-shadow:inset 0 0 0 1px rgb(0 0 0 / .06)}
+.lg img{display:block;width:76%;height:76%;object-fit:contain}
+.lg.lg-full img{width:100%;height:100%;object-fit:cover}
+.lg-letter{background:var(--track);color:var(--ink)}
+.lg.asic{width:36px;height:36px;font-size:13px}
+.lg.fd-lg{width:32px;height:32px;font-size:13px}
+.fdrow{grid-template-columns:32px minmax(0,1fr) 72px 54px 52px}
+.fdhead{grid-template-columns:minmax(0,1fr) 72px 54px 52px}
