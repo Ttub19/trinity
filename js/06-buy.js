@@ -4,7 +4,7 @@ const FEE = 0.00062;          // simulated fee rate: 0.062% of the trade value
 function openBuy(id, from, reel, dir){
   if (!quizPassed()){ go({screen:'quiz', qi:0, qa:null, quizNext:{buyStock:true, id, from, reel}, back:from === 'reels' ? {screen:'reels', reel} : {screen:'ipo', ipo:id, tab:'summary'}}); return; }
   const p = IPOS[id].simPrice;
-  Object.assign(state, {screen:'buy', ipo:id, from, reel: reel ?? state.reel, qty: Math.max(1, Math.floor(1000 / p)), done:false, ack:false});
+  Object.assign(state, {screen:'buy', ipo:id, from, reel: reel ?? state.reel, qty: Math.max(1, Math.floor(1000 / p)), done:false, ack:false, otype:'mkt', lim:null, order:null});
   rerender();
   const app = document.getElementById('app');
   app.classList.remove('slide-l', 'slide-r'); void app.offsetWidth; app.classList.add(dir === 'r' ? 'slide-r' : 'slide-l');
@@ -15,8 +15,9 @@ function monthSpent(){
   const m = (typeof todayISO === 'function' ? todayISO() : new Date().toISOString()).slice(0, 7);
   return Math.round(walletState().tx.filter(x => x.k === 'out' && String(x.d).slice(0, 7) === m).reduce((s, x) => s + (+x.a || 0), 0) * 100) / 100;
 }
-function buyTotals(ipo, q){
-  const gross = ipo.simPrice * q, fee = Math.round(gross * FEE * 100) / 100;
+/* px: the price per share (default the latest price; a waiting order's own price, js/44-orders.js) */
+function buyTotals(ipo, q, px = ipo.simPrice){
+  const gross = px * q, fee = Math.round(gross * FEE * 100) / 100;
   return {gross, fee, total: gross + fee};
 }
 function buyScreen(ipo){
@@ -25,7 +26,9 @@ function buyScreen(ipo){
   const head = `
     <div class="topbar"><button class="back" type="button" data-buyback aria-label="${backLabel}"><svg width="20" height="20" viewBox="0 0 18 18" aria-hidden="true"><path d="M11 3L5 9l6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="chip sim">${t('buy.simChip')}</span></div>
     <div class="buyhead"><div class="m">${esc(ipo.brand)} · ${ipo.ticker} · ${ipo.market}</div><h2>${t('buy.title', {tk:ipo.ticker})}</h2>
-      <div class="price"><b class="num">${ipo.simPrice.toFixed(2)}</b><span>${(typeof isStockMock === "function" && !isStockMock(ipo.ticker)) ? t('buy.unitLocal') : t('buy.unitMock')}</span></div></div>`;
+      <div class="price"><b class="num">${ipo.simPrice.toFixed(2)}</b><span>${(typeof isStockMock === "function" && !isStockMock(ipo.ticker)) ? t(state.mdata && state.mdata.mode === 'real' ? 'buy.unitReal' : 'buy.unitLocal') : t('buy.unitMock')}</span></div></div>`;
+  if (state.done === 'order' && state.order) return head + `<div class="buywrap">${ordPlacedHTML(state.order)}
+      <button class="textbtn" type="button" data-buyback>${backLabel}</button></div>`;
   if (state.done) return head + `
     <div class="buywrap"><div class="card done">
       <svg width="56" height="56" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="26" fill="var(--good-soft)"/><path d="M17 29l7.5 7.5L39 21" fill="none" stroke="var(--good)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -43,6 +46,7 @@ function buyScreen(ipo){
         ${na ? `<p class="hintline">${t('buy.naN', {n:na})}</p>` : ''}
         <button class="textbtn" type="button" data-open="${ipo.id}" style="margin-top:2px">${t('buy.readCard')}</button></div></div>
       ${typeof bahtCard === 'function' ? bahtCard(ipo.simPrice, FEE) : ''}
+      ${typeof ordTypeCard === 'function' ? ordTypeCard('buy', ipo.ticker, ipo.simPrice) : ''}
       <div class="card"><label for="qty"><b>${t('buy.qty')}</b></label>
         <div class="qty"><button type="button" data-step="-1" aria-label="${t('buy.less')}">−</button><input id="qty" type="number" inputmode="numeric" min="1" step="1" value="${q}"><button type="button" data-step="1" aria-label="${t('buy.more')}">+</button></div>
         <div class="quick">${[1, 10, 100].map(n => `<button type="button" data-setq="${n}">${t('buy.nShares', {n})}</button>`).join('')}<button type="button" data-setq="${Math.max(1, Math.floor(1000 / ipo.simPrice))}">${t('buy.about1000')}</button></div>
@@ -71,8 +75,9 @@ function bindBuy(){
   app.querySelectorAll('[data-buyback]').forEach(b => b.addEventListener('click', back));
   const input = document.getElementById('qty'); if (!input) return;
   const ack = document.getElementById('ack'), btn = document.getElementById('confirmbuy');
+  const waiting = () => typeof ordWaiting === 'function' && ordCanLimit(ipo.ticker) && ordWaiting('buy', ipo.simPrice);
   const paintTotals = () => {
-    const q = state.qty, tot = buyTotals(ipo, q);
+    const q = state.qty, tot = buyTotals(ipo, q, waiting() ? state.lim : ipo.simPrice);
     document.getElementById('t-gross').textContent = t('buy.baht', {n:fmt(tot.gross)});
     document.getElementById('t-fee').textContent = t('buy.baht', {n:fmt(tot.fee)});
     document.getElementById('t-total').textContent = t('buy.baht', {n:fmt(tot.total)});
@@ -86,6 +91,7 @@ function bindBuy(){
     if (typeof wiSetAmount === 'function') wiSetAmount(tot.gross);
     if (typeof lifeText === 'function') document.getElementById('t-life').textContent = lifeText(tot.total);
     btn.disabled = !(ack.checked && q >= 1) || short;
+    btn.textContent = waiting() ? t('od.buyBtn', {p:nf(state.lim)}) : t('buy.confirm');
   };
   const setQ = n => { state.qty = Math.max(1, Math.min(100000, Math.floor(n) || 1)); input.value = state.qty; paintTotals(); };
   input.addEventListener('input', () => { const n = parseInt(input.value, 10); if (n >= 1){ state.qty = Math.min(100000, n); paintTotals(); } });
@@ -94,8 +100,14 @@ function bindBuy(){
   app.querySelectorAll('[data-setq]').forEach(b => b.addEventListener('click', () => setQ(+b.dataset.setq)));
   ack.addEventListener('change', () => { state.ack = ack.checked; paintTotals(); });
   btn.addEventListener('click', () => {
-    const t = buyTotals(ipo, state.qty); if (!balanceOK(t.total)){ toast(shortMsg(t.total)); return; }
-    recordBuy({t:'stock', id:ipo.id, name:ipo.ticker, q:state.qty, unitLabel:'หุ้น', amt:Math.round(t.total * 100) / 100, why:document.getElementById('why').value});
+    if (waiting()){
+      /* a price below the latest one: keep it as a waiting order (js/44-orders.js) */
+      const o = ordPlace({side:'buy', id:ipo.id, tk:ipo.ticker, q:state.qty, lim:state.lim, why:document.getElementById('why').value}, walletState(), port(), orders(), LIVE.histAsof, todayISO());
+      if (typeof o === 'string'){ toast(t('od.e.' + o)); return; }
+      saveOrders(); state.order = o; state.done = 'order'; rerender(); return;
+    }
+    const tt = buyTotals(ipo, state.qty); if (!balanceOK(tt.total)){ toast(shortMsg(tt.total)); return; }
+    recordBuy({t:'stock', id:ipo.id, name:ipo.ticker, q:state.qty, unitLabel:'หุ้น', amt:Math.round(tt.total * 100) / 100, why:document.getElementById('why').value});
     state.done = true; rerender(); });
   bindWhy(app);
   paintTotals();

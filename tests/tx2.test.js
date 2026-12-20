@@ -9,7 +9,7 @@ const fresh = () => ({w:{bal:100, tx:[]}, p:{stocks:{cpall:{q:20, cost:1010}, kb
 let {w, p} = fresh();
 const q = c.sellQuote('stock', 'cpall', p, prices);
 check('quote: units, average cost, price', q.q === 20 && q.avg === 50.5 && q.px === 55);
-check('funds cannot be sold in the demo', c.sellQuote('fund', 'x', p, prices) === null);
+check('a fund with no units (bought before NAV) cannot be sold', c.sellQuote('fund', 'x', p, {...prices, fund:() => ({nav:10, date:'2026-12-17'})}) === null);
 check('nothing held gives null', c.sellQuote('stock', 'nope', p, prices) === null);
 
 let row = c.sellApply({kind:'stock', id:'cpall', q:10, still:'yes'}, w, p, prices, '2026-12-20');

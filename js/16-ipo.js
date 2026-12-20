@@ -16,7 +16,7 @@ function ipoScreen(ipo){
     <p class="srcline">${t('ipo.finSrc')}: ${esc(ipo.fin.src)}</p>`}
     <div class="tab">${({summary, fin, news, ai})[state.tab](ipo)}</div>
     <p class="disclaimer">${t('ipo.disclaimer')}</p>
-    ${state.tab === 'ai' ? '' : `<div class="buybar"><div class="tusum"><span>${(typeof isStockMock === "function" && !isStockMock(ipo.ticker)) ? t('ipo.buyLocal') : t('ipo.buyMock')}</span><b class="num">${nf(ipo.simPrice)} <small>${t('ipo.perShare')}</small></b></div><button class="btn tubtn" type="button" data-buycard="${ipo.id}">${t('ipo.buy')}</button></div>`}`;
+    ${state.tab === 'ai' ? '' : `<div class="buybar"><div class="tusum"><span>${(typeof isStockMock === "function" && !isStockMock(ipo.ticker)) ? t(state.mdata && state.mdata.mode === 'real' ? 'ipo.buyReal' : 'ipo.buyLocal') : t('ipo.buyMock')}</span><b class="num">${nf(ipo.simPrice)} <small>${t('ipo.perShare')}</small></b></div><button class="btn tubtn" type="button" data-buycard="${ipo.id}">${t('ipo.buy')}</button></div>`}`;
 }
 
 const SIG_ICON = {

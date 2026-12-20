@@ -71,8 +71,10 @@ function recordBuy({t:kind, id, name, q, amt, cost, why, unitLabel}){
   savePort();
   if (why && why.trim()){ journal().unshift({d, t:kind, id, name, q, unitLabel, amt, why:why.trim().slice(0, 200), ans:null}); saveJournal(); }
 }
-function balanceOK(amt){ return walletState().bal >= amt; }
-function shortMsg(amt){ return t('pt.short', {n:nf(amt - walletState().bal)}); }
+/* money free to spend: the balance less what waiting buy orders have set aside (js/44-orders.js) */
+const freeBal = () => Math.round((walletState().bal - (typeof ordHeldCash === 'function' ? ordHeldCash() : 0)) * 100) / 100;
+function balanceOK(amt){ return freeBal() >= amt; }
+function shortMsg(amt){ return t('pt.short', {n:nf(amt - freeBal())}); }
 
 /* ---------- shared bits ---------- */
 function pageTop(title, chip){ return `<div class="topbar"><button class="back" type="button" data-goback aria-label="${t('pt.back')}">${BACK_SVG}</button><b class="pftitle">${title}</b>${chip ? `<span class="chip sim">${chip}</span>` : '<span></span>'}</div>`; }
@@ -330,7 +332,7 @@ function compareScreen(){
       <label class="cmpb"><span class="sr">${t('pt.cPick')}</span><select id="cmpsel">${ids.map(id => `<option value="${id}" ${id === b.id ? 'selected' : ''}>${IPOS[id].ticker} · ${esc(IPOS[id].brand.split(' · ')[0])}</option>`).join('')}</select></label></div>
     <div class="cmptable">${CMP_ROWS.map(k => `<div class="cmprow"><span class="cl">${t('pt.cr.' + k)}</span><span>${A[k]}</span><span>${B[k]}</span></div>`).join('')}</div>
     <div class="card owlnote"><img src="${OWL}" alt="" width="36" height="36"><p>${t('pt.cOwl')}</p></div>
-    <p class="disclaimer">${typeof isMockData === "function" && !isMockData() ? t('pt.cNoteLive', {d:LIVE.asof}) : t('pt.cNoteMock')} ${t('pt.cNote')}</p>`;
+    <p class="disclaimer">${typeof isMockData === "function" && !isMockData() ? t(state.mdata && state.mdata.mode === 'real' ? 'pt.cNoteReal' : 'pt.cNoteLive', {d:LIVE.asof}) : t('pt.cNoteMock')} ${t('pt.cNote')}</p>`;
 }
 
 /* ---------- share a card as an image ---------- */
@@ -444,7 +446,7 @@ async function storyPNG(ipo){
   x.fillStyle = '#EEEEEA'; x.fillRect(L, H - 300, CW, 2);
   if (o) x.drawImage(o, L, H - 270, 96, 96);
   x.font = font(600, 28); clampLines(x, t('pt.pFoot'), CW - 120, 2).forEach((l, i) => text(l, L + 120, H - 234 + i * 38, 600, 28, INK));
-  x.font = font(500, 24); clampLines(x, `${mock ? t('pt.pSrcMock') : t('pt.pSrcLive', {d:LIVE.asof})} ${t('pt.pFin', {s:f.src.split(' (')[0]})}`, CW - 120, 2).forEach((l, i) => text(l, L + 120, H - 148 + i * 34, 500, 24, MUTE));
+  x.font = font(500, 24); clampLines(x, `${mock ? t('pt.pSrcMock') : t(state.mdata && state.mdata.mode === 'real' ? 'pt.pSrcReal' : 'pt.pSrcLive', {d:LIVE.asof})} ${t('pt.pFin', {s:f.src.split(' (')[0]})}`, CW - 120, 2).forEach((l, i) => text(l, L + 120, H - 148 + i * 34, 500, 24, MUTE));
   return new Promise(r => c.toBlob(r, 'image/png'));
 }
 async function savePNG(ipo, share){

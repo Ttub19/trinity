@@ -130,8 +130,8 @@ function asRowHTML(r, T, mode){
   if (r.k === 'cash') return `<div class="asrow">${body}<button type="button" class="aspill" data-pf-topup>${t('asp.topup')}</button></div>`;
   const open = r.k === 'stock' ? `data-open="${r.id}"` : r.k === 'fund' ? `data-fund="${r.id}"` : 'data-pt="gold"';
   const row = `<button type="button" class="asrow" ${open}>${body}${CHEV}</button>`;
-  /* stock and gold tabs: a demo sell button beside the row (js/42-tx.js) */
-  return mode === 'tab' && (r.k === 'stock' || r.k === 'gold') && typeof sellScreen === 'function'
+  /* stock, gold and fund tabs: a demo sell button beside the row (js/42-tx.js); funds only with units bought at a real NAV */
+  return mode === 'tab' && (r.k === 'stock' || r.k === 'gold' || (r.k === 'fund' && r.u > 0)) && typeof sellScreen === 'function'
     ? `<div class="assell">${row}<button type="button" class="aspill" data-sell="${r.k}:${r.k === 'gold' ? 'gold' : r.id}" aria-label="${t('tx2.sellAria', {x:r.k === 'gold' ? t('asp.goldName') : esc(r.name)})}">${t('tx2.sell')}</button></div>` : row;
 }
 const fmtQ = q => Number.isInteger(q) ? String(q) : nf(q, 4);
