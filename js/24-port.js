@@ -287,7 +287,7 @@ function openScreen(){
     <div class="card warnbox"><b>${t('pt.oNoRush')}</b> ${t('pt.oNoRushSub')}</div>
     <button type="button" class="duecard" data-gokyc><b>${t('pt.oTry')}</b><small>${t('pt.oTrySub')}</small></button>
     ${icCard()}
-    <div class="openbtns">${ok ? `<a class="btn" href="https://www.trinitythai.com/" target="_blank" rel="noopener">${t('pt.goWeb')}</a>` : `<button class="btn" type="button" disabled>${t('pt.oLocked')}</button>`}<button class="ghostbtn" type="button" data-goto="home">${t('pt.oKeep')}</button></div></div>`;
+    <div class="openbtns">${ok ? `<a class="btn" href="${IC_URL}" target="_blank" rel="noopener"><span>${t('pt.goWeb')}</span></a>` : `<button class="btn" type="button" disabled>${t('pt.oLocked')}</button>`}<button class="textbtn" type="button" data-goto="home">${t('pt.oKeep')}</button></div></div>`;
 }
 
 /* ---------- hand-off to a licensed investment consultant (IC) at Trinity ----------
@@ -295,11 +295,11 @@ function openScreen(){
    opens Trinity's official website in a new tab: no call, no form, nothing sent from the app. */
 const IC_URL = 'https://www.trinitythai.com/';
 const EXT_SVG = '<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M5.5 3H3v8h8V8.5M8 3h3v3M11 3L6.5 7.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+/* kept small: a short note and one link (the big button below goes to the same website) */
 function icCard(){
-  return `<div class="card iccard"><b>${t('pt.icTitle')}</b>
+  return `<div class="iccard"><b>${t('pt.icTitle')}</b>
     <p>${t('pt.icBody')}</p>
-    <a class="ghostbtn" href="${IC_URL}" target="_blank" rel="noopener">${t('pt.goWeb')} ${EXT_SVG}</a>
-    <small>${t('pt.icHow')}</small></div>`;
+    <a class="iclink" href="${IC_URL}" target="_blank" rel="noopener"><span>${t('pt.icLink')}</span>${EXT_SVG}</a></div>`;
 }
 function icLine(){
   return `<a class="icline" href="${IC_URL}" target="_blank" rel="noopener"><svg width="16" height="16" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="7.5" r="3.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 18.5c.8-3.4 3.6-5.5 7-5.5s6.2 2.1 7 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>${t('pt.icLine')}</span>${EXT_SVG}</a>`;
