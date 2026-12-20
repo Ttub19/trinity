@@ -70,6 +70,7 @@ function acctMainHTML(){
       ${mrow('star', t('pf.watchS'), state.watchS.length ? state.watchS.map(i => IPOS[i].ticker).slice(0, 4).join(', ') : t('pf.watchSNone'), '', 'data-goto="home"')}
       ${mrow('star', t('pf.watchF'), state.watch.length ? state.watch.map(i => FUNDS[i].code).slice(0, 3).join(', ') + (state.watch.length > 3 ? ' +' + (state.watch.length - 3) : '') : t('pf.watchFNone'), '', 'data-gofunds="watch"')}
       ${mrow('clock', t('ac2.autosave'), t('ac2.autosaveSub'), '', 'data-as-list')}
+      ${typeof demoSeed === 'function' ? mrow('receipt', t('demo.row'), t('demo.rowSub'), '', 'data-demoseed') : ''}
       ${mrow('target', t('pf.budget'), t('pf.budgetSub'), `<span class="mval num">฿ ${nf(BUDGET, 0)}</span>`, `data-todo="${esc(t('pf.todoBudget'))}"`)}</div>
 
     <div class="mgroup"><h3>${t('pf.gSettings')}</h3>

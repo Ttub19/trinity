@@ -37,7 +37,7 @@ function hmSpark(sym){
     + `<polygon points="0,${H} ${pts} ${W},${H}" fill="url(#${id})"/><polyline points="${pts}" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
 }
 /* one stock per row (home brand list and the market's popular brands):
-   type tag on top, then letter badge | name, ticker and category, then the check result | month line | price over change */
+   logo | name, ticker and category, then the check result | month line | price over change */
 function hmTileHTML(id){
   const s = IPOS[id], q = LIVE.th[s.ticker], n = foundCount(s), crit = Object.values(s.checks).includes('crit');
   const lv = n === 0 ? 'ok' : crit ? 'crit' : 'warn';
@@ -46,7 +46,6 @@ function hmTileHTML(id){
   const dir = p > 0 ? 'up' : p < 0 ? 'down' : '';
   const name = s.brand.split(' · ')[0];
   return `<button class="htile" type="button" data-open="${id}" data-cat="${s.cat}" data-find="${esc((s.brand + ' ' + s.ticker + ' ' + s.name).toLowerCase())}">
-    <span class="ht-tag">${t('hm.tagTh')}</span>
     ${typeof stockLogo === 'function' ? stockLogo(id, 'ht-av') : `<span class="ht-av c-${s.cat}" aria-hidden="true">${esc([...name][0] || '')}</span>`}
     <span class="ht-top"><b>${esc(name)}</b><small>${s.ticker} · ${t('cat.' + s.cat)}${sim ? ` · <i class="ht-sim">${t('hm.sim')}</i>` : ''}</small></span>
     ${hmSpark(s.ticker)}
@@ -58,6 +57,17 @@ function hmBrandsHTML(){
   const more = ids.length - HM_FIRST;
   return `<div class="hgrid" id="stocklist">${ids.map((id, i) => hmTileHTML(id).replace('<button class="htile"', `<button class="htile"${i >= HM_FIRST && !state.hmAll ? ' hidden' : ''}`)).join('')}</div>
     ${more > 0 ? `<button type="button" class="hmore" data-hmore aria-expanded="${!!state.hmAll}" aria-controls="stocklist">${state.hmAll ? t('hm.less') : t('hm.more', {n:more})}</button>` : ''}`;
+}
+/* Owly's pick: the first brand (picked ones first) that passed all 6 checks, else the one with the fewest findings */
+function hmPickId(ids){
+  return ids.find(x => foundCount(IPOS[x]) === 0) || ids.slice().sort((a, b) => foundCount(IPOS[a]) - foundCount(IPOS[b]))[0] || null;
+}
+function hmPickHTML(){
+  const id = hmPickId(hmOrder(Object.keys(IPOS), typeof obGet === 'function' ? obGet().brands : []));
+  if (!id) return '';
+  const s = IPOS[id], n = foundCount(s);
+  return `<button type="button" class="hm-pick" data-open="${id}"><img src="${OWL}" alt="" width="52" height="52">
+    <span><small>${t('hm.pickK')}</small><b>${t(n ? 'hm.pickWarn' : 'hm.pickOk', {b:esc(s.brand.split(' · ')[0]), n})}</b></span>${CHEV}</button>`;
 }
 function hmPathHTML(){
   if (LS.get('trinity.path.v1', '') === 'done' || typeof quizPassed !== 'function') return '';

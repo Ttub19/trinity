@@ -56,13 +56,48 @@ function mkBrandsHTML(){
   return `<div class="sec-title"><h2>${t(own ? 'mk2.mine' : 'mk2.popular')}</h2><em>${t('mk2.upDown', ud)}</em></div>
     <div class="hgrid mkbrands">${mine.map(hmTileHTML).join('')}</div>`;
 }
+/* search and index row: they sit in the page's colour block (11-market.js) */
+function mkTopHTML(){
+  return `<div class="mksearch"><div class="search"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="8" cy="8" r="5.6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12.3 12.3L16 16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input id="mfind" type="search" placeholder="${t('mk2.searchPh')}" aria-label="${t('mk2.searchAria')}" autocomplete="off" aria-controls="mfres"></div>
+      <div class="slist mfres" id="mfres" aria-live="polite" hidden></div></div>
+    ${mkIdxHTML()}`;
+}
+/* brand groups as cards (logos of the group's brands); a tapped group lists its brands under the cards */
+const MK_GROUPS = ['food', 'shop', 'tech', 'life'];
+const MK_GROUP_IC = (() => {
+  const s = p => `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+  return {food:s('<path d="M5 8h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z"/><path d="M16 9h1.5a2.5 2.5 0 0 1 0 5H16"/><path d="M8 3v2M11 3v2"/>'),
+    shop:s('<path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>'),
+    tech:s('<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>'),
+    life:s('<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M8 6l2 4M14 6l2 4"/>'),
+    ok:s('<path d="M5 12.5l4.5 4.5L19 7.5"/>'), warn:s('<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17h.01"/>')};
+})();
+function mkGroupsHTML(){
+  const ids = Object.keys(IPOS), cur = MK_GROUPS.includes(state.mkcat) ? state.mkcat : '';
+  const card = k => { const m = ids.filter(id => IPOS[id].cat === k);
+    return `<button type="button" class="mkgrp" data-mkcat="${k}" aria-pressed="${cur === k}"><span class="mkg-h"><i>${MK_GROUP_IC[k]}</i>${t('cat.' + k)}</span>
+      <span class="mkg-lg">${m.slice(0, 4).map(id => typeof stockLogo === 'function' ? stockLogo(id) : '').join('')}</span><small>${t('mk3.nBrands', {n:m.length})}</small></button>`; };
+  return `<div class="sec-title"><h2>${t('mk3.groups')}</h2><em>${t('mk3.groupsSub')}</em></div>
+    <div class="mkgroups">${MK_GROUPS.map(card).join('')}</div>
+    ${cur ? `<div class="hgrid mkbrands">${ids.filter(id => IPOS[id].cat === cur).map(hmTileHTML).join('')}</div>` : ''}`;
+}
+/* "checked before you buy": up to 3 brands that passed all 6 checks, and the 3 with the most findings */
+function mkChecksHTML(){
+  const ids = Object.keys(IPOS);
+  const ok = ids.filter(id => foundCount(IPOS[id]) === 0).slice(0, 3);
+  const bad = ids.filter(id => foundCount(IPOS[id]) > 0).sort((a, b) => foundCount(IPOS[b]) - foundCount(IPOS[a])).slice(0, 3);
+  const row = (id, txt) => `<button type="button" class="mkc-row" data-open="${id}">${typeof stockLogo === 'function' ? stockLogo(id) : ''}<span><b>${esc(IPOS[id].brand.split(' · ')[0])}</b><em>${txt}</em></span></button>`;
+  return `<div class="sec-title"><h2>${t('mk3.checks')}</h2><em>${t('mk3.checksSub')}</em></div>
+    <div class="mkchecks"><div class="mkc ok"><h3>${MK_GROUP_IC.ok}${t('mk3.ok')}</h3>${ok.map(id => row(id, t('mk3.okRow'))).join('')}</div>
+    <div class="mkc bad"><h3>${MK_GROUP_IC.warn}${t('mk3.bad')}</h3>${bad.map(id => row(id, t('sgn.know', {n:foundCount(IPOS[id])}))).join('')}</div></div>`;
+}
 function mkOverviewHTML(){
   const k = MK_KINDS.includes(state.mmv) ? state.mmv : 'gain';
   const closing = Object.keys(FUNDS).filter(id => { const s = fundStatus(FUNDS[id]); return s && s.s === 'open' && s.left <= 3; }).sort((a, b) => FUNDS[a].to.localeCompare(FUNDS[b].to)).slice(0, 3);
   const tile = (go, ic, title, sub) => `<button type="button" class="mkentry" data-mkgo="${go}"><span class="mke-ic" aria-hidden="true">${ic}</span><b>${title}</b><small>${sub}</small></button>`;
-  return `<div class="mksearch"><div class="search"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="8" cy="8" r="5.6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12.3 12.3L16 16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input id="mfind" type="search" placeholder="${t('mk2.searchPh')}" aria-label="${t('mk2.searchAria')}" autocomplete="off" aria-controls="mfres"></div>
-      <div class="slist mfres" id="mfres" aria-live="polite" hidden></div></div>
-    ${mkIdxHTML()}
+  return `
+    ${mkGroupsHTML()}
+    ${mkChecksHTML()}
     ${mkBrandsHTML()}
     <div class="sec-title"><h2>${t('mk2.movers')}</h2><em>${k === 'div' ? t('mk2.divSub') : k === 'us' ? (LIVE.usAsof || '') : t('mk.inSet100Sub')}</em></div>
     <div class="cats mkchips" role="group" aria-label="${t('mk2.movers')}">${MK_KINDS.map(x => `<button type="button" data-mmv="${x}" aria-pressed="${k === x}">${t('mk2.k.' + x)}</button>`).join('')}</div>
@@ -84,8 +119,9 @@ function mkDetailBar(mt){
 
 if (typeof document !== 'undefined' && typeof document.addEventListener === 'function'){
   document.addEventListener('click', e => {
-    const el = e.target.closest ? e.target.closest('[data-mkgo],[data-mmv]') : null;
+    const el = e.target.closest ? e.target.closest('[data-mkgo],[data-mmv],[data-mkcat]') : null;
     if (!el || state.screen !== 'market') return;
+    if (el.dataset.mkcat){ state.mkcat = state.mkcat === el.dataset.mkcat ? '' : el.dataset.mkcat; const app = document.getElementById('app'), y = app.scrollTop; rerender(true); app.scrollTop = y; const b = app.querySelector(`[data-mkcat="${el.dataset.mkcat}"]`); if (b) b.focus(); return; }
     if (el.dataset.mmv){ state.mmv = el.dataset.mmv; const app = document.getElementById('app'), y = app.scrollTop; rerender(true); app.scrollTop = y; const b = app.querySelector(`[data-mmv="${state.mmv}"]`); if (b) b.focus(); return; }
     const [mt, sf] = el.dataset.mkgo.split(':');
     state.mt = mt; if (sf) state.sf = sf; else if (mt === 'stock') state.sf = 'all';

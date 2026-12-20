@@ -2,8 +2,8 @@
    Dark is the default theme (js/10-pieces.js getTheme); light stays selectable and uses the same type colours.
    Colour per asset type, set 2: stocks electric blue, funds magenta, gold amber, cash cyan (same as AS_COL in
    js/36-assets.js). Gain green and loss red keep their meaning and are not used for a type.
-   Patterns: a band in the open tab's colour behind the assets header, a type tag on each stock row, a filled
-   month line, today's change in a tinted pill, summary boxes as raised cards. */
+   Patterns: one solid colour block per page behind its top part only, logos on rows, a filled month line,
+   today's change in a tinted pill, summary boxes as raised cards. */
 
 :root{
   --k-stock:#3B82F6; --k-fund:#E879F9; --k-gold:#FBBF24; --k-cash:#22D3EE;
@@ -35,34 +35,68 @@
 :root[data-theme="dark"] :is(.pti-fund){color:var(--k-fund)} :root[data-theme="dark"] .pti-gold{color:var(--k-gold)}
 @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .pti-fund{color:var(--k-fund)} :root:not([data-theme="light"]) .pti-gold{color:var(--k-gold)} }
 
-/* assets: a band in the open tab's colour behind the title, tabs and top of the summary card.
-   Text on the band: white on blue, near-black on the light magenta, amber and cyan. */
-.ashero{height:220px;margin-bottom:-220px}
-.ashero.k-all{background:linear-gradient(180deg, rgb(59 130 246 / .30) 0, transparent 100%)}
-.ashero.k-stock{background:var(--k-stock)} .ashero.k-fund{background:var(--k-fund)}
-.ashero.k-gold{background:var(--k-gold)} .ashero.k-cash{background:var(--k-cash)}
-.ashero ~ .ashead, .ashero ~ .topbar, .ashero ~ .aschips, .ashero ~ .assum{position:relative}
-.ashero.k-stock ~ :is(.ashead, .topbar){--ink:#FFFFFF; --muted:rgb(255 255 255 / .75); color:#FFFFFF}
-.ashero:is(.k-fund, .k-gold, .k-cash) ~ :is(.ashead, .topbar){--ink:#0B0B0F; --muted:rgb(11 11 15 / .7); color:#0B0B0F}
-.screen:not(.dark) .ashero:not(.k-all) ~ .ashead h1{color:inherit}
-.ashero.k-stock ~ .aschips{--chip-ink:#FFFFFF; --chip-bg:rgb(255 255 255 / .16); --chip-line:rgb(255 255 255 / .35)}
-.ashero:is(.k-fund, .k-gold, .k-cash) ~ .aschips{--chip-ink:#0B0B0F; --chip-bg:rgb(255 255 255 / .35); --chip-line:rgb(11 11 15 / .25)}
-.screen:not(.dark) .aschips button{border:1px solid var(--chip-line, var(--line-2));background:var(--chip-bg, transparent);color:var(--chip-ink, var(--ink))}
-.screen:not(.dark) .aschips button[aria-selected="true"]{border:1.5px solid var(--chip-ink, var(--ink));background:var(--chip-bg, transparent);color:var(--chip-ink, var(--ink));font-weight:700}
+/* one colour per page (picked 2026-12-20): a solid block behind the top of the page only, rounded at the bottom;
+   the rest of the page stays plain. White text on every page colour (all at least 4.5:1). */
+.pgband{--pg:#2563EB;background:var(--pg);color:#FFFFFF;border-radius:0 0 28px 28px;padding-bottom:18px;margin-bottom:6px}
+.pg-home{--pg:#2563EB} .pg-market{--pg:#C2410C} .pg-fund{--pg:#A21CAF} .pg-assets{--pg:#0E7490} .pg-tx{--pg:#7C3AED}
+:root:is([data-theme],:not([data-theme])) .pgband :is(.topband, .bhead, .hero, .ashead, .topbar, .pagetop, .aschips, .mkidx, .tx2sum, .hpath, .hm-pick){
+  --ink:#FFFFFF; --ink-2:#FFFFFF; --muted:rgb(255 255 255 / .8); --line:rgb(255 255 255 / .22); --track:rgb(255 255 255 / .18);
+  --lens:#FFFFFF; --mark-y:#FFFFFF; color:#FFFFFF; background:transparent}
+.pgband :is(h1, h2, .wordmark, .pftitle){color:#FFFFFF}
+/* the search box and its results keep their own light look */
+:root:is([data-theme],:not([data-theme])) .pgband :is(.search, .mfres){
+  --ink:#111111; --ink-2:#2B2B28; --muted:#6E6E6A; --line:#E5E5E2; --track:#F3F3F1; --surface:#FFFFFF; color:#111111}
+.pgband .search{background:#FFFFFF;border-color:transparent}
+.pgband .search input{color:#111111}
+/* boxes on the colour: flat, a little darker than the page colour */
+.screen:not(.dark) .pgband :is(.mki, .tx2sum div, section.hpath, .hm-pick){background:rgb(0 0 0 / .2) !important;border:0 !important;box-shadow:none !important}
+.screen:not(.dark) .pgband :is(.mki, .tx2sum div){border-radius:16px !important;padding:10px 12px !important}
+.screen:not(.dark) .pgband section.hpath{margin:10px 16px 0 !important;padding:14px 16px !important;border-radius:20px !important}
+.pgband .profbtn .av{background:#FFFFFF;color:#111111}
+.pgband .hp-next{background:rgb(255 255 255 / .16)}
+.pgband .hp-bar{background:rgb(255 255 255 / .25)} .pgband .hp-bar i{background:#FFFFFF}
+.pgband .mki span::before{display:none}
+.pgband .mki .chg{color:#FFFFFF}
+/* asset tabs on the colour: outlined, the open one filled white */
+.screen:not(.dark) .pgband .aschips button{border:1px solid rgb(255 255 255 / .5);background:transparent;color:#FFFFFF}
+.screen:not(.dark) .pgband .aschips button[aria-selected="true"]{border-color:#FFFFFF;background:#FFFFFF;color:#000000;font-weight:700}
+.ashero{display:none}
 
-/* summary boxes become raised cards again (minimal.css flattened them) */
-.screen:not(.dark) :is(.assum, section.acmoney, .mki, .tx2sum div){
-  background:var(--surface);border:0;border-radius:20px;padding:14px 16px;box-shadow:0 8px 24px -16px rgb(0 0 0 / .45)}
+/* Owly's pick on home */
+.hm-pick{display:flex;align-items:center;gap:12px;width:calc(100% - 32px);margin:14px 16px 0;padding:12px 14px;border-radius:20px;font:inherit;text-align:left;cursor:pointer}
+.hm-pick img{flex:none;width:52px;height:52px}
+.hm-pick span{flex:1;display:grid;gap:3px;min-width:0} .hm-pick small{font-size:12px;opacity:.85} .hm-pick b{font-size:15px;line-height:1.35}
+.hm-pick svg{flex:none}
+
+/* summary boxes below the colour stay raised cards (minimal.css flattened them) */
+.screen:not(.dark) :is(.assum, section.acmoney){background:var(--surface);border:0;border-radius:20px;padding:14px 16px;box-shadow:0 8px 24px -16px rgb(0 0 0 / .45)}
 .screen:not(.dark) .assum{margin:10px 16px 0}
-.mki span::before{content:"";display:inline-block;width:8px;height:8px;margin-right:6px;border-radius:50%;background:var(--k-stock);vertical-align:1px}
-.mki:nth-child(3) span::before{background:var(--k-gold)}
-.mki:nth-child(n+4) span::before{background:var(--k-cash)}
 
-/* stock rows: type tag on top, filled month line, today's change in a tinted pill */
+/* market: brand groups and the two check boxes */
+.mkgroups{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:4px 16px 0}
+.mkgrp{display:grid;gap:10px;padding:14px;border:1.5px solid var(--line);border-radius:20px;background:var(--surface);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.mkgrp[aria-pressed="true"]{border-color:var(--ink)}
+.mkg-h{display:flex;align-items:center;gap:8px;font-weight:700;font-size:15px}
+.mkg-h i{display:grid;place-items:center;width:34px;height:34px;border-radius:12px;background:var(--track)}
+.mkg-lg{display:flex;min-height:30px} .mkg-lg .lg{width:30px;height:30px;font-size:12px;margin-right:-8px;box-shadow:0 0 0 2px var(--surface)}
+.mkgrp small{color:var(--muted);font-size:12px}
+.mkgroups + .mkbrands{margin-top:6px}
+.mkchecks{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:4px 16px 0}
+.mkc{display:grid;align-content:start;gap:4px;padding:12px;border:1px solid var(--line);border-radius:20px;background:var(--surface)}
+.mkc h3{display:flex;align-items:center;gap:6px;margin:0 0 4px;font-size:14px} .mkc h3 svg{width:18px;height:18px}
+.mkc.ok h3, .mkc.ok em{color:var(--good)} .mkc.bad h3, .mkc.bad em{color:var(--crit)}
+.mkc-row{display:flex;align-items:center;gap:8px;padding:6px 0;border:0;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.mkc-row .lg{width:30px;height:30px;font-size:12px}
+.mkc-row span{display:grid;min-width:0} .mkc-row b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .mkc-row em{font-style:normal;font-size:12px;font-weight:700}
+
+/* list rows: logo first */
+.tx3main .tx3l{flex:1;min-width:0}
+.lg.tx3lg{width:36px;height:36px;font-size:13px}
+.lg-letter.tx3lg.k-gold{background:var(--k-gold);color:#1F1300} .lg-letter.tx3lg.k-cash{background:var(--k-cash);color:#001A1F}
+
+/* stock rows: logo, filled month line, today's change in a tinted pill */
 .screen:not(.dark) .htile{grid-template-columns:40px minmax(0,1fr) 72px minmax(76px,auto);
-  grid-template-areas:"tag tag tag tag" "av top spark px" "av sgn spark px";padding:14px 0}
-.ht-tag{grid-area:tag;justify-self:start;margin-bottom:6px;padding:2px 9px;border-radius:999px;font-size:11px;font-weight:700;
-  background:rgb(59 130 246 / .16);color:var(--k-stock)}
+  grid-template-areas:"av top spark px" "av sgn spark px";padding:14px 0}
 .ht-av{width:40px;height:40px;font-size:16px}
 .htile .ht-px > .num{font-size:16px}
 .htile .ht-px em.chg{padding:3px 8px;border-radius:8px;font-size:13px}

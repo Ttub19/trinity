@@ -62,14 +62,14 @@ function fundsScreen(){
     <div class="group gloss">${Object.values(INDEXES).map(ix => `<details><summary>${ix.name} <span>${esc(dl(ix.plain))}</span></summary><p>${t('fd.ixReview')} ${ix.stocks.map(s => IPOS[s].ticker).join(', ')} <a href="${ix.url}">${t('fd.ixSeeAll')}</a></p></details>`).join('')}</div>` : ''}
     <p class="disclaimer">${fv === 'all' || fv === 'general' ? ixAsof() + ' ' + t('fd.ixDisc') + ' ' : ''}${fv === 'all' || fv === 'term' ? t('fd.offerDisc') + ' ' : ''}${t('fd.notAdvice')}</p>`;
   }
-  return `
+  return `<div class="pgband pg-fund">
     <div class="topband">
     ${appbar()}
     <section class="hero fundhero" aria-label="${t('fd.heroAria')}">
       <h1>${t('fd.hero')}</h1>
       <p>${t('fd.heroSub')}</p>
     </section>
-    </div>
+    </div></div>
     <div class="seg fseg two"><div class="track" role="tablist" aria-label="${t('fd.tabsAria')}">${TYPES.map(([k]) => `<button role="tab" type="button" data-ft="${k}" aria-selected="${ft === k}">${t('fd.type.' + k)}${k === 'watch' && state.watch.length ? ` <span class="num">${state.watch.length}</span>` : ''}</button>`).join('')}</div></div>
     ${body}`;
 }
