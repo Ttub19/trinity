@@ -19,6 +19,13 @@ const IC = {
   quiz:'<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 8a2 2 0 113 1.7c-.7.4-1 .9-1 1.6M10 14v.1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
   reset:'<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10a6 6 0 101.8-4.3M4 3.5v3.2h3.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'
 };
+IC.receipt = '<svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M5 2.8h12v16.4l-2-1.3-2 1.3-2-1.3-2 1.3-2-1.3-2 1.3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M8 7.5h6M8 11h6M8 14.5h3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+/* round icon-only buttons (the word stays as the accessible name and tooltip), used for money actions across the app */
+const iconBtn = (cls, attrs, svg, label) => `<button type="button" class="${cls} icobtn" ${attrs} aria-label="${label}" title="${label}">${svg}</button>`;
+/* top up, withdraw, list: "list" uses the bottom tab's receipt icon */
+function wIconBtns(){
+  return `<div class="wbtns wicons">${iconBtn('btn', 'data-pfgo="topup"', IC.plus, t('pf.topup'))}${iconBtn('ghost', 'data-pfgo="withdraw"', IC.out, t('pf.withdraw'))}${iconBtn('ghost', 'data-gotx', IC.receipt, t('pf.tx'))}</div>`;
+}
 const TOPUP_AMTS = [500, 1000, 2000, 5000];
 /* Thai names stay here because 19-app writes TOPUP_WAYS[i][0] into the saved transaction; the screen shows t('pf.way' + i) */
 const TOPUP_WAYS = [['พร้อมเพย์', 'โอนผ่านแอปธนาคาร'], ['บัตรเดบิต', 'ตัดผ่านบัตร'], ['โอนเข้าบัญชีโบรกเกอร์', 'โอนเงินด้วยตัวเอง']];
@@ -82,7 +89,7 @@ function profileScreen(){
   return back + `<div class="pfwrap">
     <div class="pfhead"><span class="av big" aria-hidden="true"><svg width="34" height="34" viewBox="0 0 22 22"><circle cx="11" cy="7.5" r="3.6" fill="currentColor"/><path d="M3.8 19c.6-4 3.5-6 7.2-6s6.6 2 7.2 6" fill="currentColor"/></svg></span><div><h2>${t('pf.user')}</h2><div class="m">${t('pf.userSub')}</div>${quizPassed() ? `<span class="chip c-good" style="display:inline-block;margin-top:4px">${t('pf.quizBadge')}</span>` : ''}</div></div>
     <div class="wallet"><div class="m">${t('pf.cash')}</div><div class="bal num">฿ ${nf(w.bal)}</div>
-      <div class="wbtns"><button type="button" class="btn" data-pfgo="topup">${IC.plus}${t('pf.topup')}</button><button type="button" class="ghost" data-pfgo="withdraw">${IC.out}${t('pf.withdraw')}</button><button type="button" class="ghost" data-gotx>${IC.clock}${t('pf.tx')}</button></div></div>
+      ${wIconBtns()}</div>
     <div class="pfstats"><button type="button" data-goport="all"><b class="num">${nAssets}</b><span>${t('pf.statAssets')}</span></button><button type="button" data-gotx><b class="num">${w.tx.length}</b><span>${t('pf.tx')}</span></button><button type="button" data-gofunds="watch"><b class="num">${state.watch.length + state.watchS.length}</b><span>${t('pf.statWatch')}</span></button></div>
     <div class="mgroup"><h3>${t('pf.gMoney')}</h3>
       ${mrow('pie', t('pf.myAssets'), t('pf.myAssetsSub'), '', 'data-goport="all"')}

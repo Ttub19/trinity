@@ -5,8 +5,6 @@
 const ACCT_SEEN_KEY = 'trinity.seen.v1';
 const DOC_URL = 'https://github.com/Ttub19/trinity/blob/main/docs/';
 
-/* icon-only money buttons: the words stay as the accessible name and tooltip; "list" uses the bottom tab's receipt icon */
-const AC_TX_SVG = '<svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M5 2.8h12v16.4l-2-1.3-2 1.3-2-1.3-2 1.3-2-1.3-2 1.3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M8 7.5h6M8 11h6M8 14.5h3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
 /* "last sign-in" for the demo: the previous visit on this device, shown in Thai time (UTC+7) */
 function acctSeenText(prev, now){
   if (!prev || !Number.isFinite(prev) || prev > now) return '';
@@ -58,8 +56,7 @@ function acctMainHTML(){
     <section class="acmoney" aria-label="${t('pf.gMoney')}">
       <div class="acm-row"><button type="button" data-goport="all"><small>${t('ac2.total')}</small><b class="num">฿${nf(total)}</b><span>${t('ac2.nAssets', {n:nAssets})}</span></button>
         <div><small>${t('pf.cash')}</small><b class="num">฿${nf(w.bal)}</b></div></div>
-      <div class="wbtns wicons">${[['btn', 'data-pfgo="topup"', IC.plus, 'pf.topup'], ['ghost', 'data-pfgo="withdraw"', IC.out, 'pf.withdraw'], ['ghost', 'data-gotx', AC_TX_SVG, 'pf.tx']]
-        .map(([c, a, svg, k]) => `<button type="button" class="${c}" ${a} aria-label="${t(k)}" title="${t(k)}">${svg}</button>`).join('')}</div></section>
+      ${wIconBtns()}</section>
 
     <div class="mgroup"><h3>${t('ac2.gSafe')}</h3>
       ${mrow('target', t('ac2.risk'), lv ? t('al.lv' + lv) : t('ac2.riskNone'), lv ? `<span class="chip">${t('ac2.riskLv', {n:lv})}</span>` : '', 'data-goalloc')}

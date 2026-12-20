@@ -127,7 +127,7 @@ function asRowHTML(r, T, mode){
   const body = `<span class="asic k-${r.k}" aria-hidden="true">${ic}</span>
     <span class="asid"><b>${name}${r.k === 'stock' ? ` <small>${esc(r.tk)}</small>` : ''}</b><em>${sub.filter(Boolean).join(' · ')}</em></span>
     <span class="asv"><b class="num">${asMoney(r.v)}</b>${right}</span>`;
-  if (r.k === 'cash') return `<div class="asrow">${body}<button type="button" class="aspill" data-pf-topup>${t('asp.topup')}</button></div>`;
+  if (r.k === 'cash') return `<div class="asrow">${body}${iconBtn('aspill', 'data-pf-topup', IC.plus, t('pf.topup'))}</div>`;
   const open = r.k === 'stock' ? `data-open="${r.id}"` : r.k === 'fund' ? `data-fund="${r.id}"` : 'data-pt="gold"';
   const row = `<button type="button" class="asrow" ${open}>${body}${CHEV}</button>`;
   /* stock, gold and fund tabs: a demo sell button beside the row (js/42-tx.js); funds only with units bought at a real NAV */
