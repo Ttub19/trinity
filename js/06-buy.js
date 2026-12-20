@@ -71,7 +71,9 @@ function buyScreen(ipo){
 }
 function bindBuy(){
   const app = document.getElementById('app'), ipo = IPOS[state.ipo];
-  const back = () => state.from === 'reels' ? go({screen:'reels', reel:state.reel}) : go({screen:'ipo', ipo:ipo.id, tab:'summary'});
+  /* back walks the browser history (like swipe-back and every other page), so it returns to the page that opened the buy.
+     Opening the stock page as a new page here made its own back arrow return to this buy screen again. */
+  const back = () => navBack(state.from === 'reels' ? {screen:'reels', reel:state.reel} : {screen:'ipo', ipo:ipo.id, tab:'summary'});
   app.querySelectorAll('[data-buyback]').forEach(b => b.addEventListener('click', back));
   const input = document.getElementById('qty'); if (!input) return;
   const ack = document.getElementById('ack'), btn = document.getElementById('confirmbuy');
