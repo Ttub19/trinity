@@ -72,7 +72,7 @@ function fdRowHTML(id, x, mine){
   const f = FUNDS[id], st = fundStatus(f);
   const holds = x.holds ? t('fd2.holds.' + x.holds.k, {p:x.holds.pct}) : f.index && INDEXES[f.index] ? dl(INDEXES[f.index].plain) : esc(f.tag || f.kind || '');
   const hits = mine && f.index && INDEXES[f.index] ? INDEXES[f.index].stocks.filter(s => mine.includes(s)) : [];
-  return `<button type="button" class="fdrow" data-fund="${id}">
+  return `<button type="button" class="fdrow${st && st.s === 'closed' ? ' off' : ''}" data-fund="${id}">
     ${typeof fundLogo === 'function' ? fundLogo(id, 'fd-lg') : ''}<span class="fd-id"><b>${f.code}</b>${f.tax ? `<i class="fd-tag">${f.tax === 'rmf' ? 'RMF' : 'ThaiESG'}</i>` : ''}${st && st.s !== 'closed' ? `<i class="fd-tag soon">${fundShort(f)}</i>` : st ? `<i class="fd-tag off">${t('pz.fClosed')}</i>` : ''}
       <small>${holds}</small>${hits.length ? `<small class="fd-hits">${t('fd2.hits', {b:hits.slice(0, 3).map(s => IPOS[s].brand.split(' · ')[0]).join(', ') + (hits.length > 3 ? ' +' + (hits.length - 3) : '')})}</small>` : ''}</span>
     ${fdRiskBar(x.risk)}
@@ -100,15 +100,16 @@ function fdBodyHTML(){
   const mine = goal === 'brand' ? fdMine() : null;
   const ids = mine && mine.length && by === 'risk' ? shown : fdSort(shown, by, info);   /* brand goal with your brands: most of them first */
   const closedN = all.length - all.filter(fdOpen).length;
+  const rows = hide ? ids : [...ids.filter(fdOpen), ...ids.filter(x => !fdOpen(x))];   /* closed funds, when shown, go last */
   return `${fdGoalCards(goal)}
     <div class="sec-title"><h2>${t('fd2.head.' + goal)}</h2><em>${t('fd.nFunds', {n:ids.length})}</em></div>
     <p class="ftintro">${t('fd2.intro.' + goal, {n:fdDaysLeft(todayISO())})}</p>
     ${goal === 'easy' && typeof startIntroHTML === 'function' ? startIntroHTML() : ''}${goal === 'tax' && typeof taxCalcCard === 'function' ? taxCalcCard() : ''}
     <div class="fdtools"><div class="cats" role="group" aria-label="${t('fd2.sortAria')}">${['risk', 'ret', 'fee'].map(k => `<button type="button" data-fsort="${k}" aria-pressed="${by === k}">${t('fd2.sort.' + k)}</button>`).join('')}</div>
-      ${closedN ? `<button type="button" class="switch fdhide" role="switch" aria-checked="${hide}" data-fhide aria-label="${t('fd2.hideClosed')}"><i></i></button><span class="fdhide-l" aria-hidden="true">${t('fd2.hideClosedN', {n:closedN})}</span>` : ''}</div>
+      ${closedN ? `<button type="button" class="fdhide2" data-fhide aria-pressed="${!hide}">${t(hide ? 'fd2.showClosed' : 'fd2.hideClosed2', {n:closedN})}</button>` : ''}</div>
     <div class="fdtab">
       <div class="fdhead" aria-hidden="true"><span>${t('fd2.col.fund')}</span><span>${t('fd2.col.risk')}</span><span>${t('fd2.col.ret')}</span><span>${t('fd2.col.fee')}</span></div>
-      ${ids.length ? ids.map(id => fdRowHTML(id, info[id], mine)).join('') : `<p class="ftintro" style="margin:12px">${t('fd2.none')}</p>`}</div>
+      ${rows.length ? rows.map(id => fdRowHTML(id, info[id], mine)).join('') : `<p class="ftintro" style="margin:12px">${t('fd2.none')}</p>`}</div>
     <p class="asof" style="margin-top:8px">${t('fd2.src')}</p>
     ${goal === 'all' ? `<div class="sec-title"><h2>${t('fd.whatIx')}</h2><em>${t('fd.whatIxSub')}</em></div>
     <div class="group gloss">${Object.values(INDEXES).map(ix => `<details><summary>${ix.name} <span>${esc(dl(ix.plain))}</span></summary><p>${t('fd.ixReview')} ${ix.stocks.map(s => IPOS[s].ticker).join(', ')}</p></details>`).join('')}</div>` : ''}

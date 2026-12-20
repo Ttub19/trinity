@@ -21,11 +21,17 @@
 /* small number tiles (transactions summary, fund facts): no fill */
 .screen:not(.dark) :is(.tx2sum div, .secfund .sfgrid div){background:transparent;border-radius:0;padding-left:0;padding-right:0}
 
-/* chips: text only, the picked one filled */
+/* chips: text only; the picked one is ink text with a thin line under it (no filled pill) */
 .screen:not(.dark) :is(.cats button, .tx3f > button, .pcTabs button, .quick button, .aschips button, .fchip, .chipbtn){
   border-color:transparent;background:transparent;box-shadow:none}
-.screen:not(.dark) :is(.cats button, .tx3f > button, .pcTabs button, .quick button, .aschips button, .chipbtn):is([aria-pressed="true"], [aria-selected="true"]){
-  background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.screen:not(.dark) :is(.cats button, .tx3f > button, .pcTabs button, .quick button, .chipbtn){color:var(--muted);border-radius:0;padding-left:2px;padding-right:2px;margin-right:12px}
+.screen:not(.dark) :is(.cats button, .tx3f > button, .pcTabs button, .quick button, .chipbtn):is([aria-pressed="true"], [aria-selected="true"]){
+  background:transparent;border-color:transparent;color:var(--ink);font-weight:700;box-shadow:inset 0 -2px 0 var(--ink)}
+.screen:not(.dark) .aschips button:is([aria-pressed="true"], [aria-selected="true"]){background:var(--ink);border-color:var(--ink);color:var(--paper)}
+/* segmented tabs (funds / watched, stock page tabs): text tabs on one line, the open one underlined */
+.screen:not(.dark) .seg .track{background:transparent;border-radius:0;padding:0;gap:0;border-bottom:1px solid var(--line)}
+.screen:not(.dark) .seg button{background:transparent;border-radius:0;color:var(--muted);box-shadow:none}
+.screen:not(.dark) .seg button[aria-selected="true"]{background:transparent;color:var(--ink);font-weight:700;box-shadow:inset 0 -2px 0 var(--ink)}
 .screen:not(.dark) .hmore{border:0;background:transparent;text-decoration:underline;text-underline-offset:3px}
 
 /* stocks: one row per stock (home brand list, market popular brands; js/38-home.js hmTileHTML)
