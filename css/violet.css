@@ -1,0 +1,35 @@
+/* App colour: violet (picked 2026-12-20 from 8 options). Loaded last.
+   --acc fills primary buttons and selected states; --acc-ink is the text on it; --track gets a light violet tint.
+   Gain green and loss red are unchanged. The clips screen (.screen.dark) keeps its own palette. */
+:root{--acc:#5B3FD6; --acc-ink:#FFFFFF; --track:#F1EEFC; --lens-soft:#F1EEFC; --lens:#5B3FD6; --line-2:#E3DEF7}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){--acc:#A898FF; --acc-ink:#160F2E; --track:#1F1A2D; --lens-soft:#1F1A2D; --lens:#A898FF; --line-2:#342D4A}
+}
+:root[data-theme="dark"]{--acc:#A898FF; --acc-ink:#160F2E; --track:#1F1A2D; --lens-soft:#1F1A2D; --lens:#A898FF; --line-2:#342D4A}
+
+.screen:not(.dark) .btn,
+.screen:not(.dark) .wbtns .btn,
+.screen:not(.dark) .profbtn .av,
+.screen:not(.dark) .hbal,
+.screen:not(.dark) .cats button[aria-pressed="true"],
+.screen:not(.dark) .quick button[aria-pressed="true"],
+.screen:not(.dark) .tx3f > button[aria-pressed="true"],
+.screen:not(.dark) .fgoal[aria-pressed="true"],
+.screen:not(.dark) .pcTabs button[aria-pressed="true"],
+.screen:not(.dark) .seg button[aria-selected="true"],
+.screen:not(.dark) .acp-steps li.cur i,
+.screen:not(.dark) .path-steps li.ps-cur i,
+.screen:not(.dark) .steps2 li::before,
+.screen:not(.dark) .rank.r1,
+.screen:not(.dark) .fabtag,
+.screen:not(.dark) .acts button:first-child svg{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.screen:not(.dark) .hbal *{color:var(--acc-ink)}
+.screen:not(.dark) .hbal:hover{background:var(--acc);opacity:.9}
+.screen:not(.dark) .qbar i.on,
+.screen:not(.dark) .pindots i.on,
+.screen:not(.dark) .oc-bar i,
+.screen:not(.dark) .holders .hb::after,
+.screen:not(.dark) .bn-dots button[aria-current="true"]::before{background:var(--acc)}
+.screen:not(.dark) .tabbar button[aria-current="page"]{color:var(--acc)}
+.screen:not(.dark) #app h1,
+.screen:not(.dark) #app h2{color:var(--acc)}
