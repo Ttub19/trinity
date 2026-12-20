@@ -149,7 +149,9 @@ function txScreen2(){
   if (n) list += '</div>';
   const chip = (attr, k, cur, lab) => `<button type="button" ${attr}="${k}" aria-pressed="${cur === k}">${lab}</button>`;
   const gc = sum.gain > 0 ? 'up' : sum.gain < 0 ? 'down' : '';
-  return `<div class="topbar"><button class="back" type="button" data-goback aria-label="${t('pt.back')}">${BACK_SVG}</button><b class="pftitle">${t('tx2.title')}</b>
+  /* opened from the bottom tab: a main page, so no back arrow (a same-size spacer keeps the title centred) */
+  const back = state.back ? `<button class="back" type="button" data-goback aria-label="${t('pt.back')}">${BACK_SVG}</button>` : '<span class="tx3sp" aria-hidden="true"></span>';
+  return `<div class="topbar">${back}<b class="pftitle">${t('tx2.title')}</b>
       <button type="button" class="tx3auto" data-as-list>${t('tx2.autoPill')} ›</button></div>
     <div class="tx2sum" aria-label="${t('tx2.sumAria', {m:mLabel(month)})}">
       <div><span>${t('tx2.bought')}</span><b class="num">${nf(sum.buy)}</b></div>

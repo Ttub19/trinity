@@ -14,7 +14,7 @@ Object.assign(I18N.th, {
   'asp.n':'{n} รายการ', 'asp.cols':'มูลค่า (บาท) · % กำไร',
   'asp.why':'ซื้อเพราะ{w}', 'asp.byIn':'ตามเงินที่ลง', 'asp.cashName':'เงินสดพร้อมซื้อ', 'asp.goldName':'ทองคำแท่ง',
   'asp.shares':'{q} หุ้น · ทุนเฉลี่ย {a}', 'asp.topup':'+ เติม',
-  'asp.tools':'เครื่องมือ', 'asp.tool.tx':'ธุรกรรม', 'asp.tool.as':'ออมอัตโนมัติ', 'asp.tool.tm':'ย้อนเวลา', 'asp.tool.al':'จัดพอร์ต', 'asp.tool.j':'เหตุผลที่ซื้อ',
+  'asp.tools':'เครื่องมือ', 'asp.tool.tx':'รายการ', 'asp.tool.as':'ออมอัตโนมัติ', 'asp.tool.tm':'ย้อนเวลา', 'asp.tool.al':'จัดพอร์ต', 'asp.tool.j':'เหตุผลที่ซื้อ',
   'asp.more.stock':'ยังมีแบรนด์ที่คุณใช้อีก {n} แบรนด์ให้อ่าน', 'asp.more.stockBtn':'ดูหุ้นแบรนด์ที่ใช้',
   'asp.more.fund':'กองทุนเริ่มได้ตั้งแต่ 500 บาท', 'asp.more.fundBtn':'ดูกองทุน',
   'asp.more.gold':'ทองซื้อทีละนิดได้', 'asp.more.goldBtn':'ซื้อทอง',
