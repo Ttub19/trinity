@@ -100,45 +100,67 @@ function sellOutHTML(kind, s, q){
     <div class="askv"><span>${t('tx2.gain')}</span><b class="num ${g > 0.004 ? 'up' : g < -0.004 ? 'down' : ''}">${g > 0.004 ? '+' : ''}${nf(g)} ${t('pt.baht')}</b></div>`;
 }
 
-/* ---------- transactions screen ---------- */
-function txRowHTML(x){
-  const k = txKindOf(x), px = txUnitPx(x), name = txName(x);
+/* ---------- transactions screen (layout from the picked "mixed" mockup) ---------- */
+/* realised gain as % of what the sold units cost */
+const txGainPct = x => { const cost = (+x.a || 0) - (+x.gain || 0); return cost > 0 ? Math.round((+x.gain || 0) / cost * 1000) / 10 : 0; };
+/* answer "is the buy reason still true?" later, from the list; i is the row's place in the full history */
+function txSetStill(tx, i, v){ const x = tx[i]; if (!x || x.k !== 'sell' || (v !== 'yes' && v !== 'no')) return false; x.still = v; return true; }
+const txWhyFor = x => (journal().find(j => j.t === x.t && j.id === x.id && j.why && (x.k === 'sell' || j.d === x.d)) || {}).why || '';
+function txRowHTML(x, i){
+  const k = txKindOf(x), px = txUnitPx(x);
   const open = x.t === 'stock' && IPOS[x.id] ? `data-open="${x.id}"` : x.t === 'fund' && FUNDS[x.id] ? `data-fund="${x.id}"` : '';
-  const why = k === 'buy' ? (journal().find(j => j.d === x.d && j.t === x.t && j.id === x.id && j.why) || {}).why : '';
-  const lines = [];
-  if (k === 'money') lines.push(esc(x.m));
-  else if (x.q > 0 && px && x.t !== 'fund') lines.push(t(k === 'sell' ? 'tx2.lineSell' : 'tx2.lineBuy', {q:fmtQ(x.q), u:unitOf(x.t, x.unitLabel), px:nf(px)}));
-  else lines.push(t('tx2.lineFund', {a:nf(x.a)}));
-  if (k === 'sell') lines.push(`<span class="${x.gain > 0 ? 'up' : x.gain < 0 ? 'down' : ''}">${t('tx2.gainShort', {g:(x.gain > 0 ? '+' : '') + nf(x.gain || 0)})}</span>`);
-  const note = why ? `<small class="tx2why">${t('tx2.why', {w:esc(why)})}</small>` : k === 'sell' && x.still ? `<small class="tx2why">${t('tx2.stillWas.' + x.still)}</small>` : '';
-  const sign = k === 'sell' || x.k === 'in' ? '+' : '−';
-  const title = k === 'money' ? t(x.k === 'in' ? 'pt.moneyIn' : 'pt.moneyOut') : t('tx2.k.' + k) + ' · ' + esc(name || x.m);
-  return `<${open ? 'button type="button"' : 'div'} class="tx2row ${open ? '' : 'static'}" ${open}><span class="txi k-${k}" aria-hidden="true">${k === 'money' ? (x.k === 'in' ? '+' : '↑') : t('pt.ic.' + (x.t === 'stock' || x.t === 'fund' ? x.t : 'gold'))}</span>
-    <span class="tx2id"><b>${title}</b><em>${lines.join(' · ')}</em>${note}</span>
-    <span class="tx2amt num ${sign === '+' ? 'up' : ''}">${sign}${nf(x.a)}</span></${open ? 'button' : 'div'}>`;
+  const pos = (+x.gain || 0) > 0, neg = (+x.gain || 0) < 0;
+  let head, sub, right2 = '', box = '';
+  if (k === 'money'){
+    head = `<b>${x.k === 'in' ? '+ ' : '− '}${t(x.k === 'in' ? 'tx2.moneyIn' : 'tx2.moneyOut')}</b>`;
+    sub = t(x.k === 'in' ? 'tx2.f.in' : 'tx2.f.out');
+  } else {
+    const code = x.t === 'stock' && IPOS[x.id] ? IPOS[x.id].ticker : x.t === 'fund' && FUNDS[x.id] ? FUNDS[x.id].code : x.t === 'gold' ? t('tx2.goldBar') : esc(x.m || '');
+    const brand = x.t === 'stock' && IPOS[x.id] ? IPOS[x.id].brand.split(' · ')[0] : x.t === 'fund' ? t('pt.k.fund') : x.t === 'gold' ? t('pt.k.gold') : '';
+    head = `<span class="tx3k k-${k}">${t('tx2.k.' + k)}</span> <b>${esc(code)}</b> <span class="muted">${esc(brand)}</span>`;
+    sub = x.t === 'fund' ? t('tx2.navWait') : x.q > 0 && px ? t('tx2.lineBuy', {q:fmtQ(x.q), u:unitOf(x.t, x.unitLabel), px:nf(px)}) : '';
+    const why = txWhyFor(x);
+    if (k === 'sell'){
+      right2 = `<small class="${pos ? 'up' : neg ? 'down' : 'muted'}">${t('tx2.gainPct', {g:(pos ? '+' : '') + nf(x.gain || 0), p:(pos ? '+' : '') + txGainPct(x).toFixed(1)})}</small>`;
+      if (x.still) box = `<div class="tx3box">${t('tx2.stillWas.' + x.still)}</div>`;
+      else if (why) box = state.txAsk === i
+        ? `<div class="tx3box"><span>${t('tx2.askQ')} <em>“${esc(why)}”</em></span><span class="tx3ans"><button type="button" data-txstill="${i}:yes">${t('tx2.stillYes')}</button><button type="button" data-txstill="${i}:no">${t('tx2.stillNo')}</button></span></div>`
+        : `<button type="button" class="tx3box ask" data-txask="${i}"><span>${t('tx2.askQ')}</span><b>${t('tx2.answer')} ›</b></button>`;
+    } else if (why) right2 = `<small class="muted tx3why">${t('tx2.boughtFor', {w:esc(why)})}</small>`;
+  }
+  const plus = k === 'sell' || x.k === 'in';
+  const main = `<span class="tx3l"><span class="tx3h">${head}</span><small class="muted">${sub}</small></span>
+    <span class="tx3r"><b class="num ${plus && k === 'money' ? 'up' : ''}">${plus ? '+' : '−'}${nf(x.a)}</b>${right2}</span>`;
+  return `<div class="tx3row">${open ? `<button type="button" class="tx3main" ${open}>${main}</button>` : `<div class="tx3main">${main}</div>`}${box}</div>`;
 }
 function txScreen2(){
   const w = walletState(), months = txMonths(w.tx);
   const kind = TX_KINDS.includes(state.txk2) ? state.txk2 : state.txf === 'buy' ? 'buy' : 'all';
   const asset = TX_ASSETS.includes(state.txa) ? state.txa : 'all';
   const month = state.txm === 'all' || months.includes(state.txm) ? state.txm : months[0] || 'all';
-  const sum = txSum(w.tx, month), rows = txFilter(w.tx, {kind, asset, month});
+  const sum = txSum(w.tx, month);
   const mLabel = m => m === 'all' ? t('tx2.allMonths') : fmtD(m + '-01').replace(/^1\s/, '');
-  let last = '', list = '';
-  rows.forEach((x, i) => { if (x.d !== last){ list += `${i ? '</div>' : ''}<h3 class="txday">${fmtD(x.d)}</h3><div class="tx2list">`; last = x.d; } list += txRowHTML(x); });
-  if (rows.length) list += '</div>';
-  const chips = (attr, keys, cur, lab, aria) => `<div class="cats" role="group" aria-label="${aria}">${keys.map(k => `<button type="button" ${attr}="${k}" aria-pressed="${cur === k}">${lab(k)}</button>`).join('')}</div>`;
-  return pageTop(t('tx2.title'), t('pt.sim')) + `
+  let last = '', list = '', n = 0;
+  w.tx.forEach((x, i) => {
+    if (!txFilter([x], {kind, asset, month}).length) return;
+    if (x.d !== last){ list += `${n ? '</div>' : ''}<h3 class="txday">${fmtD(x.d)}</h3><div class="tx3list">`; last = x.d; }
+    list += txRowHTML(x, i); n++;
+  });
+  if (n) list += '</div>';
+  const chip = (attr, k, cur, lab) => `<button type="button" ${attr}="${k}" aria-pressed="${cur === k}">${lab}</button>`;
+  const gc = sum.gain > 0 ? 'up' : sum.gain < 0 ? 'down' : '';
+  /* opened from the bottom tab: a main page, so no back arrow (a same-size spacer keeps the title centred) */
+  const back = state.back ? `<button class="back" type="button" data-goback aria-label="${t('pt.back')}">${BACK_SVG}</button>` : '<span class="tx3sp" aria-hidden="true"></span>';
+  return `<div class="topbar">${back}<b class="pftitle">${t('tx2.title')}</b>
+      <button type="button" class="tx3auto" data-as-list>${t('tx2.autoPill')} ›</button></div>
     <div class="tx2sum" aria-label="${t('tx2.sumAria', {m:mLabel(month)})}">
       <div><span>${t('tx2.bought')}</span><b class="num">${nf(sum.buy)}</b></div>
       <div><span>${t('tx2.soldSum')}</span><b class="num">${nf(sum.sell)}</b></div>
-      <div><span>${t('tx2.gainSum')}</span><b class="num ${sum.gain > 0 ? 'up' : sum.gain < 0 ? 'down' : ''}">${sum.gain > 0 ? '+' : ''}${nf(sum.gain)}</b></div></div>
-    <p class="tx2cash">${t('tx2.cashNow', {n:nf(w.bal)})}</p>
-    ${chips('data-txk2', TX_KINDS, kind, k => t('tx2.f.' + k), t('pt.txFilter'))}
-    ${chips('data-txa', TX_ASSETS, asset, k => t('tx2.a.' + k), t('tx2.assetAria'))}
-    ${months.length > 1 ? chips('data-txm', ['all', ...months], month, mLabel, t('tx2.monthAria')) : ''}
-    ${rows.length ? list : emptyCard(t('pt.noTx'), t(kind === 'sell' ? 'tx2.noSell' : 'pt.noTxCat'))}
-    <button type="button" class="duecard" data-as-list style="margin:16px 16px 0"><b>${t('tx2.auto')}</b><small>${t('tx2.autoSub')}</small></button>
+      <div><span>${t('tx2.gainSum')}</span><b class="num ${gc}">${sum.gain > 0 ? '+' : ''}${nf(sum.gain)}</b></div></div>
+    <div class="tx3f" role="group" aria-label="${t('pt.txFilter')}">${TX_KINDS.map(k => chip('data-txk2', k, kind, t('tx2.f.' + k))).join('')}</div>
+    <div class="tx3f" role="group" aria-label="${t('tx2.assetAria')}">${TX_ASSETS.slice(1).map(k => chip('data-txa', k, asset, t('tx2.a.' + k))).join('')}
+      <label class="tx3m"><span class="sr-only">${t('tx2.monthAria')}</span><select id="txm">${['all', ...months].map(m => `<option value="${m}" ${m === month ? 'selected' : ''}>${mLabel(m)}</option>`).join('')}</select></label></div>
+    ${n ? list : emptyCard(t('pt.noTx'), t(kind === 'sell' ? 'tx2.noSell' : 'pt.noTxCat'))}
     <p class="disclaimer">${t('tx2.note')}</p>`;
 }
 
@@ -147,13 +169,15 @@ if (typeof PORT_SCREENS !== 'undefined'){ PORT_SCREENS.tx = txScreen2; PORT_SCRE
 if (typeof document !== 'undefined' && typeof document.addEventListener === 'function'){
   const keep = fn => { const app = document.getElementById('app'), y = app.scrollTop; fn(); rerender(true); app.scrollTop = y; };
   document.addEventListener('click', e => {
-    const el = e.target.closest ? e.target.closest('[data-sell],[data-sellq],[data-sellstill],[data-sellgo],[data-txk2],[data-txa],[data-txm]') : null;
+    const el = e.target.closest ? e.target.closest('[data-sell],[data-sellq],[data-sellstill],[data-sellgo],[data-txk2],[data-txa],[data-txask],[data-txstill]') : null;
     if (!el) return;
     if (el.dataset.sell){ const [k, id] = el.dataset.sell.split(':'); e.stopPropagation(); return go({screen:'sell', sellK:k, sellId:id, sellQ:null, sellStill:null, sdone:null, back:{screen:state.screen, pt:state.pt}}); }
     if (state.screen === 'tx'){
       if (el.dataset.txk2) return keep(() => { state.txk2 = el.dataset.txk2; });
-      if (el.dataset.txa) return keep(() => { state.txa = el.dataset.txa; });
-      if (el.dataset.txm) return keep(() => { state.txm = el.dataset.txm; });
+      if (el.dataset.txa) return keep(() => { state.txa = state.txa === el.dataset.txa ? 'all' : el.dataset.txa; });
+      if (el.dataset.txask) return keep(() => { state.txAsk = +el.dataset.txask; });
+      if (el.dataset.txstill){ const [i, v] = el.dataset.txstill.split(':'), w = walletState();
+        if (txSetStill(w.tx, +i, v)){ saveWallet(); toast(t('tx2.saved')); } return keep(() => { state.txAsk = null; }); }
     }
     if (state.screen !== 'sell') return;
     const inp = document.getElementById('sellq');
@@ -167,6 +191,9 @@ if (typeof document !== 'undefined' && typeof document.addEventListener === 'fun
       w.tx = w.tx.slice(0, 80); saveWallet(); savePort();
       state.sdone = res; rerender(); document.getElementById('app').scrollTop = 0;
     }
+  });
+  document.addEventListener('change', e => {
+    if (e.target && e.target.id === 'txm' && state.screen === 'tx') keep(() => { state.txm = e.target.value; });
   });
   document.addEventListener('input', e => {
     if (!e.target || e.target.id !== 'sellq' || state.screen !== 'sell') return;

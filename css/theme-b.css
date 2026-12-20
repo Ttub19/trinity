@@ -284,8 +284,8 @@ a{color:var(--ink)}
 .hero h1{max-width:calc(100% - 84px);min-height:0}
 .bsearch h1{max-width:none}
 /* ---------- assets tab ---------- */
-.tabbar{grid-template-columns:repeat(5,1fr)!important;padding-left:4px;padding-right:4px}
-.tabbar button{font-size:12px;padding-left:2px;padding-right:2px}
+.tabbar{grid-template-columns:repeat(6,1fr)!important;padding-left:2px;padding-right:2px}
+.tabbar button{font-size:11px;padding-left:1px;padding-right:1px;white-space:nowrap}
 .ashead{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 20px 4px}
 .ashead h1{font-size:28px;font-weight:700}
 .albar{display:flex;gap:3px;height:10px;margin:12px 0 8px;border-radius:9px;overflow:hidden}

@@ -51,3 +51,18 @@ The app had no way to sell. The old "ธุรกรรม" list mixed money mov
   - gold sell (dark)
   - English buy filter
 - Smoke run over every main screen on the full stack.
+
+## Update 2026-12-20: match the picked mockup
+
+The user pointed out that the built page did not look like the "mixed" mockup they had picked. The screen now follows that mockup:
+
+- **Top bar:** title plus an "ออมอัตโนมัติ ›" pill. The big DCA card at the bottom and the cash line are gone.
+- **Filters:** two rows of small chips.
+  - Row 1: all / buy / sell / money in-out.
+  - Row 2: stocks / funds / gold, plus a month dropdown on the right. Tap a pressed asset chip again to show all types.
+- **Rows:** no icon circle.
+  - Left side: "ซื้อ" or "ขาย" in colour, the ticker in bold, the brand muted, then units × price.
+  - Right side: the amount, then either "กำไร +14.00 (+3.0%)" or "ซื้อเพราะ…".
+  - Fund rows say "รอราคา NAV". Money rows read "+ เติมเงินจำลอง".
+- **Sell rows answered later:** a sell row that has a buy reason but no answer yet shows "เหตุผลตอนซื้อยังจริงไหม? ตอบ ›". Tapping it shows the reason and yes / no buttons. The answer is saved on the history row.
+- **New helpers:** `txGainPct` and `txSetStill`, both tested.
