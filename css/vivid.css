@@ -148,3 +148,14 @@
 @media (hover:hover) and (prefers-color-scheme: dark){
   :root:not([data-theme="light"]) .screen:not(.dark) #app :is(.htile, button.srow, .fdrow, button.mrow, summary.mrow, button.asrow, .aspill, .mkc-row, button.hcard, [data-mkcat]):hover{background:var(--track) !important}
 }
+/* market page, dark theme: the four group cards still take the light orange wash on hover and when picked */
+@media (hover:hover){
+  :root[data-theme="dark"] .screen:not(.dark) #app:has(> .pg-market) .mkgrp[data-mkcat]:hover{background:color-mix(in srgb, var(--pgc) 16%, var(--surface)) !important}
+}
+@media (hover:hover) and (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]) .screen:not(.dark) #app:has(> .pg-market) .mkgrp[data-mkcat]:hover{background:color-mix(in srgb, var(--pgc) 16%, var(--surface)) !important}
+}
+:root[data-theme="dark"] .screen:not(.dark) #app:has(> .pg-market) .mkgrp[aria-pressed="true"]{background:color-mix(in srgb, var(--pgc) 16%, var(--surface))}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]) .screen:not(.dark) #app:has(> .pg-market) .mkgrp[aria-pressed="true"]{background:color-mix(in srgb, var(--pgc) 16%, var(--surface))}
+}
