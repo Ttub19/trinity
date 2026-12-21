@@ -13,6 +13,15 @@ function ring(ipo, size){
 function foundCount(ipo){ return CHECKS.filter(k => ['crit','warn'].includes(ipo.checks[k.key])).length; }
 /* checks that have data and passed: "ไม่พบจุดเสี่ยง 5 จาก 6" says how much of the card was really checked */
 function passCount(ipo){ return CHECKS.filter(k => ipo.checks[k.key] === 'ok').length; }
+/* P/E of a card's stock and the average of the other stocks in the app with the same SET sector.
+   pe and eps come from js/25-data.js (real close / earnings per share of the last 4 quarters); null when there is none. */
+function peInfo(ipo){
+  const q = typeof LIVE !== 'undefined' && LIVE.th ? LIVE.th[ipo.ticker] : null;
+  if (!q || !(q.pe > 0) || !(q.eps > 0)) return null;
+  const peers = Object.keys(LIVE.th).filter(s => s !== ipo.ticker && LIVE.th[s].sec && LIVE.th[s].sec === q.sec && !LIVE.th[s].k && LIVE.th[s].pe > 0);
+  const avg = peers.length ? +(peers.reduce((a, s) => a + LIVE.th[s].pe, 0) / peers.length).toFixed(2) : null;
+  return {pe:q.pe, eps:q.eps, to:q.epsTo, price:q.l, sec:q.sec, peers, avg};
+}
 function okLabel(ipo){ return t('sgn.okOf', {k:passCount(ipo)}); }
 function levelChip(ipo){
   const n = foundCount(ipo), crit = Object.values(ipo.checks).includes('crit');

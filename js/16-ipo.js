@@ -6,7 +6,7 @@ function ipoScreen(ipo){
       <div class="m">${esc(ipo.brand)} · ${ipo.ticker} · ${ipo.market} · ${t('ipo.sector')}${esc(dl(ipo.sector))}</div>
       <h2>${esc(ipo.name)}</h2>
       <div class="m">${dl(ipo.when)}</div>${thaiNote()}
-      ${(q => q ? `<div class="pxrow"><b class="num">${nf(q.l)}</b><span class="u">${t('ipo.baht')}</span><span class="chg num ${q.p < 0 ? 'dn' : q.p > 0 ? 'up' : ''}">${q.p > 0 ? '+' : ''}${nf(q.p)}%</span><small>${typeof priceNote === "function" ? priceNote(ipo.ticker) : t('demo.price')}</small></div>` : '')(LIVE.th[ipo.ticker])}
+      ${(q => q ? `<div class="pxrow"><b class="num">${nf(q.l)}</b><span class="u">${t('ipo.baht')}</span><span class="chg num ${q.p < 0 ? 'dn' : q.p > 0 ? 'up' : ''}">${q.p > 0 ? '+' : ''}${nf(q.p)}%</span>${q.pe > 0 && q.eps > 0 ? `<span class="pxpe num">P/E ${nf(q.pe, 1)}</span>` : ''}<small>${typeof priceNote === "function" ? priceNote(ipo.ticker) : t('demo.price')}</small></div>` : '')(LIVE.th[ipo.ticker])}
     </div>
     <div class="seg"><div class="track" role="tablist" aria-label="${t('ipo.tabsAria')}">${tabs.map(([k, l]) => `<button role="tab" type="button" data-tab="${k}" aria-selected="${state.tab === k}">${l}</button>`).join('')}</div></div>
     ${state.tab === 'ai' ? '' : `<div class="ipohead ipofacts">
@@ -129,11 +129,26 @@ function fin(ipo){
       <p class="small muted" style="margin-top:6px">${t('ip.src')} ${f.src}</p>
     </div>
     <div class="card"><h3>${t('ip.keyNums')}</h3>${f.metrics.map(([a, b]) => `<div class="metric"><span>${a}</span><b class="num">${b}</b></div>`).join('')}</div>
-    ${ipo.pe ? `<div class="card"><h3>${t('ip.peH')}</h3>
+    ${peCard(ipo) || (ipo.pe ? `<div class="card"><h3>${t('ip.peH')}</h3>
       <div class="pe-row"><span>${ipo.ticker}</span><div class="pe-bar me" style="width:${peW(ipo.pe, ipo)}%"></div><span class="num">${t('ip.times', {n:ipo.pe})}</span></div>
       <div class="pe-row"><span>${esc(ipo.peerName)}</span><div class="pe-bar" style="width:${peW(ipo.peerPe, ipo)}%"></div><span class="num">≈${t('ip.times', {n:ipo.peerPe})}</span></div>
-      <p class="small muted" style="margin-top:8px">${esc(ipo.peNote)}</p></div>` : `<div class="card"><h3>${t('ip.peH')}</h3><p>${t('ip.noPe')}</p></div>`}`;
+      <p class="small muted" style="margin-top:8px">${esc(ipo.peNote)}</p></div>` : `<div class="card"><h3>${t('ip.peH')}</h3><p>${t('ip.noPe')}</p></div>`)}`;
 }
+/* P/E from the real close: this stock against the average of its sector in the app, how it is worked out, and
+   (CPALL) the analysts' forecast P/E that the card had before. Bars: the larger value fills 80%. */
+function peCard(ipo){
+  const p = peInfo(ipo); if (!p) return '';
+  const m = Math.max(p.pe, p.avg || 0), w = v => Math.max(6, Math.round(v / m * 80));
+  const sec = SEC_TH_NAME(p.sec);
+  return `<div class="card"><h3>${t('ip.peH')}</h3>
+      <div class="pe-row"><span>${ipo.ticker}</span><div class="pe-bar me" style="width:${w(p.pe)}%"></div><span class="num">${t('ip.times', {n:nf(p.pe, 1)})}</span></div>
+      ${p.avg ? `<div class="pe-row"><span>${t('ip.peAvg', {s:sec, n:p.peers.length})}</span><div class="pe-bar" style="width:${w(p.avg)}%"></div><span class="num">${t('ip.times', {n:nf(p.avg, 1)})}</span></div>
+      <p class="small muted" style="margin:4px 0 0">${t('ip.pePeers', {s:sec, list:p.peers.join(', ')})}</p>` : ''}
+      <p style="margin:10px 0 0">${t('ip.peMean', {n:nf(p.pe, 1), y:Math.round(p.pe)})}${p.avg ? ' ' + t(p.pe > p.avg * 1.15 ? 'ip.peHi' : p.pe < p.avg * 0.85 ? 'ip.peLo' : 'ip.peMid') : ''}</p>
+      <p class="small muted" style="margin:8px 0 0">${t('ip.peHow', {p:nf(p.price), e:nf(p.eps), d:thaiShortDate(p.to)})}</p>
+      ${ipo.pe && ipo.peNote ? `<p class="small muted" style="margin:4px 0 0">${t('ip.peFwd', {n:ipo.pe, note:esc(ipo.peNote)})}</p>` : ''}</div>`;
+}
+const SEC_TH_NAME = sec => (typeof SEC_TH !== 'undefined' && SEC_TH.includes(sec)) ? t('pt.sec.' + sec) : sec;
 
 /* scoreClaim() (02-data-stocks.js) gives a Thai verdict; show it in the chosen language */
 const VERDICT_KEY = {'ยืนยันไม่ได้ มาจากบริษัทเอง':'ip.v.pr', 'มีแหล่งเดียว ยังไม่พอยืนยัน':'ip.v.one', 'น่าเชื่อถือ':'ip.v.ok', 'ข้อมูลยังขัดกัน':'ip.v.conflict'};

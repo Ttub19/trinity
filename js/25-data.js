@@ -272,6 +272,13 @@ function applyRealMeta(m){
   if (m.usAsof) LIVE.usAsof = thaiShortDate(m.usAsof);
   const g = realGold(m.gold);
   if (g){ Object.assign(LIVE.gold, g); n++; }
+  /* P/E = real close / earnings per share of the last 4 quarters (tools/snapshot.mjs, Yahoo key statistics).
+     A loss (EPS 0 or less) has no P/E. Only stocks with a real close; DR, ETF and REIT rows have no EPS. */
+  Object.entries(m.eps || {}).forEach(([k, x]) => {
+    const q = LIVE.th[k];
+    if (!q || q.sim !== false || q.k || !x || !fin(x.eps) || !/^\d{4}-\d\d-\d\d$/.test(x.to || '')) return;
+    q.eps = x.eps; q.epsTo = x.to; q.pe = x.eps > 0 && q.l > 0 ? +(q.l / x.eps).toFixed(2) : null; n++;
+  });
   return n;
 }
 async function loadReal(){

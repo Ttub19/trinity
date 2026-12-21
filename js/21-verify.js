@@ -10,6 +10,11 @@ function factsOf(ipo){
   const f = [], add = (text, src) => f.push({id:'F' + (f.length + 1), text, src});
   const q = typeof LIVE !== 'undefined' && LIVE.th ? LIVE.th[ipo.ticker] : null;
   if (q) add(`ราคา ${ipo.ticker} ${q.l} บาท เปลี่ยนแปลง ${q.p > 0 ? '+' : ''}${q.p}% ข้อมูล ณ ${LIVE.asof} ไม่ใช่เรียลไทม์`, 'ราคาปิดจากตลาดหลักทรัพย์ฯ ณ ' + LIVE.asof);
+  const pi = typeof peInfo === 'function' ? peInfo(ipo) : null;
+  if (pi){
+    add(`P/E ของ ${ipo.ticker} ราว ${pi.pe.toFixed(1)} เท่า คิดจากราคาปิด ${pi.price} บาท หารกำไรต่อหุ้น 4 ไตรมาสล่าสุด ${pi.eps} บาท (ถึง ${pi.to}) แปลว่าราคาหุ้นเท่ากับกำไรราว ${Math.round(pi.pe)} ปี`, 'ราคาปิดจริงและกำไรต่อหุ้นจาก Yahoo Finance คำนวณโดย Trinity 2.0');
+    if (pi.avg) add(`P/E เฉลี่ยของหุ้นกลุ่มเดียวกันในแอป (${pi.peers.join(', ')}) ราว ${pi.avg.toFixed(1)} เท่า ดังนั้น P/E ของ ${ipo.ticker} ${pi.pe > pi.avg * 1.15 ? 'สูงกว่าค่าเฉลี่ยกลุ่ม (แพงกว่า)' : pi.pe < pi.avg * 0.85 ? 'ต่ำกว่าค่าเฉลี่ยกลุ่ม (ถูกกว่า)' : 'ใกล้ค่าเฉลี่ยกลุ่ม'} ทั้งนี้ P/E ต่ำไม่ได้แปลว่าน่าซื้อเสมอ ต้องดูว่ากำไรจะโตหรือลด`, 'คำนวณโดย Trinity 2.0 จากราคาปิดจริงและกำไรต่อหุ้น');
+  }
   add(`${ipo.name} (${ipo.ticker}) แบรนด์ ${ipo.brand} ตลาด ${ipo.market} หมวด ${ipo.sector}: ${ipo.what}`, 'ข้อมูลบริษัท');
   ipo.kv.forEach(([l, v, u]) => add(`${l} ${v} ${u}`, ipo.fin.src));
   ipo.how.forEach(([a, b]) => add(`รายได้จาก${a}: ${b}`, ipo.fin.src));

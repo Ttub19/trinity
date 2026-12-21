@@ -4,7 +4,9 @@
 Object.assign(I18N.th, {
   /* 17-ai */
   'ax.q.cpall':'เซเว่นหาเงินจากไหนบ้าง', 'ax.q.div100':'ปันผล 1.65 บาท ถือ 100 หุ้นได้เท่าไร', 'ax.q.sum3':'สรุปให้เพื่อนฟังใน 3 บรรทัด',
-  'ax.q.advDiv':'ทำไมปันผลปีนี้สูงผิดปกติ', 'ax.q.cbgProfit':'ขายได้มากขึ้น ทำไมกำไรลด', 'ax.q.swing':'ราคาเหวี่ยงแรงหมายความว่าอะไร', 'ax.q.how':'บริษัทนี้หาเงินจากไหน',
+  'ax.q.advDiv':'ทำไมปันผลปีนี้สูงผิดปกติ', 'ax.q.cbgProfit':'ขายได้มากขึ้น ทำไมกำไรลด', 'ax.q.swing':'ราคาเหวี่ยงแรงหมายความว่าอะไร', 'ax.q.how':'บริษัทนี้หาเงินจากไหน', 'ax.q.pe':'P/E เท่าไร แพงไหมเทียบกลุ่ม',
+  'ax.peAns':'P/E ของ {tk} ราว {n} เท่า คือราคาหุ้นเท่ากับกำไรราว {y} ปี คิดจากราคาปิด {p} บาท หารกำไรต่อหุ้น 4 ไตรมาสล่าสุด {e} บาท', 'ax.pePeer':'หุ้นกลุ่มเดียวกันในแอป ({list}) เฉลี่ยราว {n} เท่า', 'ax.peEnd':'P/E ต่ำไม่ได้แปลว่าน่าซื้อเสมอ ต้องดูด้วยว่ากำไรจะโตหรือลด',
+  'ax.peNone':'ตอนนี้ยังไม่มี P/E จากราคาปิดจริง ลองเปิดใหม่อีกครั้ง หรือดูที่เว็บ SET',
   'ax.a.cpall':'CPALL หาเงินจาก 3 ส่วน: ร้าน 7-Eleven ราว 15,900 สาขา ค้าส่งค้าปลีกผ่านแม็คโครและโลตัส (CPAXT ที่ถือ 60%) และธุรกิจอื่นในเครือ\nที่มา: ฐานเศรษฐกิจ, InnovestX',
   'ax.a.div100':'100 × 1.65 = 165 บาท ก่อนหักภาษี 10% เหลือ 148.50 บาท และต้องถือหุ้นก่อนวัน XD 30 เม.ย. 2569\nที่มา: Share2Trade',
   'ax.a.advDiv':'ปันผลปี 2568 รวม 34.30 บาท มาจากปันผลปกติ 15.30 บาท บวกปันผลพิเศษ 19 บาท ส่วนพิเศษอาจไม่เกิดซ้ำทุกปี\nที่มา: กรุงเทพธุรกิจ',
@@ -111,7 +113,9 @@ Object.assign(I18N.th, {
   'ip.upto':'ข้อมูลถึง {d} · ยังไม่ได้อัปเดตถึงวันที่ของราคาบนหน้านี้', 'ip.calm':'ยังไม่เจอเรื่องที่ต้องระวังจากข้อมูลที่มี', 'ip.calmNa':'แต่ยังมี {n} เรื่องที่ยังไม่มีข้อมูล',
   'ip.netProfit':'กำไรสุทธิ', 'ip.barsAria':'{title}ของ {tk}', 'ip.years':'{n} ปี', 'ip.year':'ปี {y}', 'ip.mb':'(ล้านบาท)',
   'ip.barsNote':'แท่งลายคือปีที่ Trinity 2.0 คำนวณย้อนจากอัตราการเติบโตที่สื่อรายงาน แท่งแดงคือปีที่กำไรลดลง', 'ip.src':'ที่มา:', 'ip.keyNums':'ตัวเลขสำคัญ',
-  'ip.peH':'ราคาเทียบกับกลุ่ม (P/E)', 'ip.times':'{n} เท่า', 'ip.noPe':'ยังไม่มีข้อมูล P/E จากแหล่งที่ตรวจแล้ว การ์ดจึงขึ้นเรื่องนี้เป็นสีเทา',
+  'ip.peH':'ราคาเทียบกับกลุ่ม (P/E)', 'ip.times':'{n} เท่า', 'ip.peAvg':'เฉลี่ยกลุ่มเดียวกัน ({n} ตัว)', 'ip.pePeers':'กลุ่ม{s}ในแอป: {list}',
+  'ip.peMean':'P/E {n} เท่า แปลว่าราคาหุ้นเท่ากับกำไรราว {y} ปี', 'ip.peHi':'แพงกว่าค่าเฉลี่ยกลุ่ม ตลาดอาจคาดว่ากำไรจะโตต่อ', 'ip.peLo':'ถูกกว่าค่าเฉลี่ยกลุ่ม อาจเพราะตลาดห่วงเรื่องกำไรข้างหน้า', 'ip.peMid':'ใกล้ค่าเฉลี่ยกลุ่ม',
+  'ip.peHow':'คิดจากราคาปิด {p} บาท ÷ กำไรต่อหุ้น 4 ไตรมาสล่าสุด {e} บาท (ถึง {d}) · ที่มา Yahoo Finance', 'ip.peFwd':'นักวิเคราะห์คาด P/E ราว {n} เท่า ({note})', 'ip.noPe':'ยังไม่มีข้อมูล P/E จากแหล่งที่ตรวจแล้ว การ์ดจึงขึ้นเรื่องนี้เป็นสีเทา',
   'ip.ruleB':'เกณฑ์', 'ip.rule':'นับเฉพาะสื่อที่เป็นอิสระต่อกัน ข่าวประชาสัมพันธ์ฉบับเดียวกันที่ลงหลายเว็บนับเป็น 1 แหล่ง ข่าวจะขึ้นว่า "น่าเชื่อถือ" เมื่อมีอย่างน้อย 2 แหล่งและตรงกันอย่างน้อย 80%',
   'ip.newsH':'ข่าวของ {tk} ที่ตรวจแล้ว', 'ip.agree':'ตรงกัน {p}% จาก {n} แหล่งที่เป็นอิสระ', 'ip.copy':'(สำเนา)',
   'ip.pasteH':'ได้ข่าวมาจากที่อื่น ลองวางตรวจ', 'ip.pasteNote':'AI จะเทียบกับข่าวที่รวบรวมไว้ด้านบน แล้วบอกว่าตรงกัน ขัดกัน หรือยังยืนยันไม่ได้',
@@ -123,7 +127,9 @@ Object.assign(I18N.th, {
 Object.assign(I18N.en, {
   /* 17-ai */
   'ax.q.cpall':'How does 7-Eleven make money?', 'ax.q.div100':'A 1.65 baht dividend: how much for 100 shares?', 'ax.q.sum3':'Sum it up for a friend in 3 lines',
-  'ax.q.advDiv':'Why is the dividend so high this year?', 'ax.q.cbgProfit':'Sales went up, so why did profit go down?', 'ax.q.swing':'What does "the price swings a lot" mean?', 'ax.q.how':'How does this company make money?',
+  'ax.q.advDiv':'Why is the dividend so high this year?', 'ax.q.cbgProfit':'Sales went up, so why did profit go down?', 'ax.q.swing':'What does "the price swings a lot" mean?', 'ax.q.how':'How does this company make money?', 'ax.q.pe':'What is the P/E? Pricey for its sector?',
+  'ax.peAns':'{tk} has a P/E of about {n}: the price equals about {y} years of profit. Close {p} baht divided by earnings per share over the last 4 quarters, {e} baht.', 'ax.pePeer':'Stocks in the same sector in the app ({list}) average about {n}.', 'ax.peEnd':'A low P/E is not always a buy: check whether profit is growing or falling.',
+  'ax.peNone':'There is no P/E from a real close yet. Try again later, or see the SET website.',
   'ax.a.cpall':'CPALL makes money from 3 parts: about 15,900 7-Eleven stores, wholesale and retail through Makro and Lotus\'s (CPAXT, 60% owned), and other group businesses.\nSource: Thansettakij, InnovestX',
   'ax.a.div100':'100 × 1.65 = 165 baht before the 10% tax, so 148.50 baht. You must hold the shares before the XD date, 30 Apr 2026.\nSource: Share2Trade',
   'ax.a.advDiv':'The 2025 dividend totals 34.30 baht: a normal dividend of 15.30 baht plus a special dividend of 19 baht. The special part may not come every year.\nSource: Krungthep Turakij',
@@ -230,7 +236,9 @@ Object.assign(I18N.en, {
   'ip.upto':'Data up to {d} · not yet updated to the price date on this page', 'ip.calm':'Nothing to watch out for found in the data we have', 'ip.calmNa':'but {n} check(s) have no data yet',
   'ip.netProfit':'Net profit', 'ip.barsAria':'{title} of {tk}', 'ip.years':'{n} years', 'ip.year':'year {y}', 'ip.mb':'(million baht)',
   'ip.barsNote':'Striped bars are years Trinity 2.0 worked out backwards from growth rates reported in the media. Red bars are years when profit fell.', 'ip.src':'Source:', 'ip.keyNums':'Key numbers',
-  'ip.peH':'Price compared with peers (P/E)', 'ip.times':'{n}x', 'ip.noPe':'No P/E data from a checked source yet, so the card shows this check in grey.',
+  'ip.peH':'Price compared with peers (P/E)', 'ip.times':'{n}x', 'ip.peAvg':'Sector average ({n})', 'ip.pePeers':'{s} in the app: {list}',
+  'ip.peMean':'A P/E of {n} means the price equals about {y} years of profit.', 'ip.peHi':'Pricier than its sector: the market may expect profit to keep growing.', 'ip.peLo':'Cheaper than its sector: the market may worry about future profit.', 'ip.peMid':'Close to its sector average.',
+  'ip.peHow':'Close {p} baht ÷ earnings per share over the last 4 quarters {e} baht (to {d}) · Source: Yahoo Finance', 'ip.peFwd':'Analysts expect a P/E of about {n}x ({note})', 'ip.noPe':'No P/E data from a checked source yet, so the card shows this check in grey.',
   'ip.ruleB':'Rule', 'ip.rule':'Only independent outlets count. The same press release on many websites counts as 1 source. A story shows as "reliable" when at least 2 sources agree at least 80%.',
   'ip.newsH':'Checked news about {tk}', 'ip.agree':'{p}% agree across {n} independent source(s)', 'ip.copy':'(copy)',
   'ip.pasteH':'Heard news somewhere else? Paste it to check', 'ip.pasteNote':'The AI compares it with the news collected above and says if it matches, conflicts, or cannot be confirmed yet.',
