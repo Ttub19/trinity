@@ -72,9 +72,9 @@ Object.assign(I18N.en, {
 
 /* page colour blocks and new home / market / account pieces (js/38-home.js, js/40-market.js, js/46-demo.js, js/45-logos.js) */
 Object.assign(I18N.th, {
-  'hm.pickK':'น้องฮูกแนะนำวันนี้', 'hm.pickOk':'ลองดู {b} ไหม? ตรวจแล้วผ่านครบ 6/6 เรื่อง', 'hm.pickWarn':'ลองดู {b} ไหม? มีเรื่องต้องรู้ {n} เรื่องก่อนซื้อ',
+  'hm.pickK':'น้องฮูกแนะนำวันนี้', 'hm.pickOk':'ลองดู {b} ไหม? ไม่พบจุดเสี่ยง {k} จาก 6 เรื่อง', 'hm.pickWarn':'ลองดู {b} ไหม? มีเรื่องต้องรู้ {n} เรื่องก่อนซื้อ',
   'mk3.groups':'หาหุ้นจากแบรนด์ที่ใช้', 'mk3.groupsSub':'แตะหมวดเพื่อดูแบรนด์', 'mk3.nBrands':'{n} แบรนด์',
-  'mk3.checks':'ตรวจก่อนซื้อ', 'mk3.checksSub':'6 เรื่องต่อหุ้น', 'mk3.ok':'ผ่านครบ 6/6', 'mk3.bad':'มีเรื่องต้องรู้', 'mk3.okRow':'ไม่พบจุดเสี่ยง',
+  'mk3.checks':'ตรวจก่อนซื้อ', 'mk3.checksSub':'6 เรื่องต่อหุ้น', 'mk3.ok':'ไม่พบจุดเสี่ยง', 'mk3.bad':'มีเรื่องต้องรู้', 'mk3.okRow':'ไม่พบจุดเสี่ยง',
   'demo.row':'โหลดพอร์ตตัวอย่าง', 'demo.rowSub':'หุ้น 2 ตัว กองทุน 1 กอง และทอง ด้วยเงินจำลอง สำหรับเดโม',
   'demo.done':'โหลดพอร์ตตัวอย่างแล้ว (เงินจำลอง)', 'demo.already':'มีพอร์ตตัวอย่างอยู่แล้ว', 'demo.noCash':'เงินจำลองไม่พอสำหรับพอร์ตตัวอย่าง',
   'demo.why':'ซื้อของที่เซเว่นทุกวัน',
@@ -82,9 +82,9 @@ Object.assign(I18N.th, {
   'lg.note':'โลโก้เป็นเครื่องหมายการค้าของแต่ละบริษัท ใช้เพื่อบอกว่าเป็นบริษัทไหนเท่านั้น ไม่ได้แปลว่าบริษัทร่วมมือหรือรับรอง Trinity 2.0 ที่มาของไฟล์: Wikimedia Commons และภาพที่ทีมรวบรวม'
 });
 Object.assign(I18N.en, {
-  'hm.pickK':"Owly's pick today", 'hm.pickOk':'Try {b}? It passed all 6 checks', 'hm.pickWarn':'Try {b}? There are {n} things to know before you buy',
+  'hm.pickK':"Owly's pick today", 'hm.pickOk':'Try {b}? No red flags in {k} of 6 checks', 'hm.pickWarn':'Try {b}? There are {n} things to know before you buy',
   'mk3.groups':'Find stocks by brands you use', 'mk3.groupsSub':'Tap a group to see its brands', 'mk3.nBrands':'{n} brands',
-  'mk3.checks':'Checked before you buy', 'mk3.checksSub':'6 checks per stock', 'mk3.ok':'Passed all 6', 'mk3.bad':'Things to know', 'mk3.okRow':'No red flags',
+  'mk3.checks':'Checked before you buy', 'mk3.checksSub':'6 checks per stock', 'mk3.ok':'No red flags', 'mk3.bad':'Things to know', 'mk3.okRow':'No red flags',
   'demo.row':'Load a sample portfolio', 'demo.rowSub':'2 stocks, 1 fund and gold with demo money, for demos',
   'demo.done':'Sample portfolio loaded (demo money)', 'demo.already':'The sample portfolio is already loaded', 'demo.noCash':'Not enough demo money for the sample portfolio',
   'demo.why':'I shop at 7-Eleven every day',

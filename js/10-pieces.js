@@ -11,6 +11,9 @@ function ring(ipo, size){
   return s;
 }
 function foundCount(ipo){ return CHECKS.filter(k => ['crit','warn'].includes(ipo.checks[k.key])).length; }
+/* checks that have data and passed: "ไม่พบจุดเสี่ยง 5 จาก 6" says how much of the card was really checked */
+function passCount(ipo){ return CHECKS.filter(k => ipo.checks[k.key] === 'ok').length; }
+function okLabel(ipo){ return t('sgn.okOf', {k:passCount(ipo)}); }
 function levelChip(ipo){
   const n = foundCount(ipo), crit = Object.values(ipo.checks).includes('crit');
   return `<span class="chip ${n === 0 ? 'c-good' : crit ? 'c-crit' : 'c-warn'}">${n ? t('pz.signals', {n}) : t('sgn.okLong')}</span>`;
@@ -86,7 +89,7 @@ function stockRow(id){
   const s = IPOS[id], q = LIVE.th[s.ticker], n = foundCount(s), crit = Object.values(s.checks).includes('crit');
   const lv = n === 0 ? 'ok' : crit ? 'crit' : 'warn';
   /* shape as well as colour, so the level reads without colour vision */
-  const badge = `<span class="sgn ${lv}">${SGN_ICON[lv]}${n ? t('sgn.know', {n}) : t('sgn.okShort')}<span class="sr-only"> ${lv === 'ok' ? t('sgn.okLong') : lv === 'crit' ? t('sgn.crit') : t('sgn.warn')}</span></span>`;
+  const badge = `<span class="sgn ${lv}">${SGN_ICON[lv]}${n ? t('sgn.know', {n}) : okLabel(s)}<span class="sr-only"> ${lv === 'ok' ? t('sgn.okLong') : lv === 'crit' ? t('sgn.crit') : t('sgn.warn')}</span></span>`;
   /* brand first: people know "7-Eleven", not "CPALL" */
   const title = s.brand.split(' · ')[0], sub = s.ticker;
   const sim = typeof isStockMock === 'function' ? isStockMock(s.ticker) : true;

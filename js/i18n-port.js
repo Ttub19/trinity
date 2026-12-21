@@ -101,7 +101,7 @@ Object.assign(I18N.th, {
   /* compare */
   'pt.cTitle':'เทียบหุ้น', 'pt.cPick':'เลือกหุ้นที่จะเทียบ', 'pt.cNoIx':'ไม่อยู่ใน SET50/100/HD', 'pt.cNoPrev':'ไม่มีปีก่อนให้เทียบ', 'pt.noData':'ไม่มีข้อมูล',
   'pt.times':'{n} เท่า', 'pt.timesU':'เท่า', 'pt.mBaht':'{n} ล้านบาท', 'pt.mBahtU':'ล้านบาท', 'pt.netProfit':'กำไรสุทธิ',
-  'pt.cFound':'<b>{n}</b> เรื่องต้องระวัง<br><small class="muted">จาก 6 เรื่องที่ตรวจ</small>', 'pt.cFoundNone':'ยังไม่เจอ<br><small class="muted">จาก 6 เรื่องที่ตรวจ</small>',
+  'pt.cFound':'<b>{n}</b> เรื่องต้องระวัง<br><small class="muted">จาก 6 เรื่องที่ตรวจ</small>', 'pt.cFoundNone':'ไม่พบจุดเสี่ยง<br><small class="muted">{k} จาก 6 เรื่อง</small>',
   'pt.st.crit':'รุนแรง', 'pt.st.warn':'ควรระวัง', 'pt.st.ok':'ไม่พบ', 'pt.st.na':'ยังไม่มีข้อมูล',
   'pt.cr.price':'ราคาล่าสุด', 'pt.cr.pe':'P/E (ราคาเทียบกำไร)', 'pt.cr.dy':'ปันผลตอบแทนต่อปี', 'pt.cr.profit':'กำไรปีล่าสุด', 'pt.cr.growth':'กำไรโตจากปีก่อน', 'pt.cr.found':'เรื่องต้องระวัง',
   'pt.cr.swing':'ราคาเหวี่ยงแรง', 'pt.cr.oneoff':'กำไรมีรายการพิเศษ', 'pt.cr.debt':'หนี้สูง', 'pt.cr.ix':'อยู่ในดัชนี', 'pt.cr.holder':'ผู้ถือหุ้นอันดับ 1',
@@ -114,7 +114,7 @@ Object.assign(I18N.th, {
   'pt.sFail':'สร้างรูปไม่สำเร็จ ลองใหม่อีกครั้ง', 'pt.sNoShare':'เครื่องนี้แชร์ตรงไม่ได้ บันทึกรูปไว้แล้ว เปิดแอป IG แล้วเลือกรูปนี้ได้เลย', 'pt.sSaved':'บันทึกรูปแล้ว',
   'pt.pChip':'การ์ดหุ้นมือใหม่', 'pt.pWhat':'บริษัทนี้ทำอะไร', 'pt.pPxMock':'ราคาจำลอง (เดโม)', 'pt.pPxAt':'ราคา ณ {d}', 'pt.pPeMock':'P/E จำลอง (ไม่ผูกกำไรจริง)', 'pt.pPe':'P/E ราคาเทียบกำไร',
   'pt.pDyMock':'ปันผลจำลอง (เดโม)', 'pt.pDy':'ปันผลตอบแทนต่อปี', 'pt.pVsPrev':'{n}% จากปีก่อน', 'pt.pHist':'{x}ย้อนหลัง (ล้านบาท)',
-  'pt.pWarnN':'เรื่องที่ต้องระวัง (เจอ {n} จาก 6 เรื่องที่ตรวจ)', 'pt.pWarn0':'เรื่องที่ต้องระวัง (ตรวจ 6 เรื่อง ยังไม่เจอใน{w})', 'pt.pRisk':'ราคาหุ้นขึ้นลงได้ ลงทุนแล้วขาดทุนได้',
+  'pt.pWarnN':'เรื่องที่ต้องระวัง (เจอ {n} จาก 6 เรื่องที่ตรวจ)', 'pt.pWarn0':'เรื่องที่ต้องระวัง (ไม่พบจุดเสี่ยง {k} จาก 6 เรื่อง ใน{w})', 'pt.pRisk':'ราคาหุ้นขึ้นลงได้ ลงทุนแล้วขาดทุนได้',
   'pt.pGood':'จุดแข็ง', 'pt.pHolder':'ผู้ถือหุ้นใหญ่อันดับ 1 (ข้อมูล {d})', 'pt.pFoot':'ข้อมูลเพื่อการเรียนรู้ ไม่ใช่คำแนะนำให้ซื้อหรือขาย ตรวจข้อมูลล่าสุดที่ set.or.th',
   'pt.pSrcMock':'ราคา P/E และปันผลเป็นข้อมูลจำลองสำหรับเดโม', 'pt.pSrcLive':'ข้อมูลจริง SETSMART ณ {d} · ใช้ภายในทีม', 'pt.pFin':'ส่วนงบจาก {s}',
   /* bond */
@@ -245,7 +245,7 @@ Object.assign(I18N.en, {
   /* compare */
   'pt.cTitle':'Compare stocks', 'pt.cPick':'Pick a stock to compare', 'pt.cNoIx':'Not in SET50/100/HD', 'pt.cNoPrev':'No previous year to compare', 'pt.noData':'No data',
   'pt.times':'{n}x', 'pt.timesU':'x', 'pt.mBaht':'{n} M THB', 'pt.mBahtU':'M THB', 'pt.netProfit':'Net profit',
-  'pt.cFound':'<b>{n}</b> to watch<br><small class="muted">of 6 checks</small>', 'pt.cFoundNone':'None found yet<br><small class="muted">of 6 checks</small>',
+  'pt.cFound':'<b>{n}</b> to watch<br><small class="muted">of 6 checks</small>', 'pt.cFoundNone':'No red flags<br><small class="muted">in {k} of 6 checks</small>',
   'pt.st.crit':'Serious', 'pt.st.warn':'Worth a look', 'pt.st.ok':'Not found', 'pt.st.na':'No data yet',
   'pt.cr.price':'Latest price', 'pt.cr.pe':'P/E (price vs profit)', 'pt.cr.dy':'Dividend yield per year', 'pt.cr.profit':'Latest yearly profit', 'pt.cr.growth':'Profit growth vs last year', 'pt.cr.found':'Things to watch',
   'pt.cr.swing':'Big price swings', 'pt.cr.oneoff':'One-off items in profit', 'pt.cr.debt':'High debt', 'pt.cr.ix':'In index', 'pt.cr.holder':'Top shareholder',
@@ -258,7 +258,7 @@ Object.assign(I18N.en, {
   'pt.sFail':'Could not make the image. Please try again.', 'pt.sNoShare':'This device can\'t share directly, so the image was saved. Open IG and pick this image.', 'pt.sSaved':'Image saved',
   'pt.pChip':'Beginner stock card', 'pt.pWhat':'What this company does', 'pt.pPxMock':'Demo price', 'pt.pPxAt':'Price as of {d}', 'pt.pPeMock':'Demo P/E (not real)', 'pt.pPe':'P/E (price vs profit)',
   'pt.pDyMock':'Demo dividend', 'pt.pDy':'Dividend yield per year', 'pt.pVsPrev':'{n}% vs last year', 'pt.pHist':'{x} by year (M THB)',
-  'pt.pWarnN':'Things to watch ({n} found in 6 checks)', 'pt.pWarn0':'Things to watch (6 checks, none found in {w})', 'pt.pRisk':'Prices go up and down. You can lose money.',
+  'pt.pWarnN':'Things to watch ({n} found in 6 checks)', 'pt.pWarn0':'Things to watch (no red flags in {k} of 6 checks, {w})', 'pt.pRisk':'Prices go up and down. You can lose money.',
   'pt.pGood':'Strengths', 'pt.pHolder':'Top shareholder (data {d})', 'pt.pFoot':'For learning only, not advice to buy or sell. Check the latest data at set.or.th',
   'pt.pSrcMock':'Price, P/E and dividend are demo data.', 'pt.pSrcLive':'Real SETSMART data as of {d} · team use only.', 'pt.pFin':'Financials from {s}',
   /* bond */

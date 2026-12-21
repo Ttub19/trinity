@@ -319,7 +319,7 @@ function cmpCol(s){
     dy: q.dy ? nf(q.dy) + '%' : noData,
     profit: `${f.est && f.est.includes(n - 1) ? '≈' : ''}${t('pt.mBaht', {n:fmt(last)})}<br><small>${f.title || t('pt.netProfit')} ${f.labels[n - 1]}</small>`,
     growth: g === null ? `<span class="st st-na">${t('pt.cNoPrev')}</span>` : `<span class="st st-${g < 0 ? 'crit' : 'good'}">${g > 0 ? '+' : ''}${nf(g, 1)}%</span>`,
-    found: (n => n ? t('pt.cFound', {n}) : t('pt.cFoundNone'))(foundCount(s)),
+    found: (n => n ? t('pt.cFound', {n}) : t('pt.cFoundNone', {k:passCount(s)}))(foundCount(s)),
     swing: st('swing'), debt: st('debt'), oneoff: st('oneoff'), ix,
     holder: h ? `${esc(h.list[0][0])} <small>${nf(h.list[0][1])}%</small>` : noData
   };
@@ -424,7 +424,7 @@ async function storyPNG(ipo){
 
   /* what to watch out for, then strengths */
   const nf6 = foundCount(ipo), hd = typeof HOLDERS !== 'undefined' && HOLDERS[ipo.id], BOTTOM = H - 344 - (hd ? 142 : 0);
-  y += 62; label(nf6 ? t('pt.pWarnN', {n:nf6}) : t('pt.pWarn0', {w:dl(ipo.when)}), y); y += 18;
+  y += 62; label(nf6 ? t('pt.pWarnN', {n:nf6}) : t('pt.pWarn0', {w:dl(ipo.when), k:passCount(ipo)}), y); y += 18;
   const risk = ipo.signals.length ? [] : [['!', t('pt.pRisk'), WARN]];
   const items = [...ipo.signals.slice(0, 2).map(s => ['!', s.title, s.level === 'crit' ? CRIT : WARN]), ...risk, ...ipo.strengths.slice(0, 4 - Math.min(2, Math.max(1, ipo.signals.length))).map(z => ['+', z, GOOD])];
   let shownStrong = false;
