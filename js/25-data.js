@@ -187,12 +187,14 @@ function applyLocalCsv(text, mode = 'local'){
       pe:Number.isFinite(r.pe) && r.pe > 0 ? +r.pe.toFixed(2) : null,
       sec:SNAPSHOT.th[tk].sec, sim:false, date:r.d
     };
+    if (SNAPSHOT.th[tk].k) LIVE.th[tk].k = SNAPSHOT.th[tk].k;
     updated++;
   });
 
-  /* build gain / lose / val movers from latest trading date across all SET100 symbols */
+  /* build gain / lose / val movers from latest trading date across all SET100 symbols (not DR, ETF or REIT rows) */
   const dayRows = [];
   Object.entries(bySym).forEach(([sym, arr]) => {
+    if (SNAPSHOT.th[sym] && SNAPSHOT.th[sym].k) return;
     const r = arr.find(x => x.d === latestDate);
     if (!r || !(r.prior > 0) || !(r.close > 0)) return;
     const pct = +((r.close - r.prior) / r.prior * 100).toFixed(2);

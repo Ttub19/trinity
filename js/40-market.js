@@ -7,14 +7,45 @@ const MK_ALIAS = [['เซเว่น', '7-eleven'], ['เอไอเอส', 
   ['เอ็มเค', 'mk'], ['เซ็นทรัล', 'central'], ['ทรู', 'true'], ['พิซซ่า', 'pizza'], ['บานาน่า', 'banana'], ['เมเจอร์', 'major'], ['แอปเปิล', 'apple'], ['เทสลา', 'tesla']];
 const mkNorm = q => MK_ALIAS.reduce((s, [a, b]) => s.replace(a, b), String(q || '').trim().toLowerCase());
 
-/* search Trinity brands, every SET100 name we have, and US stocks. Brands first, at most `max`. */
+/* topic words: "การเงิน" finds the banks, "เดินทาง" the airport, airline and hotel stocks.
+   sec = SET sector of a Thai stock (LIVE.th[].sec), k = DR / ETF / REIT kind, cat = brand group of a Trinity card, us = US tickers. */
+const MK_TOPICS = [
+  {w:['การเงิน', 'ธนาคาร', 'แบงก์', 'แบงค์', 'เงินฝาก', 'สินเชื่อ', 'finance', 'bank'], sec:['BANK']},
+  {w:['เดินทาง', 'ท่องเที่ยว', 'เที่ยว', 'โรงแรม', 'สนามบิน', 'สายการบิน', 'เครื่องบิน', 'บิน', 'travel', 'tourism', 'hotel', 'airline', 'airport'], sec:['TOURISM', 'TRANS']},
+  {w:['อาหาร', 'กิน', 'ร้านอาหาร', 'เครื่องดื่ม', 'ดื่ม', 'food', 'drink'], sec:['FOOD'], cat:['food']},
+  {w:['ช้อป', 'ช็อป', 'ห้าง', 'ค้าปลีก', 'ร้านค้า', 'shop', 'retail'], sec:['COMM'], cat:['shop']},
+  {w:['มือถือ', 'เน็ต', 'อินเทอร์เน็ต', 'สื่อสาร', 'เทคโนโลยี', 'เทค', 'ไอที', 'tech', 'mobile', 'internet'], sec:['ICT'], cat:['tech'], sym:['COM7', 'AAPL80', 'NVDA80', 'MSFT80', 'TENCENT80', 'XIAOMI80'], us:['AAPL', 'NVDA', 'MSFT', 'GOOGL', 'META', 'AMZN']},
+  {w:['พลังงาน', 'น้ำมัน', 'ไฟฟ้า', 'ปั๊ม', 'energy', 'oil', 'power'], sec:['ENERG']},
+  {w:['สุขภาพ', 'โรงพยาบาล', 'หมอ', 'health', 'hospital'], sec:['HELTH']},
+  {w:['บันเทิง', 'หนัง', 'โรงหนัง', 'ดูหนัง', 'movie', 'cinema'], sec:['MEDIA']},
+  {w:['อสังหา', 'ค่าเช่า', 'รีท', 'reit', 'property'], k:['reit']},
+  {w:['ต่างประเทศ', 'หุ้นนอก', 'หุ้นต่างประเทศ', 'อเมริกา', 'สหรัฐ', 'foreign'], k:['dr'], us:['AAPL', 'NVDA', 'MSFT', 'TSLA', 'GOOGL', 'AMZN', 'META']},
+  {w:['ดัชนี', 'etf', 'กองทุน', 'index'], k:['etf']},
+  {w:['ทอง', 'gold'], sym:['GLD']},
+  {w:['รถยนต์', 'รถไฟฟ้า', 'รถ ev', 'ev', 'car'], sym:['TSLA80'], us:['TSLA']}
+];
+/* the topics a query names: the query is a topic word, the start of one (2+ letters), or contains one */
+function mkTopics(q){
+  const s = String(q || '').trim().toLowerCase(); if (s.length < 2) return [];
+  return MK_TOPICS.filter(tp => tp.w.some(w => w === s || w.startsWith(s) || (w.length >= 3 && s.includes(w))));
+}
+/* search Trinity brands, every SET100 name we have, and US stocks; then whole topics ("การเงิน" → banks).
+   Name matches first, then topic matches, Trinity cards before plain quotes; at most `max`. */
 function mkFind(q, data, max = 8){
   const s = mkNorm(q); if (!s) return [];
   const out = [], seen = new Set();
   const add = r => { if (!seen.has(r.mkt + r.sym)){ seen.add(r.mkt + r.sym); out.push(r); } };
-  Object.values(data.ipos).forEach(x => { if ((x.brand + ' ' + x.ticker + ' ' + x.name).toLowerCase().includes(s)) add({sym:x.ticker, mkt:'TH', title:x.brand.split(' · ')[0], open:x.id}); });
+  const card = x => ({sym:x.ticker, mkt:'TH', title:x.brand.split(' · ')[0], open:x.id});
+  Object.values(data.ipos).forEach(x => { if ((x.brand + ' ' + x.ticker + ' ' + x.name).toLowerCase().includes(s)) add(card(x)); });
   Object.keys(data.th).forEach(sym => { const n = data.names[sym] || ''; if ((sym + ' ' + n).toLowerCase().includes(s)) add({sym, mkt:'TH', title:sym, sub:n}); });
   Object.entries(data.us).forEach(([sym, u]) => { if ((sym + ' ' + (u.n || '')).toLowerCase().includes(s)) add({sym, mkt:'US', title:sym, sub:u.n}); });
+  mkTopics(q).forEach(tp => {
+    const inTopic = sym => { const x = data.th[sym] || {}; return (tp.sec || []).includes(x.sec) || (tp.k || []).includes(x.k) || (tp.sym || []).includes(sym); };
+    const ipos = Object.values(data.ipos);
+    ipos.filter(x => (tp.cat || []).includes(x.cat) || inTopic(x.ticker)).forEach(x => add(card(x)));
+    Object.keys(data.th).filter(inTopic).forEach(sym => { if (!ipos.some(x => x.ticker === sym)) add({sym, mkt:'TH', title:sym, sub:data.names[sym] || ''}); });
+    (tp.us || []).forEach(sym => { const u = data.us[sym]; if (u) add({sym, mkt:'US', title:sym, sub:u.n}); });
+  });
   return out.slice(0, max);
 }
 /* dividend per share from the stock card's latest year ("ปันผลปี 68"), over today's price, in % */
@@ -108,9 +139,25 @@ function mkOverviewHTML(){
       ${tile('gold', '◆', t('mk.tab.gold'), LIVE.gold && LIVE.gold.sim ? t('mk2.goldSim') : t('mk2.goldSub'))}
       ${tile('bond', '%', t('mk.tab.bond'), t('mk2.bondSub'))}
       ${tile('stock:US', '$', t('mk2.us'), t('mk2.usSub'))}
+      ${tile('dr', '⇄', t('mk2.dr'), t('mk2.drSub'))}
+      ${tile('etf', '≡', t('mk2.etf'), t('mk2.etfSub'))}
+      ${tile('reit', '⌂', t('mk2.reit'), t('mk2.reitSub'))}
       ${tile('th', '▤', t('mk2.thAll'), t('mk2.thAllSub'))}
     </div>
     ${closing.length ? `<div class="sec-title"><h2>${t('mk.closing')}</h2><em>${t('mk.closingSub')}</em></div><div class="slist">${closing.map(fundRow).join('')}</div>` : ''}`;
+}
+/* other listed products with real closes (k in LIVE.th): DR = foreign stock receipts, ETF, REIT and infrastructure funds.
+   Each page says what the product is and what to watch out for, then lists the prices. No buy button: there is no card to check. */
+const MK_XA = ['dr', 'etf', 'reit'];
+function mkXaSyms(k){ return Object.keys(LIVE.th).filter(s => LIVE.th[s].k === k); }
+function mkXaHTML(k){
+  const syms = mkXaSyms(k);
+  const rows = syms.map(s => { const q = LIVE.th[s]; return qrow({sym:s, mkt:'TH', sub:LIVE.names[s] || s, p:q.p || 0, last:q.l, cur:'THB'}); });
+  return `<div class="card about" style="margin:14px 16px 0"><h3 style="margin:0 0 6px">${t('xa.' + k + '.what')}</h3><p>${t('xa.' + k + '.body')}</p>
+      <ul class="list"><li>${t('xa.' + k + '.p1')}</li><li>${t('xa.' + k + '.risk')}</li></ul></div>
+    <div class="sec-title"><h2>${t('xa.list')}</h2><em>${t('xa.' + k + '.listSub')}</em></div>
+    <div class="slist">${rows.join('')}</div>
+    <p class="asof" style="margin-top:8px">${syms.length && typeof priceNote === 'function' ? priceNote(syms[0]) : ''}</p>`;
 }
 /* detail pages (th / gold / bond / stock) get a back bar to the overview instead of the old tabs */
 function mkDetailBar(mt){

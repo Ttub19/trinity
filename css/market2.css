@@ -21,6 +21,8 @@
 
 .mkchips{padding-top:0}
 .mkentries{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 16px}
+/* an odd last tile takes the whole row */
+.mkentry:last-child:nth-child(odd){grid-column:1/-1;min-height:0}
 .mkentry{display:grid;gap:2px;align-content:start;min-height:96px;padding:12px;border:0;border-radius:18px;background:var(--track);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
 .mke-ic{display:grid;place-items:center;width:32px;height:32px;margin-bottom:6px;border-radius:10px;background:var(--surface);font-weight:700;font-size:15px}
 .mkentry b{font-size:15px;font-weight:600}

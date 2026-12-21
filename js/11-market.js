@@ -6,8 +6,11 @@ const mktSrc = mt => ({
   th:[['https://www.set.or.th/th/market/index/set/overview', t('mk.srcSet')]],
   gold:[['https://www.goldtraders.or.th/', t('mk.srcGold')]],
   bond:[['https://www.thaibma.or.th/EN/Market/YieldCurve/Government.aspx', 'ThaiBMA: Government Bond Yield Curve']],
-  stock:[['https://www.set.or.th/th/market/index/set100/overview', t('mk.srcSetLong')]]
-})[mt];
+  stock:[['https://www.set.or.th/th/market/index/set100/overview', t('mk.srcSetLong')]],
+  dr:[['https://www.set.or.th/th/market/product/dr/overview', 'SET: DR'], ['https://finance.yahoo.com/', t('xa.src')]],
+  etf:[['https://www.set.or.th/th/market/product/etf/overview', 'SET: ETF'], ['https://finance.yahoo.com/', t('xa.src')]],
+  reit:[['https://www.set.or.th/th/listing/equities/reits', 'SET: REIT'], ['https://finance.yahoo.com/', t('xa.src')]]
+})[mt] || [];
 function idxCard(k, big){
   const i = LIVE.idx[k], up = i.p > 0 ? 'up' : i.p < 0 ? 'down' : 'flat';
   const idxNote = (state.mdata && state.mdata.mode === 'trinity') ? LIVE.asof : i.sim === false ? t('mk.idxReal', {d:thaiShortDate(i.date)}) : t('mk.demoData');
@@ -49,6 +52,7 @@ function marketScreen(){
   let body = '';
   const mk2 = typeof mkOverviewHTML === 'function';   /* mixed layout: js/40-market.js */
   if (mt === 'rec') body = mk2 ? mkOverviewHTML() : recTab();
+  else if (typeof MK_XA !== 'undefined' && MK_XA.includes(mt)) body = mkXaHTML(mt);
   else if (mt === 'th'){
     body = `${idxCard('SET', true)}
       <div class="idxgrid">${['SET50','SET100','SETHD','SETESG','mai'].map(k => idxCard(k)).join('')}</div>
