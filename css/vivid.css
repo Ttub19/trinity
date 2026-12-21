@@ -123,3 +123,20 @@
 .fdrow.off{opacity:.5}
 .fdhide2{margin-left:auto;padding:6px 0;border:0;background:none;color:var(--muted);font:inherit;font-size:13px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .fdhide2[aria-pressed="true"]{color:var(--ink)}
+
+/* Hover: a light tint of the page's own colour instead of dark grey (grey looked black on the colour blocks).
+   Only for a real mouse, so a tapped row on a phone does not stay tinted. --pgc is the page's block colour;
+   pages without a block (account, stock card) use the app accent. */
+#app{--pgc:var(--acc)}
+#app:has(> .pg-home){--pgc:#2563EB} #app:has(> .pg-market){--pgc:#C2410C} #app:has(> .pg-fund){--pgc:#A21CAF}
+#app:has(> .pg-assets){--pgc:#0E7490} #app:has(> .pg-tx){--pgc:#7C3AED}
+#app :is(.htile, .srow, .fdrow, .mrow, .asrow, .aspill, .mkc, .mkg, .mkc-row, .hcard, .tx3row){transition:background-color .15s ease}
+.pgband :is(.hbal, .profbtn, .hm-pick, .hp-next, .mki, .mkg){transition:background-color .15s ease}
+@media (hover:hover){
+  /* boxes on the colour block: a lighter shade of that colour */
+  :root:is([data-theme],:not([data-theme])) .pgband :is(.hbal, .profbtn):hover{background:rgb(255 255 255 / .30) !important}
+  :root:is([data-theme],:not([data-theme])) .pgband :is(.hm-pick, .hp-next, button.mki, a.mki):hover{background:rgb(255 255 255 / .16) !important}
+  /* rows and cards below the block: a faint wash of the page colour */
+  .screen:not(.dark) #app :is(.htile, button.srow, .fdrow, button.mrow, summary.mrow, button.asrow, .aspill, .mkc-row, button.hcard, [data-mkcat]):hover{
+    background:color-mix(in srgb, var(--pgc) 16%, var(--surface)) !important}
+}
