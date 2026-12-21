@@ -29,6 +29,7 @@ function home(){
     <div class="noresult" id="noresult" hidden>${t('home.noresult')}</div>
     <p class="asof">${typeof srcLine === "function" ? srcLine() : `ราคา ณ ${LIVE.asof} · สแนปช็อตจาก SET ไม่ใช่เรียลไทม์`}</p>${LANG === 'en' ? `<p class="asof">${t('home.thaiData')}</p>` : ''}
     <div class="sec-title"><h2>${t('hm.today')}</h2></div>
+    ${typeof taxDeadlineHomeHTML === 'function' ? taxDeadlineHomeHTML() : ''}
     ${typeof hmCardsHTML === 'function' ? hmCardsHTML() + hmNotesHTML() : ''}
     <p class="disclaimer">${t('home.disclaimer')}</p>
     <p class="disclaimer">${t('lg.note')}</p>`;
