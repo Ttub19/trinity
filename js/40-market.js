@@ -108,9 +108,25 @@ function mkOverviewHTML(){
       ${tile('gold', '◆', t('mk.tab.gold'), LIVE.gold && LIVE.gold.sim ? t('mk2.goldSim') : t('mk2.goldSub'))}
       ${tile('bond', '%', t('mk.tab.bond'), t('mk2.bondSub'))}
       ${tile('stock:US', '$', t('mk2.us'), t('mk2.usSub'))}
+      ${tile('dr', '⇄', t('mk2.dr'), t('mk2.drSub'))}
+      ${tile('etf', '≡', t('mk2.etf'), t('mk2.etfSub'))}
+      ${tile('reit', '⌂', t('mk2.reit'), t('mk2.reitSub'))}
       ${tile('th', '▤', t('mk2.thAll'), t('mk2.thAllSub'))}
     </div>
     ${closing.length ? `<div class="sec-title"><h2>${t('mk.closing')}</h2><em>${t('mk.closingSub')}</em></div><div class="slist">${closing.map(fundRow).join('')}</div>` : ''}`;
+}
+/* other listed products with real closes (k in LIVE.th): DR = foreign stock receipts, ETF, REIT and infrastructure funds.
+   Each page says what the product is and what to watch out for, then lists the prices. No buy button: there is no card to check. */
+const MK_XA = ['dr', 'etf', 'reit'];
+function mkXaSyms(k){ return Object.keys(LIVE.th).filter(s => LIVE.th[s].k === k); }
+function mkXaHTML(k){
+  const syms = mkXaSyms(k);
+  const rows = syms.map(s => { const q = LIVE.th[s]; return qrow({sym:s, mkt:'TH', sub:LIVE.names[s] || s, p:q.p || 0, last:q.l, cur:'THB'}); });
+  return `<div class="card about" style="margin:14px 16px 0"><h3 style="margin:0 0 6px">${t('xa.' + k + '.what')}</h3><p>${t('xa.' + k + '.body')}</p>
+      <ul class="list"><li>${t('xa.' + k + '.p1')}</li><li>${t('xa.' + k + '.risk')}</li></ul></div>
+    <div class="sec-title"><h2>${t('xa.list')}</h2><em>${t('xa.' + k + '.listSub')}</em></div>
+    <div class="slist">${rows.join('')}</div>
+    <p class="asof" style="margin-top:8px">${syms.length && typeof priceNote === 'function' ? priceNote(syms[0]) : ''}</p>`;
 }
 /* detail pages (th / gold / bond / stock) get a back bar to the overview instead of the old tabs */
 function mkDetailBar(mt){

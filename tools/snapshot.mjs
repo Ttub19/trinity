@@ -83,13 +83,14 @@ for (const tk of TH){
   r.timestamp.forEach((ts, i) => {
     const r2 = x => x > 0 ? round(x) : x, c = r2(q.close[i]), v = q.volume[i];
     if (!(c > 0)) return;
-    if (prior && Math.abs(c / prior - 1) > 0.3) problems.push(`${tk} ${bkk(ts)} moved ${round((c / prior - 1) * 100)}% (over SET's 30% limit)`);
+    if (prior && v > 0 && Math.abs(c / prior - 1) > 0.3) problems.push(`${tk} ${bkk(ts)} moved ${round((c / prior - 1) * 100)}% (over SET's 30% limit)`);
     if (prior && v > 0){
       const row = [bkk(ts), tk, prior, r2(q.open[i]), r2(q.high[i]), r2(q.low[i]), c, '', v, round(v * c), 0, 0, v, round(v * c), '', '', '', '', '', '', prior, r2(q.open[i]), r2(q.high[i]), r2(q.low[i]), c, v];
       lines.push(row.map(x => x === null || x === undefined ? '' : x).join(','));
       n++; if (bkk(ts) > latest) latest = bkk(ts);
     }
-    prior = c;
+    /* a day with no trades is not a close: Yahoo sometimes has one on a Thai holiday with a wrong price (DIF, TFFIF 23 Oct 2025) */
+    if (v > 0 || !prior) prior = c;
   });
   console.log(`${tk.padEnd(7)} ${n} days`);
   if (n < 20) problems.push(tk + ': fewer than 20 trading days');

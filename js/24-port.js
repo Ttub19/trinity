@@ -489,18 +489,21 @@ function quoteScreen(){
   const own = !us && Object.values(IPOS).find(x => x.ticker === sym);
   const name = us ? q.n : (LIVE.names[sym] || (own ? own.name : sym));
   const last = us ? q.p : q.l, pc = us ? q.pc : q.p, chg = us ? q.c : q.c, cur = t(us ? 'pt.usd' : 'pt.baht');
-  const link = us ? null : ['https://www.set.or.th/' + (LANG === 'en' ? 'en' : 'th') + '/market/product/stock/quote/' + encodeURIComponent(sym) + '/price', t('pt.qSet')];
-  const kv = us ? [[t('pt.qPrev'), nf(q.prev), cur]] : [['P/E', q.pe ? nf(q.pe) : '–', q.pe ? t('pt.timesU') : ''], [t('pt.qDy'), q.dy ? nf(q.dy) : '–', q.dy ? t('pt.pctYr') : ''], [t('pt.qVal'), q.v ? nf(q.v, 0) : '–', q.v ? t('pt.mBahtU') : '']];
-  return pageTop(sym, t(us ? 'pt.qUS' : 'pt.qTH')) + `
+  /* q.k: DR, ETF or REIT (js/40-market.js). SET keeps DR and ETF quotes under their own product path. */
+  const xk = !us && q.k, xpath = xk === 'dr' || xk === 'etf' ? xk : 'stock';
+  const link = us ? null : ['https://www.set.or.th/' + (LANG === 'en' ? 'en' : 'th') + '/market/product/' + xpath + '/quote/' + encodeURIComponent(sym) + '/price', t('pt.qSet')];
+  const kv = us ? [[t('pt.qPrev'), nf(q.prev), cur]] : xk ? [[t('pt.qPrev'), nf(last - chg), cur], [t('pt.qVal'), q.v ? nf(q.v, 0) : '–', q.v ? t('pt.mBahtU') : '']] : [['P/E', q.pe ? nf(q.pe) : '–', q.pe ? t('pt.timesU') : ''], [t('pt.qDy'), q.dy ? nf(q.dy) : '–', q.dy ? t('pt.pctYr') : ''], [t('pt.qVal'), q.v ? nf(q.v, 0) : '–', q.v ? t('pt.mBahtU') : '']];
+  return pageTop(sym, xk ? t('mk.tab.' + xk) : t(us ? 'pt.qUS' : 'pt.qTH')) + `
     <div class="pthero"><span>${esc(name)}${!us && q.sec ? ` · ${t('pt.qSec', {s:SEC_TH.includes(q.sec) ? t('pt.sec.' + q.sec) : esc(q.sec)})}` : ''}</span><b class="num">${nf(last)}<small> ${cur}</small></b>
       <p class="small" style="margin:4px 0 0">${chgHTML(pc)} <span class="muted">${q.short ? '≈' : ''}${chg > 0 ? '+' : ''}${t('pt.qChg', {n:nf(chg), c:cur})}</span></p>
       <p class="small muted" style="margin:2px 0 0">${us ? (q.sim === false ? t('pt.qUsReal', {d:LIVE.usAsof}) : t('pt.qMock')) : (typeof priceNote === 'function' ? priceNote(sym) : t('pt.qMock'))}</p></div>
     <div class="kv" style="margin:14px 16px 0;grid-template-columns:repeat(${kv.length},minmax(0,1fr))">${kv.map(([l, v, u]) => `<div><span>${l}</span><b class="num">${v} <small>${u}</small></b></div>`).join('')}</div>
-    ${us ? '' : `<div class="card about" style="margin:12px 16px 0"><h3 style="margin:0 0 6px">${t('pt.qMeanT')}</h3><ul class="list">
+    ${xk ? `<div class="card about" style="margin:12px 16px 0"><h3 style="margin:0 0 6px">${t('xa.' + xk + '.what')}</h3><p>${t('xa.' + xk + '.body')}</p>
+      <ul class="list"><li>${t('xa.' + xk + '.p1')}</li><li>${t('xa.' + xk + '.risk')}</li></ul></div>` : us ? '' : `<div class="card about" style="margin:12px 16px 0"><h3 style="margin:0 0 6px">${t('pt.qMeanT')}</h3><ul class="list">
       <li><b>P/E</b> ${t('pt.qPe1')}${q.pe ? t('pt.qPe2', {n:nf(q.pe), y:nf(q.pe, 0)}) : ''} ${t('pt.qPe3')}</li>
       <li><b>${t('pt.qDy')}</b> ${t('pt.qDyBody')}</li>
       <li><b>${t('pt.qVal')}</b> ${t('pt.qValBody')}</li></ul></div>`}
-    <div class="card about" style="margin:12px 16px 0"><p style="margin:0">${t('pt.qNoCard')}${us ? t('pt.qNoUS') : ''}</p>
+    <div class="card about" style="margin:12px 16px 0"><p style="margin:0">${xk ? t('xa.noCard') : t('pt.qNoCard')}${us ? t('pt.qNoUS') : ''}</p>
       ${link ? `<a class="ghostbtn" href="${link[0]}" target="_blank" rel="noopener" style="margin-top:10px;text-decoration:none">${link[1]} ${EXT_SVG}</a>` : ''}</div>
     <p class="disclaimer">${t('pt.learnOnly')}</p>`;
 }

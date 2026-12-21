@@ -33,6 +33,13 @@ const extra = fetchImpl => ({fetch:fetchImpl, rerender(){}, toast(){}, URLSearch
   check('price history for charts', L(c).hist && L(c).hist.CPALL && L(c).hist.CPALL.length > 200);
   const lastBar = L(c).hist.CPALL[L(c).hist.CPALL.length - 1];
   check('price history keeps open, high and low for candles (low <= open, close <= high)', lastBar.d === meta.asof && lastBar.l <= Math.min(lastBar.o, lastBar.v) && lastBar.h >= Math.max(lastBar.o, lastBar.v));
+  /* DR, ETF and REIT rows: real closes like the stocks, but kept out of the SET100 movers lists */
+  const xa = Object.keys(L(c).th).filter(k => L(c).th[k].k);
+  check('14 DR / ETF / REIT products, each with a name', xa.length === 14 && xa.every(k => L(c).names[k]));
+  check('each one has a real close for the latest day and keeps its kind', xa.every(k => L(c).th[k].sim === false && L(c).th[k].date === meta.asof && L(c).th[k].l > 0 && ['dr', 'etf', 'reit'].includes(L(c).th[k].k)));
+  check('AAPL80 close is the CSV close', L(c).th.AAPL80.l === +csv.split('\n').filter(l => l.startsWith(meta.asof + ',AAPL80,'))[0].split(',')[6]);
+  check('movers lists have no DR, ETF or REIT', [...L(c).gain, ...L(c).lose, ...L(c).val].every(([s]) => !xa.includes(s)));
+  check('no CSV row moves over 30% from its prior close (snapshot.mjs refuses those)', csv.trim().split('\n').slice(1).every(l => { const x = l.split(','), pr = +x[2], cl = +x[6]; return !(pr > 0) || Math.abs(cl / pr - 1) <= 0.3; }));
   check('intraday file is for the latest trading day and is read', intra.date === meta.asof && L(c).intra && L(c).intra.date === meta.asof && L(c).intra.s.CPALL.length > 20);
 
   /* bad meta values keep their demo numbers (and demo labels) */

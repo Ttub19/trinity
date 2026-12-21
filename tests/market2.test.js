@@ -34,4 +34,19 @@ check('falls back to popular', c.mkMyBrands([], [], ['x', 'y']).join() === 'x,y'
 check('at most 6', c.mkMyBrands(['1', '2', '3', '4', '5', '6', '7'], [], []).length === 6);
 const ud = require('vm').runInContext('mkUpDown', c)([1.2, -0.3, 0, 2]);
 check('up / down count', ud.up === 2 && ud.down === 1 && ud.flat === 1);
+/* DR / ETF / REIT pages: kinds and the snapshot tool's symbol list */
+{
+  const fs = require('fs'), path = require('path');
+  const m = fs.readFileSync(path.join(__dirname, '..', 'js/08-data-market.js'), 'utf8');
+  const block = m.match(/\n  th:\{([\s\S]*?)\n  \}/)[1];
+  const TH = [...block.matchAll(/^\s+([A-Z0-9]+):\s*\{l:/gm)].map(x => x[1]);
+  check('snapshot.mjs reads the new DR, ETF and REIT symbols', ['AAPL80', 'TENCENT80', 'TDEX', 'GLD', 'CPNREIT', 'DIF'].every(s => TH.includes(s)));
+  const d = load(['js/02-data-stocks.js', 'js/08-data-market.js', 'js/40-market.js']);
+  check('MK_XA kinds', require('vm').runInContext('MK_XA', d).join() === 'dr,etf,reit');
+  check('6 DR, 3 ETF, 5 REIT', d.mkXaSyms('dr').length === 6 && d.mkXaSyms('etf').length === 3 && d.mkXaSyms('reit').length === 5);
+  check('brand words find them: แอปเปิล finds AAPL80, เซ็นทรัล finds CPNREIT', (() => {
+    const L = require('vm').runInContext('LIVE', d), dd = {ipos:{}, th:L.th, names:L.names, us:{}};
+    return d.mkFind('แอปเปิล', dd).some(r => r.sym === 'AAPL80') && d.mkFind('เซ็นทรัล', dd).some(r => r.sym === 'CPNREIT');
+  })());
+}
 done();
