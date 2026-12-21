@@ -102,14 +102,18 @@ function checkedMessage(text, v){
     ? {role:'assistant', content:text, checked:{ok:true, problems:[], cites:v.cited.map(f => ({id:f.id, text:f.text, src:f.src}))}}
     : {role:'assistant', content:t('vf.hidden'), checked:{ok:false, problems:v.problems, cites:[]}};
 }
+/* answer text without [F#] tags and the spaces they leave ("15.3 เท่า [F3]." -> "15.3 เท่า.") */
+function stripCites(text){
+  return String(text || '').replace(CITE_RE, '').replace(/[ \t]+([.,;:!?)\]]|\n|$)/g, '$1').replace(/[ \t]{2,}/g, ' ').replace(/\n{3,}/g, '\n\n').trim();
+}
 function bubbleHTML(m){
   if (m.role === 'user') return `<div class="bubble me">${esc(m.content)}</div>`;
   const c = m.checked;
-  if (!c) return `<div class="bubble ai">${esc(m.content)}</div>`;
+  if (!c) return `<div class="bubble ai">${esc(stripCites(m.content))}</div>`;
   if (!c.ok) return `<div class="bubble ai blocked"><b>${t('vf.blockedT')}</b><span class="vline">${t('vf.blockedTry')}</span><span class="vchk bad">${STOP_SVG}${t('vf.found')} ${esc(c.problems.join(' · '))}</span></div>`;
-  const order = c.cites.map(x => x.id);
-  const body = esc(m.content).replace(CITE_RE, (mm, list) => list.split(/[,，]/).map(s => s.trim()).map(id => order.includes(id) ? `<sup class="cn">${order.indexOf(id) + 1}</sup>` : '').join('')).replace(/[ \t]+(<sup)/g, '$1').trim();
-  const src = c.cites.length ? `<details class="vsrc"><summary>${t('vf.srcN', {n:c.cites.length})}</summary><ol>${c.cites.map(x => `<li>${esc(x.text)}<span>${esc(x.src)}</span></li>`).join('')}</ol></details>` : '';
+  /* the [F#] tags are for the number check only; the reader sees plain text, and the facts used are listed under "ที่มา" */
+  const body = esc(stripCites(m.content));
+  const src = c.cites.length ? `<details class="vsrc"><summary>${t('vf.srcN', {n:c.cites.length})}</summary><ul>${c.cites.map(x => `<li>${esc(x.text)}<span>${esc(x.src)}</span></li>`).join('')}</ul></details>` : '';
   const hasNum = numbersIn(m.content.replace(CITE_RE, ' ')).some(({n}) => n > 10);
   const badge = c.rule ? t('vf.bRule') : hasNum ? t('vf.bNum') : t('vf.bNoAdv');
   return `<div class="bubble ai">${body}<span class="vchk ok">${CHECK_SVG}${badge}</span>${src}</div>`;

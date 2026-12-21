@@ -54,6 +54,13 @@ const extra = fetchImpl => ({fetch:fetchImpl, rerender(){}, toast(){}, URLSearch
     check('peInfo: MAJOR has no peers in its sector, so no average', (q => q && q.avg === null)(e.peInfo(ipos.major)));
     const f = e.factsOf(ipos.cpall).map(x => x.text).join('\n');
     check('AI facts carry the P/E, the EPS and the sector average', f.includes('P/E ของ CPALL ราว ' + L(e).th.CPALL.pe.toFixed(1)) && f.includes(String(L(e).th.CPALL.eps)) && f.includes('P/E เฉลี่ยของหุ้นกลุ่มเดียวกัน'));
+    /* the [F#] tags are for the number check only: the answer the user reads has no reference numbers */
+    check('stripCites removes the tags and the spaces they leave', e.stripCites('P/E ราว 15.3 เท่า [F3]. เฉลี่ย 17.3 เท่า[F4, F5]\nจบ [F1]') === 'P/E ราว 15.3 เท่า. เฉลี่ย 17.3 เท่า\nจบ');
+    const cf = e.factsOf(ipos.cpall), pe = cf.find(x => /^P\/E ของ/.test(x.text));
+    const ans = `P/E ของ CPALL ราว ${L(e).th.CPALL.pe.toFixed(1)} เท่า [${pe.id}]`;
+    const bub = e.bubbleHTML(e.checkedMessage(ans, e.verifyAnswer(ans, {data:cf.map(x => '[' + x.id + '] ' + x.text).join('\n'), question:'P/E', facts:cf, needCite:true})));
+    check('checked AI answer: no [F#], no superscript number, sources still listed', !/\[F\d|<sup/.test(bub) && bub.includes('vsrc') && bub.includes('<ul>') && !bub.includes('<ol>'));
+    check('an unchecked bubble has no [F#] either', !e.bubbleHTML({role:'assistant', content:'ราว 15.3 เท่า [F1]'}).includes('[F1]'));
   }
   /* DR, ETF and REIT rows: real closes like the stocks, but kept out of the SET100 movers lists */
   const xa = Object.keys(L(c).th).filter(k => L(c).th[k].k);
