@@ -88,7 +88,7 @@ function mkChecksHTML(){
   const bad = ids.filter(id => foundCount(IPOS[id]) > 0).sort((a, b) => foundCount(IPOS[b]) - foundCount(IPOS[a])).slice(0, 3);
   const row = (id, txt) => `<button type="button" class="mkc-row" data-open="${id}">${typeof stockLogo === 'function' ? stockLogo(id) : ''}<span><b>${esc(IPOS[id].brand.split(' · ')[0])}</b><em>${txt}</em></span></button>`;
   return `<div class="sec-title"><h2>${t('mk3.checks')}</h2><em>${t('mk3.checksSub')}</em></div>
-    <div class="mkchecks"><div class="mkc ok"><h3>${MK_GROUP_IC.ok}${t('mk3.ok')}</h3>${ok.map(id => row(id, t('mk3.okRow'))).join('')}</div>
+    <div class="mkchecks"><div class="mkc ok"><h3>${MK_GROUP_IC.ok}${t('mk3.ok')}</h3>${ok.map(id => row(id, okLabel(IPOS[id]))).join('')}</div>
     <div class="mkc bad"><h3>${MK_GROUP_IC.warn}${t('mk3.bad')}</h3>${bad.map(id => row(id, t('sgn.know', {n:foundCount(IPOS[id])}))).join('')}</div></div>`;
 }
 function mkOverviewHTML(){

@@ -39,8 +39,8 @@ function ringCard(ipo){
   const n = foundCount(ipo), v = Object.values(ipo.checks), nc = v.filter(x => x === 'crit').length, na = v.filter(x => x === 'na').length;
   return `    <div class="card ringcard">
       <div class="verdict">${ring(ipo, 84)}<div>
-        <div class="count">${n ? `<b class="num">${n}</b> ${t('chk.count')}` : t('chk.none')}</div>
-        <div class="label">${t('chk.of6')}${nc ? ` · <span class="nw">${t('chk.critN', {n:nc})}</span>` : ''}</div></div></div>
+        <div class="count">${n ? `<b class="num">${n}</b> ${t('chk.count')}` : t('chk.noneOf', {k:passCount(ipo)})}</div>
+        <div class="label">${n ? t('chk.of6') : na ? t('chk.naRest', {n:na}) : t('chk.all6')}${nc ? ` · <span class="nw">${t('chk.critN', {n:nc})}</span>` : ''}</div></div></div>
       <ul class="results">${CHECKS.filter(k => ipo.checks[k.key] !== 'na').map(k => checkLine(ipo, k)).join('')}${naLine(ipo)}</ul>
       <p class="summary-text clamp" id="sumtext-${ipo.id}">${esc(ipo.summary)}</p>
       <button class="textbtn moretext" type="button" data-more="sumtext-${ipo.id}" aria-expanded="false" aria-controls="sumtext-${ipo.id}">${t('chk.more')}</button>

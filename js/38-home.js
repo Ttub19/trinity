@@ -50,7 +50,7 @@ function hmTileHTML(id){
     <span class="ht-top"><b>${esc(name)}</b><small>${s.ticker} · ${t('cat.' + s.cat)}${sim ? ` · <i class="ht-sim">${t('hm.sim')}</i>` : ''}</small></span>
     ${hmSpark(s.ticker)}
     <span class="ht-px"><span class="num">${nf(px)}</span><em class="chg ${dir} num">${p > 0 ? '▲' : p < 0 ? '▼' : '–'} ${nf(Math.abs(p))}%</em></span>
-    <span class="sgn ${lv}">${SGN_ICON[lv]}${n ? t('sgn.know', {n}) : t('sgn.okShort')}<span class="sr-only"> ${lv === 'ok' ? t('sgn.okLong') : lv === 'crit' ? t('sgn.crit') : t('sgn.warn')}</span></span></button>`;
+    <span class="sgn ${lv}">${SGN_ICON[lv]}${n ? t('sgn.know', {n}) : okLabel(s)}<span class="sr-only"> ${lv === 'ok' ? t('sgn.okLong') : lv === 'crit' ? t('sgn.crit') : t('sgn.warn')}</span></span></button>`;
 }
 function hmBrandsHTML(){
   const ids = hmOrder(Object.keys(IPOS), typeof obGet === 'function' ? obGet().brands : []);
@@ -67,7 +67,7 @@ function hmPickHTML(){
   if (!id) return '';
   const s = IPOS[id], n = foundCount(s);
   return `<button type="button" class="hm-pick" data-open="${id}"><img src="${OWL}" alt="" width="52" height="52">
-    <span><small>${t('hm.pickK')}</small><b>${t(n ? 'hm.pickWarn' : 'hm.pickOk', {b:esc(s.brand.split(' · ')[0]), n})}</b></span>${CHEV}</button>`;
+    <span><small>${t('hm.pickK')}</small><b>${t(n ? 'hm.pickWarn' : 'hm.pickOk', {b:esc(s.brand.split(' · ')[0]), n, k:passCount(s)})}</b></span>${CHEV}</button>`;
 }
 function hmPathHTML(){
   if (LS.get('trinity.path.v1', '') === 'done' || typeof quizPassed !== 'function') return '';
