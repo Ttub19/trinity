@@ -99,3 +99,24 @@
 .screen:not(.dark) .acseg{background:transparent;padding:0;border-radius:0;gap:14px}
 .screen:not(.dark) .acseg button{background:transparent;border-radius:0;padding:0 2px;min-width:0;color:var(--muted);white-space:nowrap;box-shadow:none}
 .screen:not(.dark) .acseg button[aria-checked="true"]{background:transparent;color:var(--ink);font-weight:700;box-shadow:inset 0 -2px 0 var(--ink)}
+
+/* ---- sub-pages (fund, buy, gold, bond, compare, stock news, open account, quiz, AI log, autosave) ----
+   Filled grey / brown boxes become flat boxes with the same thin frame as the home "today" cards;
+   status pills and news source pills become plain text; the autosave frequency picker is underlined text. */
+.screen:not(.dark){--frame:color-mix(in srgb, var(--ink) 16%, transparent)}
+.screen:not(.dark) #app :is(.scWarn, .duecard, .rule, .pthero, .wiOut, .cmpa, .promo, .audstats > div, .qopts button:not(.right):not(.wrong)){
+  background:transparent !important;border:1px solid var(--frame) !important;box-shadow:none !important}
+.screen:not(.dark) #app .group{background:transparent;border-color:var(--frame)}
+.screen:not(.dark) #app .fold > .group, .screen:not(.dark) #app .tab .group{border:0}
+.screen:not(.dark) #app .qopts button.right{background:transparent !important}
+/* status words (compare page): coloured text, no pill */
+.screen:not(.dark) #app .st{background:transparent !important;padding:0 !important;border-radius:0}
+/* news sources: the coloured dot and the outlet name, no pill */
+.screen:not(.dark) #app .srcs a:not(.copy){background:transparent;padding:4px 2px}
+.screen:not(.dark) #app .srcs{gap:4px 14px}
+/* AI log: the secondary button is an outline like the others */
+.screen:not(.dark) #app .audbtns .ghost{background:transparent !important;color:var(--ink);border:1px solid var(--frame) !important}
+/* autosave frequency (and any other .themeseg): text options, the picked one underlined */
+.screen:not(.dark) #app .themeseg{background:transparent;padding:0;gap:18px;display:flex;border-radius:0}
+.screen:not(.dark) #app .themeseg button{background:transparent !important;border-radius:0;box-shadow:none !important;color:var(--muted);padding:0 2px;flex:none}
+.screen:not(.dark) #app .themeseg button[aria-checked="true"]{color:var(--ink);font-weight:700;box-shadow:inset 0 -2px 0 var(--ink) !important}
