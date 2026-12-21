@@ -537,6 +537,15 @@ a{color:var(--ink)}
 .txres .pos{color:var(--good,#1b7f4a)}
 .txrules{margin:10px 0 0;padding-left:18px}
 .txrules li{margin:2px 0}
+/* tax-year countdown: last day to buy tax funds for this year (js/34-taxfund.js) */
+.txdue{margin:0 16px 12px;padding:12px 14px;background:var(--warn-soft);border:1.5px solid var(--warn,#b7791f);border-radius:16px}
+.txdue b{display:block;font-size:15px}
+.txdue p{margin:4px 0 0}
+.txdue.over{border-color:var(--line);background:var(--surface)}
+.screen:not(.dark) .card.txdue{padding:12px 14px;margin-left:16px;margin-right:16px;border:1.5px solid var(--warn,#b7791f);border-radius:16px;background:var(--warn-soft)}
+.screen:not(.dark) .card.txdue.over{border:1px solid var(--line);background:transparent}
+button.txhome{display:block;width:calc(100% - 32px);text-align:left;font:inherit;color:inherit;cursor:pointer}
+button.txhome small{display:block;margin-top:2px;color:var(--ink-2)}
 .mx0{background:var(--lens,#3b6fd8)} .mx1{background:color-mix(in srgb, var(--lens,#3b6fd8) 55%, var(--surface))}
 .mx2{background:var(--warn,#b7791f)} .mx3{background:var(--muted,#888)}
 /* one account, login security, basic mix (js/35-account.js) */
