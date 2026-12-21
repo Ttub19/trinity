@@ -21,7 +21,8 @@ const IC = {
 };
 IC.receipt = '<svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M5 2.8h12v16.4l-2-1.3-2 1.3-2-1.3-2 1.3-2-1.3-2 1.3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M8 7.5h6M8 11h6M8 14.5h3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
 /* round icon-only buttons (the word stays as the accessible name and tooltip), used for money actions across the app */
-const iconBtn = (cls, attrs, svg, label) => `<button type="button" class="${cls} icobtn" ${attrs} aria-label="${label}" title="${label}">${svg}</button>`;
+// cap: the short word shown under the icon (css/account2.css .icobtn::after); defaults to the label
+const iconBtn = (cls, attrs, svg, label, cap) => `<button type="button" class="${cls} icobtn" ${attrs} aria-label="${label}" title="${label}" data-cap="${cap || label}">${svg}</button>`;
 /* top up, withdraw, list: "list" uses the bottom tab's receipt icon */
 function wIconBtns(){
   return `<div class="wbtns wicons">${iconBtn('btn', 'data-pfgo="topup"', IC.plus, t('pf.topup'))}${iconBtn('ghost', 'data-pfgo="withdraw"', IC.out, t('pf.withdraw'))}${iconBtn('ghost', 'data-gotx', IC.receipt, t('pf.tx'))}</div>`;

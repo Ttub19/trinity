@@ -148,3 +148,17 @@
 @media (hover:hover) and (prefers-color-scheme: dark){
   :root:not([data-theme="light"]) .screen:not(.dark) #app :is(.htile, button.srow, .fdrow, button.mrow, summary.mrow, button.asrow, .aspill, .mkc-row, button.hcard, [data-mkcat]):hover{background:var(--track) !important}
 }
+/* market page, dark theme: the four group cards are framed in orange instead of a brown wash:
+   a thin orange frame on hover, a thicker one with a faint warm fill on the picked card */
+:root[data-theme="dark"] .screen:not(.dark) #app:has(> .pg-market) .mkgrp[data-mkcat][aria-pressed="true"]{background:color-mix(in srgb, #F97316 8%, var(--surface));border-color:#F97316;box-shadow:inset 0 0 0 1px #F97316}
+@media (hover:hover){
+  :root[data-theme="dark"] .screen:not(.dark) #app:has(> .pg-market) .mkgrp[data-mkcat]:hover{border-color:#F97316}
+  :root[data-theme="dark"] .screen:not(.dark) #app:has(> .pg-market) .mkgrp[data-mkcat]:not([aria-pressed="true"]):hover{background:var(--surface) !important}
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]) .screen:not(.dark) #app:has(> .pg-market) .mkgrp[data-mkcat][aria-pressed="true"]{background:color-mix(in srgb, #F97316 8%, var(--surface));border-color:#F97316;box-shadow:inset 0 0 0 1px #F97316}
+}
+@media (hover:hover) and (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]) .screen:not(.dark) #app:has(> .pg-market) .mkgrp[data-mkcat]:hover{border-color:#F97316}
+  :root:not([data-theme="light"]) .screen:not(.dark) #app:has(> .pg-market) .mkgrp[data-mkcat]:not([aria-pressed="true"]):hover{background:var(--surface) !important}
+}

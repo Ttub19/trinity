@@ -39,9 +39,11 @@
 .acsrc > :not(summary){padding:0 14px 14px}
 .acdanger .mrow b{color:var(--crit)}
 /* round icon-only buttons (js/12-profile.js iconBtn): money actions, the stock page's compare/share/clip */
-.wbtns.wicons{display:flex;gap:12px;margin-top:14px}
-.icobtn{display:inline-grid !important;place-items:center;width:52px;height:52px;min-height:52px !important;padding:0 !important;border-radius:50% !important;flex:none}
-.icobtn svg{width:22px;height:22px;display:block}
-.aspill.icobtn{width:40px;height:40px;min-height:40px !important}
-.aspill.icobtn svg{width:18px;height:18px}
-.cardacts.icorow{display:flex;gap:12px;justify-content:flex-start}
+.wbtns.wicons{display:flex;gap:26px;margin-top:14px;padding:0 6px}
+.icobtn{position:relative;display:inline-grid !important;place-items:center;width:44px;height:44px;min-height:44px !important;padding:0 !important;border-radius:50% !important;flex:none;overflow:visible !important;margin-bottom:22px}
+.icobtn svg{width:18px;height:18px;display:block}
+/* the word under the icon (data-cap from iconBtn); part of the button, so tapping it works too */
+.icobtn::after{content:attr(data-cap);position:absolute;top:calc(100% + 6px);left:50%;transform:translateX(-50%);font-family:var(--body);font-size:12px;font-weight:500;line-height:1.2;color:var(--muted);white-space:nowrap;letter-spacing:0}
+.aspill.icobtn{width:36px;height:36px;min-height:36px !important;margin-bottom:18px}
+.aspill.icobtn svg{width:16px;height:16px}
+.cardacts.icorow{display:flex;gap:26px;justify-content:flex-start;padding:0 6px}
