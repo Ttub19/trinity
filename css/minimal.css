@@ -88,3 +88,14 @@
 /* home "today" cards (clip, word of the day): a thin framed box, like the market check boxes (.mkc) */
 .screen:not(.dark) .hcards .hcard{border:1px solid color-mix(in srgb, var(--ink) 16%, transparent);border-radius:16px;background:transparent;padding:14px}
 .screen:not(.dark) .hcards .hc-clip span{padding-right:44px}
+/* account settings rows (js/39-account.js line()): the control drops under the title when the row is too narrow,
+   instead of squeezing the title to a few letters and sitting on top of it */
+.screen:not(.dark) .acline{display:flex;flex-wrap:wrap;align-items:center;column-gap:12px;row-gap:6px}
+.screen:not(.dark) .acline .mic{flex:none}
+.screen:not(.dark) .acline .mtx{flex:1 1 auto;min-width:5em}
+.screen:not(.dark) .acline > :last-child{margin-left:auto}
+.screen:not(.dark) .acline:has(.switch){flex-wrap:nowrap}
+/* theme / language pickers: text options, the picked one underlined (same as the other tabs), no filled pill */
+.screen:not(.dark) .acseg{background:transparent;padding:0;border-radius:0;gap:14px}
+.screen:not(.dark) .acseg button{background:transparent;border-radius:0;padding:0 2px;min-width:0;color:var(--muted);white-space:nowrap;box-shadow:none}
+.screen:not(.dark) .acseg button[aria-checked="true"]{background:transparent;color:var(--ink);font-weight:700;box-shadow:inset 0 -2px 0 var(--ink)}
