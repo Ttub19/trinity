@@ -85,3 +85,6 @@
 .screen:not(.dark) .asnext b{color:var(--note-ink)}
 /* cards that sit straight on the page (fund page) lost their side space when they were flattened */
 .screen:not(.dark) #app > .card{margin-left:16px;margin-right:16px}
+/* home "today" cards (clip, word of the day): a thin framed box, like the market check boxes (.mkc) */
+.screen:not(.dark) .hcards .hcard{border:1px solid color-mix(in srgb, var(--ink) 16%, transparent);border-radius:16px;background:transparent;padding:14px}
+.screen:not(.dark) .hcards .hc-clip span{padding-right:44px}
