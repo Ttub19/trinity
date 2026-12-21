@@ -8,6 +8,8 @@
 //   data/intraday.json  5-minute prices of every Thai stock for the latest trading day (the chart's "1 day" view)
 // Gold only (prices on the association page change during the day; stock prices do not need a refetch):
 //   node tools/snapshot.mjs --gold-only
+// Earnings per share only (Yahoo key statistics, for the P/E the app shows):
+//   node tools/snapshot.mjs --eps-only
 // Intraday only, for the trading day already in data/eod-meta.json:
 //   node tools/snapshot.mjs --intraday-only
 // Source: Yahoo Finance chart data (delayed, end of day). Thai trading value is estimated as close x volume.
@@ -20,6 +22,8 @@ const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace
 const market = fs.readFileSync(path.join(ROOT, 'js/08-data-market.js'), 'utf8');
 const block = name => { const m = market.match(new RegExp('\\n  ' + name + ':\\{([\\s\\S]*?)\\n  \\}')); if (!m) throw new Error('LIVE.' + name + ' not found'); return m[1]; };
 const TH = [...block('th').matchAll(/^\s+([A-Z0-9]+):\s*\{l:/gm)].map(m => m[1]);
+/* Thai stocks only, not DR / ETF / REIT rows (k:'...'): they have no earnings per share */
+const TH_STOCKS = [...block('th').matchAll(/^\s+([A-Z0-9]+):\s*\{l:(.*)$/gm)].filter(m => !/\bk:'/.test(m[2])).map(m => m[1]);
 const US = [...block('us').matchAll(/^\s+([A-Z0-9.]+):\s*\{n:/gm)].map(m => m[1]);
 const TH_IDX = {SET:'^SET.BK', SET50:'^SET50.BK', SET100:'^SET100.BK', SETHD:'^SETHD.BK', SETESG:'^SETESG.BK', mai:'^MAI.BK'};
 const US_IDX = {'S&P 500':'^GSPC', 'Nasdaq':'^IXIC', 'Dow Jones':'^DJI'};
@@ -58,11 +62,40 @@ async function intraday(date){
   console.log(`Saved data/intraday.json (${Object.keys(s).length} stocks, ${date})`);
 }
 
+/* Earnings per share over the last 4 quarters (Yahoo key statistics), for P/E = close / EPS in the app.
+   Yahoo wants a cookie and a crumb for this. Returns {SYM:{eps, to}}, to = last day of the latest quarter. */
+async function fetchEps(){
+  const ua = {'User-Agent':'Mozilla/5.0 (trinity-demo snapshot)'};
+  const r0 = await fetch('https://fc.yahoo.com', {headers:ua, redirect:'manual'});
+  const cookie = (r0.headers.getSetCookie ? r0.headers.getSetCookie() : [r0.headers.get('set-cookie') || '']).map(c => c.split(';')[0]).join('; ');
+  const crumb = await (await fetch('https://query1.finance.yahoo.com/v1/test/getcrumb', {headers:{...ua, Cookie:cookie}})).text();
+  if (!cookie || !crumb || crumb.length > 40) throw new Error('no Yahoo crumb');
+  const out = {};
+  for (const tk of TH_STOCKS){
+    try {
+      const r = await fetch(`https://query2.finance.yahoo.com/v10/finance/quoteSummary/${tk}.BK?modules=defaultKeyStatistics&crumb=${encodeURIComponent(crumb)}`, {headers:{...ua, Cookie:cookie}});
+      const k = r.ok ? (await r.json()).quoteSummary.result[0].defaultKeyStatistics : null;
+      const eps = k && k.trailingEps && k.trailingEps.raw, to = k && k.mostRecentQuarter && k.mostRecentQuarter.fmt;
+      if (typeof eps === 'number' && Number.isFinite(eps) && /^\d{4}-\d\d-\d\d$/.test(to || '')) out[tk] = {eps:round(eps), to};
+      else console.warn(`${tk}: no earnings per share`);
+    } catch(e){ console.warn(`${tk}: earnings per share not read (${e.message})`); }
+  }
+  if (!Object.keys(out).length) throw new Error('no earnings per share at all');
+  return out;
+}
+
 const META_PATH = path.join(ROOT, 'data/eod-meta.json');
 const oldMeta = (() => { try { return JSON.parse(fs.readFileSync(META_PATH, 'utf8')); } catch(e){ return null; } })();
 if (process.argv.includes('--intraday-only')){
   if (!oldMeta || !oldMeta.asof){ console.error('No data/eod-meta.json yet: run the full snapshot first.'); process.exit(1); }
   await intraday(oldMeta.asof); process.exit(0);
+}
+if (process.argv.includes('--eps-only')){
+  if (!oldMeta){ console.error('No data/eod-meta.json yet: run the full snapshot first.'); process.exit(1); }
+  oldMeta.eps = await fetchEps();
+  fs.writeFileSync(META_PATH, JSON.stringify(oldMeta, null, 1) + '\n');
+  console.log(`Saved earnings per share of ${Object.keys(oldMeta.eps).length} stocks into data/eod-meta.json`);
+  process.exit(0);
 }
 const goldLine = g => `Gold (สมาคมค้าทองคำ ${g.date} ${g.time}, ครั้งที่ ${g.no}): buy ${g.barBuy}, sell ${g.barSell}`;
 if (process.argv.includes('--gold-only')){
@@ -111,6 +144,9 @@ for (const [k, sym] of Object.entries(TH_IDX)){
 }
 for (const sym of US){ const x = await last(sym); meta.us[sym] = {p:round(x.p), prev:round(x.prev), date:x.date}; if (x.date > meta.usAsof) meta.usAsof = x.date; }
 for (const [k, sym] of Object.entries(US_IDX)){ const x = await last(sym); meta.usIdx[k] = {p:round(x.p), prev:round(x.prev), date:x.date}; }
+/* earnings per share is extra too: if Yahoo refuses, keep the previous figures */
+try { meta.eps = await fetchEps(); console.log(`Earnings per share: ${Object.keys(meta.eps).length} stocks`); }
+catch(e){ console.warn('Earnings per share not updated: ' + e.message); if (oldMeta && oldMeta.eps) meta.eps = oldMeta.eps; }
 /* gold is extra: if the association page cannot be read, keep the previous gold price (or none) and still save the stocks */
 try { meta.gold = await fetchGta(); console.log(goldLine(meta.gold)); }
 catch(e){ console.warn('Gold not updated: ' + e.message); if (oldMeta && oldMeta.gold){ meta.gold = oldMeta.gold; console.warn('Keeping the previous gold price from ' + oldMeta.gold.date); } }

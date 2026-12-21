@@ -1,19 +1,26 @@
 /* suggested questions: ids, shown as t('ax.q.' + id) so the buttons follow the language */
 const SUGGEST = {
-  cpall:['cpall', 'div100', 'sum3'],
-  advanc:['advDiv', 'sum3'],
-  cbg:['cbgProfit', 'swing', 'sum3']
+  cpall:['cpall', 'div100', 'pe', 'sum3'],
+  advanc:['advDiv', 'pe', 'sum3'],
+  cbg:['cbgProfit', 'swing', 'pe', 'sum3']
 };
-const SUGGEST_DEFAULT = ['how', 'sum3'];
+const SUGGEST_DEFAULT = ['how', 'pe', 'sum3'];
 /* fixed offline answers: t('ax.a.' + id) */
 const CANNED = ['cpall', 'div100', 'advDiv', 'cbgProfit', 'swing'];
-const SUGGEST_IDS = ['cpall', 'div100', 'advDiv', 'cbgProfit', 'swing', 'sum3', 'how'];
+const SUGGEST_IDS = ['cpall', 'div100', 'advDiv', 'cbgProfit', 'swing', 'sum3', 'how', 'pe'];
 /* a typed or tapped question in either language -> its suggestion id */
 const suggestId = q => SUGGEST_IDS.find(id => q === I18N.th['ax.q.' + id] || q === t('ax.q.' + id));
 
 function cannedFor(ipo, q){
   const id = suggestId(q);
   if (id === 'how') return t('ax.how', {tk:ipo.ticker, n:ipo.how.length}) + '\n' + ipo.how.map(([a, b], i) => (i + 1) + '. ' + a + ': ' + b).join('\n');
+  if (id === 'pe'){
+    const p = typeof peInfo === 'function' ? peInfo(ipo) : null;
+    if (!p) return t('ax.peNone');
+    return t('ax.peAns', {tk:ipo.ticker, n:nf(p.pe, 1), y:Math.round(p.pe), p:nf(p.price), e:nf(p.eps)})
+      + (p.avg ? ' ' + t('ax.pePeer', {n:nf(p.avg, 1), list:p.peers.join(', ')}) + ' ' + t(p.pe > p.avg * 1.15 ? 'ip.peHi' : p.pe < p.avg * 0.85 ? 'ip.peLo' : 'ip.peMid') : '')
+      + ' ' + t('ax.peEnd');
+  }
   if (id === 'sum3') return '1. ' + ipo.what + '\n2. ' + ipo.summary + '\n3. ' + t('ax.askFirst') + ipo.questions[0];
   return CANNED.includes(id) ? t('ax.a.' + id) : undefined;
 }

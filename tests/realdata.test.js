@@ -33,6 +33,28 @@ const extra = fetchImpl => ({fetch:fetchImpl, rerender(){}, toast(){}, URLSearch
   check('price history for charts', L(c).hist && L(c).hist.CPALL && L(c).hist.CPALL.length > 200);
   const lastBar = L(c).hist.CPALL[L(c).hist.CPALL.length - 1];
   check('price history keeps open, high and low for candles (low <= open, close <= high)', lastBar.d === meta.asof && lastBar.l <= Math.min(lastBar.o, lastBar.v) && lastBar.h >= Math.max(lastBar.o, lastBar.v));
+  /* P/E = real close / earnings per share of the last 4 quarters (meta.eps) */
+  const cq = L(c).th.CPALL;
+  check('meta has earnings per share for the card stocks', meta.eps && ['CPALL', 'ADVANC', 'KBANK', 'MAJOR'].every(k => meta.eps[k] && meta.eps[k].eps > 0 && /^\d{4}-\d\d-\d\d$/.test(meta.eps[k].to)));
+  check('CPALL P/E is close / EPS', cq.eps === meta.eps.CPALL.eps && Math.abs(cq.pe - cq.l / cq.eps) < 0.01 && cq.epsTo === meta.eps.CPALL.to);
+  check('no P/E on DR, ETF or REIT rows', Object.values(L(c).th).filter(x => x.k).every(x => x.pe == null));
+  {
+    const lossMeta = JSON.parse(JSON.stringify(meta)); lossMeta.eps.CPALL.eps = -0.5; lossMeta.eps.MAJOR = {eps:'x', to:'2026-09-30'};
+    const d = load(base, extra(async url => ({ok:true, text:async () => url.includes('eod.csv') ? csv : '', json:async () => url.includes('intraday') ? intra : lossMeta})));
+    await new Promise(r => setTimeout(r, 50));
+    check('a loss has no P/E; a broken EPS is ignored', L(d).th.CPALL.pe === null && L(d).th.MAJOR.eps === undefined);
+  }
+  {
+    /* card helper and the AI's facts (js/10-pieces.js peInfo, js/21-verify.js factsOf) */
+    const e = load([...base, 'js/i18n-ux.js', 'js/10-pieces.js', 'js/21-verify.js'], {...extra(async url => files(url)), document:{addEventListener(){}, getElementById:() => null, querySelector:() => null, querySelectorAll:() => [], documentElement:{lang:'th', setAttribute(){}, removeAttribute(){}}, createElement:() => ({})}});
+    await new Promise(r => setTimeout(r, 50));
+    const ipos = require('vm').runInContext('IPOS', e), p = e.peInfo(ipos.kbank);
+    check('peInfo: KBANK P/E and the other banks in the app', p && p.pe === L(e).th.KBANK.pe && ['SCB', 'TISCO', 'BBL', 'KTB'].every(s => p.peers.includes(s)) && !p.peers.includes('KBANK'));
+    check('peInfo: sector average is the mean of the peers', Math.abs(p.avg - p.peers.reduce((a, s) => a + L(e).th[s].pe, 0) / p.peers.length) < 0.01);
+    check('peInfo: MAJOR has no peers in its sector, so no average', (q => q && q.avg === null)(e.peInfo(ipos.major)));
+    const f = e.factsOf(ipos.cpall).map(x => x.text).join('\n');
+    check('AI facts carry the P/E, the EPS and the sector average', f.includes('P/E ของ CPALL ราว ' + L(e).th.CPALL.pe.toFixed(1)) && f.includes(String(L(e).th.CPALL.eps)) && f.includes('P/E เฉลี่ยของหุ้นกลุ่มเดียวกัน'));
+  }
   /* DR, ETF and REIT rows: real closes like the stocks, but kept out of the SET100 movers lists */
   const xa = Object.keys(L(c).th).filter(k => L(c).th[k].k);
   check('14 DR / ETF / REIT products, each with a name', xa.length === 14 && xa.every(k => L(c).names[k]));
