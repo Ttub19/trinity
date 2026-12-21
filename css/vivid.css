@@ -48,6 +48,12 @@
   --ink:#111111; --ink-2:#2B2B28; --muted:#6E6E6A; --line:#E5E5E2; --track:#F3F3F1; --surface:#FFFFFF; color:#111111}
 .pgband .search{background:#FFFFFF;border-color:transparent}
 .pgband .search input{color:#111111}
+/* search results: a white card under the box, not rows straight on the colour */
+/* !important: minimal.css flattens every .slist with !important */
+.pgband .mfres:not([hidden]){margin:8px 0 0 !important;padding:4px 0 !important;background:#FFFFFF !important;border:0 !important;border-radius:20px !important;overflow:hidden;box-shadow:0 10px 28px rgb(0 0 0 / .22) !important}
+.pgband .mfres .srow:last-child{border-bottom:0}
+.pgband .mfres .srow:hover, .pgband .mfres .srow:focus-visible{background:#F6F6F4}
+.pgband .mfres > .asof{color:#6E6E6A}
 /* boxes on the colour: flat, a little darker than the page colour */
 .screen:not(.dark) .pgband :is(.mki, .tx2sum div, section.hpath, .hm-pick){background:rgb(0 0 0 / .2) !important;border:0 !important;box-shadow:none !important}
 .screen:not(.dark) .pgband :is(.mki, .tx2sum div){border-radius:16px !important;padding:10px 12px !important}
