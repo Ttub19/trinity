@@ -482,7 +482,7 @@ function bondScreen(){
     <p class="disclaimer">${t('pt.learnOnly')}</p>`;
 }
 /* ---------- quote page for a stock that has no Trinity card yet ---------- */
-const SEC_TH = ['BANK', 'COMM', 'ENERG', 'ICT', 'HELTH', 'FOOD', 'TOURISM', 'MEDIA'];
+const SEC_TH = ['BANK', 'COMM', 'ENERG', 'ICT', 'HELTH', 'FOOD', 'TOURISM', 'MEDIA', 'TRANS'];
 function quoteScreen(){
   const sym = state.quote, us = state.qm === 'US', q = us ? LIVE.us[sym] : thQuote(sym);
   if (!q) return pageTop(t('pt.qNotFound')) + emptyCard(t('pt.qNoData'), t('pt.qNoDataSub'));

@@ -30,6 +30,14 @@ const LIVE = {
     TISCO: {l:100, c:0,     p:0,  v:250,  dy:3, pe:15, sec:'BANK',    sim:true},
     TRUE:  {l:10,  c:-0.2,  p:-2, v:1000, dy:3, pe:15, sec:'ICT',     sim:true},
     MAJOR: {l:10,  c:0.2,   p:2,  v:100,  dy:3, pe:15, sec:'MEDIA',   sim:true},
+    /* no Trinity card: here so a topic search (js/40-market.js MK_TOPICS) finds banks, travel and hospitals */
+    BBL:   {l:100, c:0,     p:0,  v:500,  dy:3, pe:15, sec:'BANK',    sim:true},
+    KTB:   {l:20,  c:0,     p:0,  v:500,  dy:3, pe:15, sec:'BANK',    sim:true},
+    AOT:   {l:50,  c:0,     p:0,  v:1000, dy:3, pe:15, sec:'TRANS',   sim:true},
+    BA:    {l:20,  c:0,     p:0,  v:100,  dy:3, pe:15, sec:'TRANS',   sim:true},
+    CENTEL:{l:30,  c:0,     p:0,  v:100,  dy:3, pe:15, sec:'TOURISM', sim:true},
+    ERW:   {l:5,   c:0,     p:0,  v:100,  dy:3, pe:15, sec:'TOURISM', sim:true},
+    BH:    {l:200, c:0,     p:0,  v:500,  dy:3, pe:15, sec:'HELTH',   sim:true},
     /* other listed products on the SET, k = kind: dr (foreign stock receipt), etf, reit (REIT or infrastructure fund).
        They are not SET100 stocks: js/25-data.js leaves them out of the movers lists. */
     AAPL80:   {l:10, c:0, p:0, v:10, k:'dr',   sim:true},
@@ -47,7 +55,8 @@ const LIVE = {
     DIF:      {l:10, c:0, p:0, v:10, k:'reit', sim:true},
     TFFIF:    {l:5,  c:0, p:0, v:10, k:'reit', sim:true}
   },
-  names:{SCB:'SCBX · ธนาคารไทยพาณิชย์', TISCO:'ทิสโก้ไฟแนนเชียล', GULF:'กัลฟ์ ดีเวลลอปเมนท์', PTT:'ปตท.', BDMS:'กรุงเทพดุสิตเวชการ', AMATA:'อมตะ คอร์ปอเรชั่น', WHA:'ดับบลิวเอชเอ คอร์ปอเรชั่น', BA:'บางกอกแอร์เวย์ส', WHAUP:'ดับบลิวเอชเอ ยูทิลิตี้ส์', DELTA:'เดลต้า อีเลคโทรนิคส์', RCL:'รีเจียนอล คอนเทนเนอร์ ไลน์ส', TLI:'ไทยประกันชีวิต', QH:'ควอลิตี้เฮ้าส์', PTTEP:'ปตท.สผ.', KCE:'เคซีอี อีเลคโทรนิคส์',
+  names:{SCB:'SCBX · ธนาคารไทยพาณิชย์', TISCO:'ทิสโก้ไฟแนนเชียล', GULF:'กัลฟ์ ดีเวลลอปเมนท์', PTT:'ปตท.', BDMS:'กรุงเทพดุสิตเวชการ', AMATA:'อมตะ คอร์ปอเรชั่น', WHA:'ดับบลิวเอชเอ คอร์ปอเรชั่น', BA:'บางกอกแอร์เวย์ส', WHAUP:'ดับบลิวเอชเอ ยูทิลิตี้ส์', DELTA:'เดลต้า อีเลคโทรนิคส์', RCL:'รีเจียนอล คอนเทนเนอร์ ไลน์ส', TLI:'ไทยประกันชีวิต', QH:'ควอลิตี้เฮ้าส์', PTTEP:'ปตท.สผ.', KCE:'เคซีอี อีเลคโทรนิคส์', BBL:'ธนาคารกรุงเทพ', KTB:'ธนาคารกรุงไทย', AOT:'ท่าอากาศยานไทย (สนามบิน)',
+    CENTEL:'โรงแรมเซ็นทารา และร้านอาหาร', ERW:'ดิ เอราวัณ กรุ๊ป (โรงแรม)', BH:'โรงพยาบาลบำรุงราษฎร์',
     AAPL80:'DR ของ Apple (สหรัฐฯ)', NVDA80:'DR ของ NVIDIA (สหรัฐฯ)', MSFT80:'DR ของ Microsoft (สหรัฐฯ)', TSLA80:'DR ของ Tesla (สหรัฐฯ)',
     TENCENT80:'DR ของ Tencent (ฮ่องกง)', XIAOMI80:'DR ของ Xiaomi (ฮ่องกง)',
     TDEX:'ETF ตามดัชนี SET50', BSET100:'ETF ตามดัชนี SET100', GLD:'ETF ตามราคาทองคำ',
