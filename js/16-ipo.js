@@ -5,8 +5,9 @@ function ipoScreen(ipo){
     <div class="ipohead">
       <div class="m">${esc(ipo.brand)} · ${ipo.ticker} · ${ipo.market} · ${t('ipo.sector')}${esc(dl(ipo.sector))}</div>
       <h2>${esc(ipo.name)}</h2>
-      <div class="m">${dl(ipo.when)}</div>${thaiNote()}${typeof indexChips === 'function' ? indexChips(ipo) : ''}
-      ${(q => q ? `<div class="pxrow"><b class="num">${nf(q.l)}</b><span class="u">${t('ipo.baht')}</span><span class="chg num ${q.p < 0 ? 'dn' : q.p > 0 ? 'up' : ''}">${q.p > 0 ? '+' : ''}${nf(q.p)}%</span>${q.pe > 0 && q.eps > 0 ? `<span class="pxpe num">P/E ${nf(q.pe, 1)}</span>` : ''}<small>${typeof priceNote === "function" ? priceNote(ipo.ticker) : t('demo.price')}</small></div>` : '')(LIVE.th[ipo.ticker])}
+      ${thaiNote()}
+      ${(q => q ? `<div class="pxrow"><b class="num">${nf(q.l)}</b><span class="u">${t('ipo.baht')}</span><span class="chg num ${q.p < 0 ? 'dn' : q.p > 0 ? 'up' : ''}">${q.p > 0 ? '+' : ''}${nf(q.p)}%</span>${q.pe > 0 && q.eps > 0 ? `<span class="pxpe num">P/E ${nf(q.pe, 1)}</span>` : ''}</div>` : '')(LIVE.th[ipo.ticker])}
+      <div class="pxmeta">${typeof indexChips === 'function' ? indexChips(ipo) : ''}${LIVE.th[ipo.ticker] ? `<small>${typeof priceNoteShort === 'function' ? priceNoteShort(ipo.ticker) : t('demo.price')}</small>` : ''}</div>
     </div>
     <div class="seg"><div class="track" role="tablist" aria-label="${t('ipo.tabsAria')}">${tabs.map(([k, l]) => `<button role="tab" type="button" data-tab="${k}" aria-selected="${state.tab === k}">${l}</button>`).join('')}</div></div>
     ${state.tab === 'ai' ? '' : `<div class="ipohead ipofacts">

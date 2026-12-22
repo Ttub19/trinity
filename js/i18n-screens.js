@@ -4,7 +4,7 @@ Object.assign(I18N.th, {
   /* 07 demo steps */
   'stp.0':'หน้าแรก', 'stp.1':'การ์ดของ CBG', 'stp.2':'ตัวเลขงบ', 'stp.3':'ตรวจข่าว', 'stp.4':'ถาม AI', 'stp.5':'น้องฮูกเล่าข่าว', 'stp.6':'ปัดคลิปไปซื้อจำลอง',
   /* 10 pieces */
-  'pz.ringAria':'มี {n} เรื่องต้องระวัง จาก 6 เรื่องที่ตรวจ', 'pz.signals':'พบ {n} สัญญาณ',
+  'pz.ringAria':'มี {n} เรื่องต้องระวัง จาก 6 เรื่องที่ตรวจ', 'pz.ringOk':'ไม่พบจุดเสี่ยง {k} จาก 6 เรื่อง', 'pz.signals':'พบ {n} สัญญาณ',
   'pz.barsQ':'กำไรสุทธิรายไตรมาสของ {tk}', 'pz.bars5':'รายได้และกำไรสุทธิ 5 ปีของ {tk}', 'pz.revenue':'รายได้', 'pz.profit':'กำไรสุทธิ',
   'pz.flagTH':'ไทย', 'pz.flagUS':'สหรัฐฯ',
   'pz.chg.up':'เพิ่มขึ้น {p} เปอร์เซ็นต์', 'pz.chg.down':'ลดลง {p} เปอร์เซ็นต์', 'pz.chg.flat':'ไม่เปลี่ยน {p} เปอร์เซ็นต์', 'pz.sim':'จำลอง',
@@ -205,7 +205,7 @@ Object.assign(I18N.en, {
   /* 07 demo steps */
   'stp.0':'Home', 'stp.1':'CBG card', 'stp.2':'Financials', 'stp.3':'News check', 'stp.4':'Ask AI', 'stp.5':'Nong Hook news clip', 'stp.6':'Swipe the clip to a simulated buy',
   /* 10 pieces */
-  'pz.ringAria':'{n} things to watch out of 6 checks', 'pz.signals':'{n} signals found',
+  'pz.ringAria':'{n} things to watch out of 6 checks', 'pz.ringOk':'No red flags in {k} of 6 checks', 'pz.signals':'{n} signals found',
   'pz.barsQ':'Quarterly net profit of {tk}', 'pz.bars5':'Revenue and net profit of {tk} over 5 years', 'pz.revenue':'Revenue', 'pz.profit':'Profit',
   'pz.flagTH':'Thailand', 'pz.flagUS':'United States',
   'pz.chg.up':'up {p} percent', 'pz.chg.down':'down {p} percent', 'pz.chg.flat':'unchanged {p} percent', 'pz.sim':'Demo',
