@@ -6,9 +6,9 @@
       (Drive folder "TnityHack"): PDPA consent -> identity (DOPA, liveness, face match) -> screening (sanction, PEP,
       adverse media) -> CDD (profile, source of funds, beneficial owner) -> risk score -> EDD and senior approval when
       the risk is high -> open the account, bind a bank account in the user's own name, keep an audit trail ->
-      review on a cycle. One KYC, one suitability test and one bank account serve both the stock and the fund account.
+      review on a cycle. Age 18-19: a parent or guardian also has to agree, right after the identity step. One KYC, one suitability test and one bank account serve both the stock and the fund account.
       DEMO ONLY: no ID number, photo, name or bank number is asked for. Answers are multiple choice, kept in memory
-      for this visit and never saved or sent.
+      for this visit and never saved or sent. Only the age band (18-19 / 20+) is remembered in this browser.
    2. Login security (screen 'secure'): set a 6-digit PIN, lock, unlock. Weak PINs are refused and 5 wrong tries lock
       the pad. The PIN lives only in this page's memory. The card lists what the real app would add.
    3. Basic asset allocation (screen 'alloc'): a short 4-question risk quiz (a learning version, not the SEC
@@ -17,8 +17,11 @@
 
 /* ---------- 1. one account ---------- */
 const KYC_STEPS = ['consent', 'id', 'screen', 'cdd', 'suit', 'bank', 'done'];
+/* under 20 is a minor in Thai law, so 18-19 gets one more step */
+const kycAge = () => typeof obGet === 'function' ? obGet().age : '20+';
+function kycSteps(){ return kycAge() === '18-19' ? KYC_STEPS.flatMap(s => s === 'id' ? ['id', 'parent'] : [s]) : KYC_STEPS; }
 var KYC = null;
-function kycReset(){ KYC = {consent:{req:false, mkt:false}, id:false, cdd:{job:'', src:'', inc:'', ubo:''}, suit:null, bank:'', log:[]}; }
+function kycReset(){ KYC = {consent:{req:false, mkt:false}, id:false, parent:false, cdd:{job:'', src:'', inc:'', ubo:''}, suit:null, bank:'', log:[]}; }
 kycReset();
 function kycLog(key){ if (!KYC.log.some(x => x[1] === key)) KYC.log.push([new Date().toTimeString().slice(0, 8), key]); }
 const CDD_OPTS = {job:['student', 'employee', 'freelance', 'business', 'pep'], src:['salary', 'parents', 'business', 'other'],
@@ -35,8 +38,9 @@ function kycRisk(c){
   return p >= 4 ? 'high' : p >= 2 ? 'medium' : 'low';
 }
 const kycDone = s => {
-  if (s === 'consent') return KYC.consent.req;
+  if (s === 'consent') return KYC.consent.req && !!kycAge();
   if (s === 'id') return KYC.id;
+  if (s === 'parent') return KYC.parent;
   if (s === 'screen') return KYC.id;
   if (s === 'cdd') return !!kycRisk(KYC.cdd);
   if (s === 'suit') return !!KYC.suit;
@@ -44,20 +48,26 @@ const kycDone = s => {
   return true;
 };
 function kycBar(i){
-  return `<div class="kycbar" role="progressbar" aria-valuemin="1" aria-valuemax="${KYC_STEPS.length}" aria-valuenow="${i + 1}" aria-label="${t('ac.stepN', {i:i + 1, n:KYC_STEPS.length})}">
-    ${KYC_STEPS.map((s, k) => `<i class="${k < i ? 'ok' : k === i ? 'cur' : ''}"></i>`).join('')}</div>
-    <p class="small muted kycstep">${t('ac.stepN', {i:i + 1, n:KYC_STEPS.length})} · ${t('ac.s.' + KYC_STEPS[i])}</p>`;
+  const steps = kycSteps(), n = steps.length;
+  return `<div class="kycbar" role="progressbar" aria-valuemin="1" aria-valuemax="${n}" aria-valuenow="${i + 1}" aria-label="${t('ac.stepN', {i:i + 1, n})}">
+    ${steps.map((s, k) => `<i class="${k < i ? 'ok' : k === i ? 'cur' : ''}"></i>`).join('')}</div>
+    <p class="small muted kycstep">${t('ac.stepN', {i:i + 1, n})} · ${t('ac.s.' + steps[i])}</p>`;
 }
 const kycOpt = (group, val, cur) => `<button type="button" data-kyc="${group}" data-v="${val}" aria-pressed="${cur === val}">${t('ac.o.' + group + '.' + val)}</button>`;
 function kycBody(s){
   if (s === 'consent') return `<h3>${t('ac.consentT')}</h3><p class="small">${t('ac.consentD')}</p>
     <label class="ack"><input type="checkbox" data-kycc="req" ${KYC.consent.req ? 'checked' : ''}><span><b>${t('ac.cReq')}</b> ${t('ac.cReqSub')}</span></label>
     <label class="ack"><input type="checkbox" data-kycc="mkt" ${KYC.consent.mkt ? 'checked' : ''}><span><b>${t('ac.cMkt')}</b> ${t('ac.cMktSub')}</span></label>
+    ${typeof ageBtns === 'function' ? `<p class="small" style="margin:14px 0 0"><b>${t('ac.ageQ')}</b> ${t('ac.ageD')}</p>${ageBtns()}` : ''}
     <p class="small muted">${t('ac.consentNote')}</p>`;
   if (s === 'id') return `<h3>${t('ac.idT')}</h3><p class="small">${t('ac.idD')}</p>
     <ul class="kyccheck">${['dopa', 'live', 'face'].map(k => `<li class="${KYC.id ? 'ok' : ''}"><b>${t('ac.id.' + k)}</b><span>${t('ac.id.' + k + 'Sub')}</span></li>`).join('')}</ul>
     ${KYC.id ? `<p class="small good">${t('ac.idOk')}</p>` : `<button type="button" class="btn" data-kycid>${t('ac.idBtn')}</button>`}
     <p class="small muted">${t('ac.idNote')}</p>`;
+  if (s === 'parent') return `<h3>${t('ac.paT')}</h3><p class="small">${t('ac.paD')}</p>
+    <ul class="kyccheck">${['id', 'rel', 'ok'].map(k => `<li class="${KYC.parent ? 'ok' : ''}"><b>${t('ac.pa.' + k)}</b><span>${t('ac.pa.' + k + 'Sub')}</span></li>`).join('')}</ul>
+    ${KYC.parent ? `<p class="small good">${t('ac.paOk')}</p>` : `<button type="button" class="btn" data-kycparent>${t('ac.paBtn')}</button>`}
+    <p class="small muted">${t('ac.paNote')}</p>`;
   if (s === 'screen') return `<h3>${t('ac.scT')}</h3><p class="small">${t('ac.scD')}</p>
     <ul class="kyccheck">${['sanction', 'pep', 'media'].map(k => `<li class="ok"><b>${t('ac.sc.' + k)}</b><span>${t('ac.sc.' + k + 'Sub')}</span></li>`).join('')}</ul>
     <p class="small muted">${t('ac.scNote')}</p>`;
@@ -81,12 +91,12 @@ function kycBody(s){
       <div class="oa2"><div><b>${t('ac.subStock')}</b><small>${t('ac.subStockSub')}</small></div><div><b>${t('ac.subFund')}</b><small>${t('ac.subFundSub')}</small></div></div>
       <p class="small" style="margin:8px 0 0">${t('ac.shared', {lv:lv || '–', b:KYC.bank ? t('ac.bank.' + KYC.bank) : '–'})}</p></div>
     <h3 class="fh" style="margin-left:0">${t('ac.auditT')}</h3>
-    <ol class="small audit">${KYC.log.map(([tm, k]) => `<li><span class="num">${tm}</span> ${t('ac.log.' + k)}</li>`).join('')}</ol>
+    <ol class="small audit">${KYC.log.filter(([, k]) => k !== 'parent' || kycSteps().includes(k)).map(([tm, k]) => `<li><span class="num">${tm}</span> ${t('ac.log.' + k)}</li>`).join('')}</ol>
     <p class="small muted">${t('ac.monitor')}</p>
     <div class="openbtns"><button type="button" class="btn" data-gosecure>${t('ac.toSecure')}</button><button type="button" class="ghostbtn" data-goalloc>${t('ac.toAlloc')}</button></div>`;
 }
 function kycScreen(){
-  const i = Math.max(0, Math.min(KYC_STEPS.length - 1, state.kycS | 0)), s = KYC_STEPS[i];
+  const steps = kycSteps(), i = Math.max(0, Math.min(steps.length - 1, state.kycS | 0)), s = steps[i];
   const intro = i === 0 ? `<div class="card oneacct intro"><b>${t('ac.introT')}</b><p class="small" style="margin:4px 0 0">${t('ac.introD')}</p></div>` : '';
   const nav = s === 'done' ? '' : `<div class="openbtns">${i ? `<button type="button" class="ghostbtn" data-kycgo="${i - 1}">${t('ac.back')}</button>` : ''}<button type="button" class="btn" data-kycgo="${i + 1}" ${kycDone(s) ? '' : 'disabled'}>${t('ac.next')}</button></div>`;
   return pageTop(t('ac.title'), t('ac.chip')) + `<div class="buywrap kyc">${intro}${kycBar(i)}<div class="card">${kycBody(s)}</div>${nav}
@@ -223,13 +233,14 @@ if (typeof document !== 'undefined'){
     if (tg.closest('[data-gosecure]')){ go({screen:'secure', back:here()}); return; }
     if (tg.closest('[data-goalloc]')){ go({screen:'alloc', back:here()}); return; }
     const kg = tg.closest('[data-kycgo]');
-    if (kg){ const to = +kg.dataset.kycgo, from = state.kycS | 0;
-      if (to > from) kycLog(KYC_STEPS[from]);
-      if (KYC_STEPS[to] === 'done') kycLog(kycRisk(KYC.cdd) === 'high' ? 'edd' : 'open');
+    if (kg){ const to = +kg.dataset.kycgo, from = state.kycS | 0, steps = kycSteps();
+      if (to > from) kycLog(steps[from]);
+      if (steps[to] === 'done') kycLog(kycRisk(KYC.cdd) === 'high' ? 'edd' : 'open');
       go({kycS:to}, {replace:true}); return; }
     const kb = tg.closest('[data-kyc]');
     if (kb){ KYC.cdd[kb.dataset.kyc] = kb.dataset.v; rerender(true); return; }
     if (tg.closest('[data-kycid]')){ KYC.id = true; rerender(true); return; }
+    if (tg.closest('[data-kycparent]')){ KYC.parent = true; rerender(true); return; }
     const bk = tg.closest('[data-kycbank]');
     if (bk){ KYC.bank = bk.dataset.kycbank; rerender(true); return; }
     const aq = tg.closest('[data-alq]');
@@ -243,18 +254,24 @@ if (typeof document !== 'undefined'){
   document.addEventListener('change', e => {
     const c = e.target && e.target.dataset && e.target.dataset.kycc; if (!c) return;
     KYC.consent[c] = e.target.checked;
-    const b = document.querySelector('[data-kycgo]:not(.ghostbtn)'); if (b && state.kycS === 0) b.disabled = !KYC.consent.req;
+    const b = document.querySelector('[data-kycgo]:not(.ghostbtn)'); if (b && state.kycS === 0) b.disabled = !kycDone('consent');
   });
 }
 
 var AC_TH = {
   'ac.title':'เปิดบัญชีเดียว ใช้ได้ทั้งหุ้นและกองทุน', 'ac.chip':'จำลอง', 'ac.stepN':'ขั้น {i} / {n}', 'ac.back':'ย้อนกลับ', 'ac.next':'ถัดไป',
-  'ac.s.consent':'ขอความยินยอม PDPA', 'ac.s.id':'ยืนยันตัวตน', 'ac.s.screen':'เช็ครายชื่อเฝ้าระวัง', 'ac.s.cdd':'รู้จักลูกค้า (CDD)', 'ac.s.suit':'ประเมินความเสี่ยงที่รับได้', 'ac.s.bank':'ผูกบัญชีธนาคาร', 'ac.s.done':'เปิดบัญชี',
+  'ac.s.consent':'ขอความยินยอม PDPA', 'ac.s.id':'ยืนยันตัวตน', 'ac.s.parent':'ผู้ปกครองยินยอม', 'ac.s.screen':'เช็ครายชื่อเฝ้าระวัง', 'ac.s.cdd':'รู้จักลูกค้า (CDD)', 'ac.s.suit':'ประเมินความเสี่ยงที่รับได้', 'ac.s.bank':'ผูกบัญชีธนาคาร', 'ac.s.done':'เปิดบัญชี',
   'ac.introT':'ไม่ต้องเลือกว่าจะเปิดบัญชีหุ้นหรือกองทุน', 'ac.introD':'ยืนยันตัวตนครั้งเดียว ทำแบบประเมินครั้งเดียว ผูกบัญชีธนาคารครั้งเดียว ได้ทั้งบัญชีหุ้นและบัญชีกองทุนภายใต้ลูกค้าคนเดียวกัน ใช้เวลาราว 10 นาที',
   'ac.consentT':'ขอความยินยอมก่อนเก็บข้อมูล', 'ac.consentD':'แยกเป็นสองข้อ ข้อแรกจำเป็นต่อการเปิดบัญชีตามกฎหมาย ข้อสองเลือกได้ ไม่ติ๊กก็เปิดบัญชีได้',
   'ac.cReq':'จำเป็น:', 'ac.cReqSub':'ใช้ข้อมูลเพื่อยืนยันตัวตน ตรวจสอบตามกฎหมายป้องกันการฟอกเงิน และให้บริการบัญชี',
   'ac.cMkt':'ไม่บังคับ:', 'ac.cMktSub':'รับข่าวสารและข้อเสนอทางการตลาด',
   'ac.consentNote':'ถอนความยินยอมข้อที่ไม่บังคับได้ทุกเมื่อในหน้าโปรไฟล์ ดูประกาศความเป็นส่วนตัวฉบับร่างในเอกสารประกอบ',
+  'ac.ageQ':'อายุเท่าไหร่', 'ac.ageD':'ถ้าต่ำกว่า 20 ปี จะมีขั้นผู้ปกครองยินยอมเพิ่ม',
+  'ac.paT':'ให้ผู้ปกครองยินยอม', 'ac.paD':'อายุต่ำกว่า 20 ปียังเป็นผู้เยาว์ตามกฎหมาย จึงต้องให้พ่อแม่หรือผู้ปกครองยินยอมก่อนเปิดบัญชี',
+  'ac.pa.id':'1. ผู้ปกครองยืนยันตัวตน', 'ac.pa.idSub':'ใช้บัตรประชาชนของผู้ปกครอง',
+  'ac.pa.rel':'2. แสดงความสัมพันธ์', 'ac.pa.relSub':'ใช้ทะเบียนบ้านหรือเอกสารที่แสดงว่าเป็นผู้ปกครอง',
+  'ac.pa.ok':'3. ผู้ปกครองให้ความยินยอม', 'ac.pa.okSub':'อ่านเงื่อนไขและความเสี่ยง แล้วเซ็นหนังสือยินยอม',
+  'ac.paBtn':'จำลองการยินยอมของผู้ปกครอง', 'ac.paOk':'ผู้ปกครองยินยอมแล้ว (จำลอง)', 'ac.paNote':'เดโมนี้ไม่ขอชื่อ เลขบัตร หรือเอกสารของผู้ปกครอง เอกสารจริงเป็นไปตามที่บริษัทหลักทรัพย์กำหนด',
   'ac.idT':'ยืนยันว่าเป็นคุณจริง', 'ac.idD':'มี 3 ขั้น ใช้เวลาไม่ถึง 2 นาที เพื่อกันคนอื่นแอบเปิดบัญชีในชื่อคุณ',
   'ac.id.dopa':'1. เช็คบัตรประชาชน', 'ac.id.dopaSub':'ระบบถามกรมการปกครองว่าบัตรยังใช้ได้ และชื่อตรงกับบัตร',
   'ac.id.live':'2. ถ่ายวิดีโอหน้าสั้น ๆ', 'ac.id.liveSub':'หันหน้าหรือกะพริบตาตามที่บอก ให้รู้ว่าเป็นคนจริง ไม่ใช่รูปถ่าย',
@@ -285,11 +302,11 @@ var AC_TH = {
   'ac.shared':'ใช้ร่วมกัน: ยืนยันตัวตนครั้งเดียว ระดับความเสี่ยงที่รับได้ {lv} และบัญชีธนาคาร {b}',
   'ac.auditT':'บันทึกทุกขั้น (audit trail)',
   'ac.log.start':'เริ่มขอเปิดบัญชี', 'ac.log.consent':'ให้ความยินยอม PDPA ข้อที่จำเป็น', 'ac.log.id':'ยืนยันตัวตนผ่าน (บัตรประชาชน วิดีโอหน้า เทียบหน้ากับบัตร)',
-  'ac.log.screen':'เช็คชื่อกับรายชื่อเฝ้าระวัง ไม่พบชื่อ', 'ac.log.cdd':'บันทึกข้อมูลรู้จักลูกค้าและให้คะแนนความเสี่ยง', 'ac.log.suit':'ประเมินความเสี่ยงที่รับได้',
+  'ac.log.parent':'ผู้ปกครองให้ความยินยอม', 'ac.log.screen':'เช็คชื่อกับรายชื่อเฝ้าระวัง ไม่พบชื่อ', 'ac.log.cdd':'บันทึกข้อมูลรู้จักลูกค้าและให้คะแนนความเสี่ยง', 'ac.log.suit':'ประเมินความเสี่ยงที่รับได้',
   'ac.log.bank':'ผูกบัญชีธนาคารชื่อตนเอง', 'ac.log.open':'เปิดบัญชีหุ้นและกองทุน', 'ac.log.edd':'ส่งต่อ EDD และรอผู้บริหารอนุมัติ',
   'ac.monitor':'หลังเปิดบัญชี ระบบติดตามธุรกรรมและทบทวนข้อมูลลูกค้าตามรอบ ลูกค้าความเสี่ยงสูงทบทวนถี่กว่า ถ้าพบธุรกรรมน่าสงสัยจะรายงาน ปปง.',
   'ac.toSecure':'ตั้งค่าความปลอดภัยต่อ', 'ac.toAlloc':'ดูสัดส่วนพอร์ตพื้นฐาน',
-  'ac.disc':'เดโมขั้นตอนเท่านั้น ไม่เก็บ ไม่บันทึก และไม่ส่งข้อมูลใด ๆ ออกจากหน้านี้ ขั้นตอนจริงเป็นไปตามที่บริษัทหลักทรัพย์และ ก.ล.ต. กำหนด',
+  'ac.disc':'เดโมขั้นตอนเท่านั้น ไม่เก็บ ไม่บันทึก และไม่ส่งข้อมูลใด ๆ ออกจากหน้านี้ มีแค่ช่วงอายุที่จำไว้ในเครื่องนี้ ขั้นตอนจริงเป็นไปตามที่บริษัทหลักทรัพย์และ ก.ล.ต. กำหนด',
   'ac.secT':'ความปลอดภัยการเข้าสู่ระบบ', 'ac.secD':'ลองตั้ง PIN 6 หลัก แล้วล็อกและปลดล็อก PIN ที่เดาง่ายจะไม่ผ่าน ใส่ผิด 5 ครั้งระบบล็อก',
   'ac.pin.set':'ตั้ง PIN 6 หลัก', 'ac.pin.confirm':'ใส่ PIN อีกครั้ง', 'ac.pin.unlock':'ใส่ PIN เพื่อปลดล็อก', 'ac.pin.locked':'ล็อกชั่วคราว', 'ac.pin.ready':'พร้อมใช้งาน',
   'ac.pinMsg.weak.len':'ต้องเป็นตัวเลข 6 หลัก', 'ac.pinMsg.weak.common':'PIN นี้คนใช้กันเยอะ เดาง่าย ลองชุดอื่น', 'ac.pinMsg.weak.seq':'ตัวเลขเรียงกัน เดาง่าย ลองชุดอื่น', 'ac.pinMsg.weak.repeat':'ตัวเลขซ้ำเป็นชุด เดาง่าย ลองชุดอื่น',
@@ -320,12 +337,18 @@ var AC_TH = {
 };
 var AC_EN = {
   'ac.title':'One account for stocks and funds', 'ac.chip':'Demo', 'ac.stepN':'Step {i} / {n}', 'ac.back':'Back', 'ac.next':'Next',
-  'ac.s.consent':'PDPA consent', 'ac.s.id':'Prove who you are', 'ac.s.screen':'Watch-list check', 'ac.s.cdd':'Know your customer (CDD)', 'ac.s.suit':'Risk you can take', 'ac.s.bank':'Link a bank account', 'ac.s.done':'Open the account',
+  'ac.s.consent':'PDPA consent', 'ac.s.id':'Prove who you are', 'ac.s.parent':'Parent consent', 'ac.s.screen':'Watch-list check', 'ac.s.cdd':'Know your customer (CDD)', 'ac.s.suit':'Risk you can take', 'ac.s.bank':'Link a bank account', 'ac.s.done':'Open the account',
   'ac.introT':'No need to choose a stock or a fund account', 'ac.introD':'Prove who you are once, take one risk test, link one bank account, and get both a stock account and a fund account under the same customer. About 10 minutes.',
   'ac.consentT':'Consent before we collect data', 'ac.consentD':'Two separate boxes. The first is needed by law to open an account. The second is optional; you can open the account without it.',
   'ac.cReq':'Required:', 'ac.cReqSub':'use my data to verify my identity, run anti-money-laundering checks and run the account',
   'ac.cMkt':'Optional:', 'ac.cMktSub':'send me news and marketing offers',
   'ac.consentNote':'You can withdraw the optional consent any time in your profile. See the draft privacy notice in the documents.',
+  'ac.ageQ':'How old are you?', 'ac.ageD':'Under 20 adds a parent consent step.',
+  'ac.paT':'Ask a parent to agree', 'ac.paD':'Under 20 is still a minor in Thai law, so a parent or guardian has to agree before the account is opened.',
+  'ac.pa.id':'1. The parent proves who they are', 'ac.pa.idSub':'With the parent\'s ID card',
+  'ac.pa.rel':'2. Show the relationship', 'ac.pa.relSub':'House registration or a document that shows guardianship',
+  'ac.pa.ok':'3. The parent agrees', 'ac.pa.okSub':'Reads the terms and risks, then signs the consent form',
+  'ac.paBtn':'Simulate the parent\'s consent', 'ac.paOk':'Parent agreed (demo)', 'ac.paNote':'This demo asks for no name, ID number or document of the parent. The real documents follow the securities company.',
   'ac.idT':'Show it is really you', 'ac.idD':'Three steps, under 2 minutes, so nobody else can open an account in your name.',
   'ac.id.dopa':'1. Check your ID card', 'ac.id.dopaSub':'The system asks the Department of Provincial Administration that the card is valid and the name matches',
   'ac.id.live':'2. A short face video', 'ac.id.liveSub':'Turn or blink when asked, so it knows you are a real person, not a photo',
@@ -356,11 +379,11 @@ var AC_EN = {
   'ac.shared':'Shared: one identity check, risk level {lv}, and bank account {b}',
   'ac.auditT':'Every step is logged (audit trail)',
   'ac.log.start':'Started the request', 'ac.log.consent':'Gave the required PDPA consent', 'ac.log.id':'Identity confirmed (ID card, face video, face match)',
-  'ac.log.screen':'Watch-list name check: no match', 'ac.log.cdd':'Saved customer profile and risk score', 'ac.log.suit':'Took the risk test',
+  'ac.log.parent':'Parent or guardian agreed', 'ac.log.screen':'Watch-list name check: no match', 'ac.log.cdd':'Saved customer profile and risk score', 'ac.log.suit':'Took the risk test',
   'ac.log.bank':'Linked a bank account in own name', 'ac.log.open':'Opened the stock and fund accounts', 'ac.log.edd':'Sent to EDD, waiting for senior approval',
   'ac.monitor':'After opening, the system watches transactions and reviews customer details on a cycle, more often for high-risk customers. Suspicious transactions are reported to AMLO.',
   'ac.toSecure':'Set up security next', 'ac.toAlloc':'See a basic portfolio mix',
-  'ac.disc':'A walk-through only. Nothing is collected, saved or sent from this page. The real steps follow the securities company and the SEC.',
+  'ac.disc':'A walk-through only. Nothing is collected, saved or sent from this page, except your age band, which stays on this device. The real steps follow the securities company and the SEC.',
   'ac.secT':'Login security', 'ac.secD':'Try setting a 6-digit PIN, then lock and unlock. Easy-to-guess PINs are refused. Five wrong tries lock it.',
   'ac.pin.set':'Set a 6-digit PIN', 'ac.pin.confirm':'Enter the PIN again', 'ac.pin.unlock':'Enter your PIN to unlock', 'ac.pin.locked':'Locked for now', 'ac.pin.ready':'Ready',
   'ac.pinMsg.weak.len':'Use 6 digits', 'ac.pinMsg.weak.common':'Too common and easy to guess. Try another', 'ac.pinMsg.weak.seq':'Digits in a row are easy to guess. Try another', 'ac.pinMsg.weak.repeat':'A repeating pattern is easy to guess. Try another',
