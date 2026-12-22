@@ -2,7 +2,7 @@
 const BUDGET = 2000;          // monthly budget the user set for themselves (simulated)
 const FEE = 0.00062;          // simulated fee rate: 0.062% of the trade value
 function openBuy(id, from, reel, dir){
-  if (!quizPassed()){ go({screen:'quiz', qi:0, qa:null, quizNext:{buyStock:true, id, from, reel}, back:from === 'reels' ? {screen:'reels', reel} : {screen:'ipo', ipo:id, tab:'summary'}}); return; }
+  if (!quizPassed()){ go({screen:'quiz', qi:0, qa:null, qord:null, quizNext:{buyStock:true, id, from, reel}, back:from === 'reels' ? {screen:'reels', reel} : {screen:'ipo', ipo:id, tab:'summary'}}); return; }
   const p = IPOS[id].simPrice;
   Object.assign(state, {screen:'buy', ipo:id, from, reel: reel ?? state.reel, qty: Math.max(1, Math.floor(1000 / p)), done:false, ack:false, otype:'mkt', lim:null, order:null});
   rerender();
