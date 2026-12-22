@@ -47,7 +47,7 @@ function asSort(rows, by){
 }
 
 /* the one "what next" card: first rule that matches wins */
-function asNext(){
+function nextStep(){
   const lv = typeof allocLevel === 'function' ? allocLevel(ALLOC_A) : null;
   if (lv){
     const now = allocNow(), tg = allocTarget(lv);
@@ -109,7 +109,7 @@ function asSumHTML(kind, rows, T){
 }
 /* the single "what next" card */
 function asNextHTML(){
-  const n = asNext(); if (!n) return '';
+  const n = nextStep(); if (!n) return '';
   const attr = {plan:'data-goalloc', tax:'data-gotax', quiz:'data-goalloc', due:'data-gojournal'}[n.key];
   return `<button type="button" class="asnext" ${attr}><b>${t('asp.nextT')}</b><span>${t('asp.next.' + n.key, {s:n.stock, t:n.target, n:n.n})}</span>${CHEV}</button>`;
 }
