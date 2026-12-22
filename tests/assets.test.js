@@ -62,14 +62,14 @@ check('sort by value: biggest first, cash last', byV[0] === 'cpall' && byV[byV.l
 
 /* what next */
 c = setup({stocks:{cpall:{q:20, cost:1010}}, lv:2});
-check('off plan by more than 10 points → plan', c.asNext().key === 'plan');
+check('off plan by more than 10 points → plan', c.nextStep().key === 'plan');
 c = setup({stocks:{cpall:{q:20, cost:1010}}});
-check('December, no tax fund, no quiz → tax', c.asNext().key === 'tax');
+check('December, no tax fund, no quiz → tax', c.nextStep().key === 'tax');
 c = setup({funds:{'k-tnz':{amt:500}}});
-check('tax fund held, no quiz → quiz', c.asNext().key === 'quiz');
+check('tax fund held, no quiz → quiz', c.nextStep().key === 'quiz');
 c = setup({month:'2026-06-01', lv:2, stocks:{cpall:{q:7, cost:350}}, funds:{'k-set50':{amt:0}}, gold:{w:0.012, cost:500},
   journal:[{d:'2026-04-01', ans:null, t:'stock', id:'cpall', why:'x'}]});
-check('on plan, not December → journal due', c.asNext().key === 'due');
+check('on plan, not December → journal due', c.nextStep().key === 'due');
 
 /* hidden amounts */
 c = setup({hidden:true});
