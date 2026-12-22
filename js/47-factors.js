@@ -12,7 +12,7 @@ const FX_INDEXES = ['SET50', 'SET100', 'SETHD'];
 const IN_INDEX = {
   CPALL:['SET50', 'SET100'], ADVANC:['SET50', 'SET100'], CBG:['SET100'], OR:['SET50', 'SET100'],
   KBANK:['SET50', 'SET100', 'SETHD'], TRUE:['SET50', 'SET100'], CRC:['SET50', 'SET100'], MINT:['SET50', 'SET100'],
-  M:['SET100', 'SETHD'], OSP:['SET50', 'SET100'], MAJOR:[]
+  M:['SET100', 'SETHD'], OSP:['SET50', 'SET100'], COM7:['SET50', 'SET100'], MAJOR:[]
 };
 /* chair, top executive (ceo: '' when SET lists none), directors listed, independent directors among them */
 const BOARD = {
@@ -26,6 +26,7 @@ const BOARD = {
   mint:{chair:'นาย วิลเลียม เอ็ลล์วู๊ด ไฮเน็ค', ceo:'นาย เอ็มมานูเอล จู๊ด ดิลิปรัจ ราชากาเรีย', n:9, ind:4},
   m:{chair:'นาย ฤทธิ์ ธีระโกเมน', ceo:'นาย ฤทธิ์ ธีระโกเมน', n:13, ind:7},
   osp:{chair:'นาย สมประสงค์ บุญยะชัย', ceo:'นางสาว มุกดา ไพรัชเวทย์', n:16, ind:7},
+  com7:{chair:'นาย ศิริพงษ์ สมบัติศิริ', ceo:'นาย ณรงค์ ศรีวรรณวิทย์', n:9, ind:3},
   major:{chair:'นาย ไกรทิพย์ ไกรฤกษ์', ceo:'', n:10, ind:6}
 };
 /* the card's Thai sector to the key of its economy factors (fx.<key>.0-2 in i18n-screens.js) */

@@ -6,7 +6,11 @@ const c = load(['js/31-i18n.js', 'js/i18n-screens.js', 'js/47-factors.js', 'js/2
   {dl:s => s, isStockMock:() => true, LIVE:{th:{CPALL:{l:50}}}, SECF:{}, SEC_PROJ:{}});
 const g = name => vm.runInContext(name, c);
 const IN_INDEX = g('IN_INDEX'), BOARD = g('BOARD'), FX_SECTOR = g('FX_SECTOR'), I18N = g('I18N');
-const CARDS = {cpall:'CPALL', advanc:'ADVANC', cbg:'CBG', or:'OR', kbank:'KBANK', true:'TRUE', crc:'CRC', mint:'MINT', m:'M', osp:'OSP', major:'MAJOR'};
+const CARDS = {cpall:'CPALL', advanc:'ADVANC', cbg:'CBG', or:'OR', kbank:'KBANK', true:'TRUE', crc:'CRC', mint:'MINT', m:'M', osp:'OSP', major:'MAJOR', com7:'COM7'};
+
+/* the list above must match the real cards, so a new card cannot be forgotten here */
+const realCards = [...require('fs').readFileSync(require('path').join(__dirname, '../js/02-data-stocks.js'), 'utf8').matchAll(/^    id:'(\w+)',.*?ticker:'(\w+)'/gm)].map(m => m[1] + ':' + m[2]).sort();
+check('the list covers every real card', realCards.join() === Object.entries(CARDS).map(e => e.join(':')).sort().join());
 
 /* indexes */
 check('every card stock has an index entry', Object.values(CARDS).every(tk => Array.isArray(IN_INDEX[tk])));
