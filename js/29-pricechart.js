@@ -14,6 +14,25 @@ function chartPath(values, w, h){
   const span = hi - lo, step = w / (v.length - 1);
   return v.map((x, i) => (i ? 'L' : 'M') + (i * step).toFixed(1) + ' ' + (span ? h - (x - lo) / span * h : h / 2).toFixed(1)).join(' ');
 }
+/* average of the last n closes, one point per day from the nth day on (the "50-day average" of technical charts) */
+const MA_DAYS = 50;
+function movingAvg(series, n){
+  const v = (series || []).filter(x => x && typeof x.v === 'number' && Number.isFinite(x.v)), out = [];
+  let sum = 0;
+  v.forEach((x, i) => { sum += x.v; if (i >= n) sum -= v[i - n].v; if (i >= n - 1) out.push({d:x.d, v:sum / n}); });
+  return out;
+}
+/* like chartPath, but on a scale given from outside so the price and its average line up; a null leaves a gap */
+function scaledPath(values, w, h, lo, hi){
+  const span = hi - lo, step = values.length > 1 ? w / (values.length - 1) : 0, out = [];
+  let pen = 'M';
+  values.forEach((x, i) => {
+    if (typeof x !== 'number' || !Number.isFinite(x)){ pen = 'M'; return; }
+    out.push(pen + (i * step).toFixed(1) + ' ' + (span ? h - (x - lo) / span * h : h / 2).toFixed(1));
+    pen = 'L';
+  });
+  return out.join(' ');
+}
 /* last 1 month / 6 months / 1 year, counted in calendar days back from the newest point */
 function sliceRange(series, range){
   if (!series || !series.length) return [];
@@ -124,12 +143,19 @@ function pcBody(kind, id){
   const lo = mode === 'candle' ? Math.min(...bars.map(x => x.l)) : Math.min(...pts.map(x => x.v));
   const hi = mode === 'candle' ? Math.max(...bars.map(x => x.h)) : Math.max(...pts.map(x => x.v));
   const aria = `${t('pc.aria')} ${range}: ${pcMoney(first)} → ${pcMoney(last)}`;
+  /* line mode: the 50-day average, worked out on the whole series so it starts at the left edge when there is enough history */
+  const maBy = new Map(mode === 'line' ? movingAvg(st.series, MA_DAYS).map(x => [x.d, x.v]) : []);
+  const maVals = pts.map(x => maBy.has(x.d) ? maBy.get(x.d) : null), maLast = maVals[maVals.length - 1];
+  const hasMa = maVals.filter(v => v != null).length >= 2 && maLast != null;
+  const sLo = hasMa ? Math.min(lo, ...maVals.filter(v => v != null)) : lo, sHi = hasMa ? Math.max(hi, ...maVals.filter(v => v != null)) : hi;
   const svg = mode === 'candle'
     ? `<svg class="pchart pcc" viewBox="0 0 320 120" width="100%" role="img" aria-label="${aria} (${t('pc.candle')})"><g transform="translate(4 4)">${candleSVG(bars, 312, 112)}</g></svg>`
-    : `<svg class="pchart ${ch.cls}" viewBox="0 0 320 120" width="100%" role="img" aria-label="${aria}"><g transform="translate(4 4)"><path d="${chartPath(pts.map(x => x.v), 312, 112)}" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></g></svg>`;
+    : `<svg class="pchart ${ch.cls}" viewBox="0 0 320 120" width="100%" role="img" aria-label="${aria}${hasMa ? ', ' + t('pc.ma') + ' ' + pcMoney(maLast) : ''}"><g transform="translate(4 4)">${hasMa ? `<path class="pcma" d="${scaledPath(maVals, 312, 112, sLo, sHi)}" fill="none" stroke-width="1.6" stroke-dasharray="4 3"/>` : ''}<path d="${hasMa ? scaledPath(pts.map(x => x.v), 312, 112, sLo, sHi) : chartPath(pts.map(x => x.v), 312, 112)}" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></g></svg>`;
+  const maLine = hasMa ? `<p class="pcmsg pcleg"><i class="lgp ${ch.cls}" aria-hidden="true"></i>${t('pc.price')} <i class="lgm" aria-hidden="true"></i>${t('pc.ma')} · ${t(last >= maLast ? 'pc.maAbove' : 'pc.maBelow')}</p><p class="pcmsg">${t('pc.maNote')}</p>` : '';
   return head + chip + '</div>' + tabs + svg +
     `<div class="pcax num"><span>${esc(pcFmtD(pts[0].d))}</span>${ch.txt}<span>${esc(pcFmtD(pts[pts.length - 1].d))}</span></div>
     <p class="pcmsg num">${t('pc.lohi')} ${pcMoney(lo)} · ${t('pc.hi')} ${pcMoney(hi)} · ${t('pc.past')}</p>
+    ${maLine}
     ${mode === 'candle' ? `<p class="pcmsg">${t(weekly ? 'pc.candleWeek' : 'pc.candleDay')}</p>` : ''}
     <p class="pcmsg">${t('pc.src')}: ${esc(st.src || '')}</p>`;
 }

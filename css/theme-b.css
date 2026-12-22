@@ -507,6 +507,14 @@ a{color:var(--ink)}
 .pchart path{stroke:var(--slate)}
 .pchart.up path{stroke:var(--good)}
 .pchart.dn path{stroke:var(--crit)}
+.pchart path.pcma,.pchart.up path.pcma,.pchart.dn path.pcma{stroke:var(--muted);opacity:.85}
+.pcleg i{display:inline-block;width:16px;height:0;vertical-align:middle;margin:0 4px 0 0;border-top:2px solid var(--slate)}
+.pcleg i.up{border-top-color:var(--good)}.pcleg i.dn{border-top-color:var(--crit)}
+.pcleg i.lgm{border-top:2px dashed var(--muted);margin-left:8px}
+.fxidx{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.fxlist{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.fxlist li{display:grid;grid-template-columns:auto 1fr;gap:8px;align-items:baseline;font-size:14px}
+.fxcard .metric b{overflow-wrap:anywhere;text-align:right}
 .pcax{display:flex;justify-content:space-between;gap:6px;font-size:12px;color:var(--muted)}
 .pcchg{font-weight:700}
 .pcchg.up{color:var(--good)}
