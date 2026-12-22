@@ -243,18 +243,34 @@ const DONE_SVG = '<svg width="56" height="56" viewBox="0 0 56 56" aria-hidden="t
 
 /* ---------- quiz before the first simulated buy ---------- */
 /* text comes from t() through getters, so it follows the current language on every render */
-const QUIZ = [0, 0, 1].map((ok, i) => ({ok, get q(){ return t(`pt.q${i}`); }, get a(){ return [t(`pt.q${i}a0`), t(`pt.q${i}a1`)]; }, get ex(){ return t(`pt.q${i}ex`); }}));
+/* Beginner quiz: 3 choices per question, in a new random order each time the quiz starts.
+   One wrong answer shows the right one with the reason, then sends the user back to question 1,
+   so tapping at random passes only 1 time in 27 instead of always. */
+const QUIZ_CHOICES = 3;
+const QUIZ = [0, 0, 1].map((ok, i) => ({ok, get q(){ return t(`pt.q${i}`); }, get a(){ return Array.from({length:QUIZ_CHOICES}, (_, k) => t(`pt.q${i}a${k}`)); }, get ex(){ return t(`pt.q${i}ex`); }}));
+/* one shuffled list of choice numbers per question (Fisher-Yates) */
+function quizOrder(rand = Math.random){
+  return QUIZ.map(() => {
+    const o = Array.from({length:QUIZ_CHOICES}, (_, k) => k);
+    for (let k = o.length - 1; k > 0; k--){ const j = Math.floor(rand() * (k + 1)); [o[k], o[j]] = [o[j], o[k]]; }
+    return o;
+  });
+}
 function quizScreen(){
   const i = state.qi || 0, done = i >= QUIZ.length;
   const bar = `<div class="qbar" aria-hidden="true">${QUIZ.map((_, k) => `<i class="${k <= i ? 'on' : ''}"></i>`).join('')}</div>`;
   if (done) return pageTop(t('pt.quiz')) + `<div class="quiz qdone"><img src="${OWL}" alt="" width="96" height="96"><span class="chip c-good">${t('pt.qBadge')}</span><h2>${t('pt.qAll')}</h2><p>${t('pt.qAllSub')}</p><button class="btn" type="button" data-quizgo>${t(state.quizNext ? 'pt.qGoBuy' : 'pt.back')}</button></div>`;
-  const Q = QUIZ[i], ans = state.qa;
+  if (!Array.isArray(state.qord) || state.qord.length !== QUIZ.length) state.qord = quizOrder();
+  const Q = QUIZ[i], ans = state.qa, answered = ans != null, right = ans === Q.ok, a = Q.a;
+  /* after any answer: lock the choices and mark the right one, and the wrong pick if there was one */
+  const cls = k => !answered ? '' : k === Q.ok ? 'right' : k === ans ? 'wrong' : '';
   return pageTop(t('pt.quiz3')) + `<div class="quiz">
     <p class="small muted" style="margin:0 0 10px">${t('pt.qIntro')}</p>${bar}
     <small class="muted">${t('pt.qN', {i:i + 1, n:QUIZ.length})}</small><h2>${Q.q}</h2>
-    <div class="qopts" role="group" aria-label="${t('pt.qOpts')}">${Q.a.map((a, k) => `<button type="button" data-qa="${k}" class="${ans === k ? (k === Q.ok ? 'right' : 'wrong') : ''}" ${ans === Q.ok ? 'disabled' : ''}>${a}</button>`).join('')}</div>
-    ${ans != null ? `<p class="qex ${ans === Q.ok ? 'ok' : 'no'}" role="status">${ans === Q.ok ? Q.ex : t('pt.qWrong')}</p>` : ''}
-    ${ans === Q.ok ? `<button class="btn" type="button" data-qnext>${t(i < QUIZ.length - 1 ? 'pt.qNext' : 'pt.qResult')}</button>` : ''}</div>`;
+    <div class="qopts" role="group" aria-label="${t('pt.qOpts')}">${state.qord[i].map(k => `<button type="button" data-qa="${k}" class="${cls(k)}" ${answered ? 'disabled' : ''}>${a[k]}</button>`).join('')}</div>
+    ${answered ? `<p class="qex ${right ? 'ok' : 'no'}" role="status">${right ? t('pt.qRight') : t('pt.qWrong', {a:a[Q.ok]})} ${Q.ex}</p>` : ''}
+    ${right ? `<button class="btn" type="button" data-qnext>${t(i < QUIZ.length - 1 ? 'pt.qNext' : 'pt.qResult')}</button>` : ''}
+    ${answered && !right ? `<button class="btn" type="button" data-qrestart>${t('pt.qRestart')}</button>` : ''}</div>`;
 }
 
 /* ---------- journal ---------- */
@@ -563,10 +579,11 @@ function bindPort(app){
     dots.forEach(d => d.addEventListener('click', () => bt.scrollTo({left:+d.dataset.bn * bt.clientWidth, behavior:'smooth'})));
     bt.addEventListener('scroll', () => { const i = Math.round(bt.scrollLeft / bt.clientWidth); dots.forEach((d, k) => d.setAttribute('aria-current', String(k === i))); }, {passive:true});
   }
-  on('[data-goquiz]', () => go({screen:'quiz', qi:0, qa:null, quizNext:null, back:{screen:state.screen, pf:state.pf}}));
+  on('[data-goquiz]', () => go({screen:'quiz', qi:0, qa:null, qord:null, quizNext:null, back:{screen:state.screen, pf:state.pf}}));
   on('[data-jdemo]', () => { state.jdemo = true; rerender(true); });
   on('[data-jans]', b => { const j = journal(); j[+b.dataset.jans].ans = b.dataset.v; saveJournal(); rerender(true); toast(t(b.dataset.v === 'yes' ? 'pt.jSavedKeep' : 'pt.jSavedLook')); });
   on('[data-qa]', b => { state.qa = +b.dataset.qa; rerender(true); });
+  on('[data-qrestart]', () => { state.qi = 0; state.qa = null; state.qord = quizOrder(); rerender(); });
   on('[data-qnext]', () => { state.qi = (state.qi || 0) + 1; state.qa = null; if (state.qi >= QUIZ.length) LS.set('trinity.quiz.v1', true); rerender(); });
   on('[data-quizgo]', () => { const n = state.quizNext; state.quizNext = null; NAV.mode = n ? 'replace' : null; if (n && n.buyStock) openBuy(n.id, n.from, n.reel, 'l'); else if (n) go(n); else goBack(); });
   const sel = document.getElementById('cmpsel'); if (sel) sel.addEventListener('change', () => { state.cmpB = sel.value; rerender(true); });
@@ -575,6 +592,6 @@ function bindPort(app){
 }
 /* every first simulated buy goes through the 3-question quiz first */
 function startBuy(next){
-  if (!quizPassed()){ go({screen:'quiz', qi:0, qa:null, quizNext:next, back:next.back}); return; }
+  if (!quizPassed()){ go({screen:'quiz', qi:0, qa:null, qord:null, quizNext:next, back:next.back}); return; }
   go(next);
 }
