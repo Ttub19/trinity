@@ -1,4 +1,5 @@
-/* floating owl button (id="aibar"): tap opens the chat page, drag moves it, release tucks it half into the nearest side.
+/* floating owl button (id="aibar"): tap opens the chat page, drag moves it, release tucks it into the nearest side,
+   where only a slim "AI" tab in the page margin shows (css/vivid.css).
    While tucked, the first tap slides it out and the next tap opens the chat; it tucks itself back after a few seconds.
    Position is kept in this browser. Arrow keys move it too, so it never needs a drag. */
 (function(){

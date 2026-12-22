@@ -54,6 +54,10 @@ function priceNote(sym){
   if (sym ? isStockMock(sym) : isMockData()) return t('demo.price');
   return state.mdata.mode === 'local' ? t('dt.pnLocal', {asof:LIVE.asof}) : state.mdata.mode === 'real' ? t('dt.pnReal', {asof:LIVE.asof}) : t('dt.pnApi', {asof:LIVE.asof});
 }
+/* stock card header: the green bar above already shows the date of the real close, so only the source is repeated here */
+function priceNoteShort(sym){
+  return !isStockMock(sym) && state.mdata.mode === 'real' ? t('dt.pnSrc') : priceNote(sym);
+}
 function thaiShortDate(iso){
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || '').trim());
   if (!m) return String(iso || '');

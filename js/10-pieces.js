@@ -3,11 +3,12 @@ function ring(ipo, size){
   const r = size * 0.38, c = size / 2, C = 2 * Math.PI * r, seg = C / 6, gap = size > 60 ? 6 : 4;
   const col = {crit:'var(--crit)', warn:'var(--warn-fill)', ok:'var(--good)', na:'var(--na)'};
   const found = CHECKS.filter(k => ['crit','warn'].includes(ipo.checks[k.key])).length;
-  let s = `<svg class="ring" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" role="img" aria-label="${t('pz.ringAria', {n:found})}">`;
+  let s = `<svg class="ring" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" role="img" aria-label="${found ? t('pz.ringAria', {n:found}) : t('pz.ringOk', {k:passCount(ipo)})}">`;
   CHECKS.forEach((k, i) => {
     s += `<circle cx="${c}" cy="${c}" r="${r}" fill="none" stroke="${col[ipo.checks[k.key]]}" stroke-width="${size * 0.11}" stroke-dasharray="${seg - gap} ${C - seg + gap}" stroke-dashoffset="${-i * seg}" transform="rotate(-90 ${c} ${c})" stroke-linecap="butt"/>`;
   });
-  s += `<text x="${c}" y="${c + size * 0.08}" text-anchor="middle" font-size="${size * 0.26}" font-weight="700" fill="var(--ink)">${found}</text></svg>`;
+  /* the number matches the headline beside it: things to watch, or "5/6" checks passed when there are none (a bare 0 read as a score) */
+  s += `<text x="${c}" y="${c + size * 0.08}" text-anchor="middle" font-size="${size * (found ? 0.26 : 0.21)}" font-weight="700" fill="var(--ink)">${found || passCount(ipo) + '/6'}</text></svg>`;
   return s;
 }
 function foundCount(ipo){ return CHECKS.filter(k => ['crit','warn'].includes(ipo.checks[k.key])).length; }

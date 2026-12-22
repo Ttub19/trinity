@@ -11,7 +11,7 @@
 }
 :root[data-theme="dark"]{
   --stage:#000000; --paper:#000000; --surface:#121214; --track:#1A1A1D; --lens-soft:#1A1A1D;
-  --ink:#F5F5F7; --ink-2:#E4E4E7; --muted:#9A9AA3; --line:#1E1E22; --line-2:#2A2A2F;
+  --ink:#F5F5F7; --ink-2:#E4E4E7; --muted:#B6B6BF; --line:#1E1E22; --line-2:#2A2A2F;
   --night:#000000; --night-2:#121214; --btn:#F5F5F7; --btn-ink:#000000;
   --good:#22C55E; --good-soft:#0E2A18; --crit:#F87171; --crit-soft:#2E1212;
   --acc:#60A5FA; --acc-ink:#000000; --lens:#60A5FA;
@@ -19,7 +19,7 @@
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
     --stage:#000000; --paper:#000000; --surface:#121214; --track:#1A1A1D; --lens-soft:#1A1A1D;
-    --ink:#F5F5F7; --ink-2:#E4E4E7; --muted:#9A9AA3; --line:#1E1E22; --line-2:#2A2A2F;
+    --ink:#F5F5F7; --ink-2:#E4E4E7; --muted:#B6B6BF; --line:#1E1E22; --line-2:#2A2A2F;
     --night:#000000; --night-2:#121214; --btn:#F5F5F7; --btn-ink:#000000;
     --good:#22C55E; --good-soft:#0E2A18; --crit:#F87171; --crit-soft:#2E1212;
     --acc:#60A5FA; --acc-ink:#000000; --lens:#60A5FA;
@@ -168,3 +168,30 @@
   :root:not([data-theme="light"]) .screen:not(.dark) #app:has(> .pg-market) .mkgrp[data-mkcat]:hover{border-color:#F97316}
   :root:not([data-theme="light"]) .screen:not(.dark) #app:has(> .pg-market) .mkgrp[data-mkcat]:not([aria-pressed="true"]):hover{background:var(--surface) !important}
 }
+
+/* ---- tidy-up before the pitch (2026-12-22) ---- */
+/* stock card header: indexes and the price source share one line under the price */
+.pxmeta{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
+.pxmeta .fxidx{margin-top:0}
+.pxmeta small, .ipohead .m{font-size:13px;color:var(--muted)}
+/* home: shorter boxes on the blue block, so the stock list starts higher */
+.pg-home .hm-pick{margin-top:10px;padding:8px 14px}
+.pg-home .hm-pick img{width:40px;height:40px}
+.pg-home .hm-pick span{gap:1px}
+.screen:not(.dark) .pg-home section.hpath{margin-top:8px !important;padding:10px 14px 4px !important}
+.pg-home .hp-bar{height:6px;margin:8px 0 0}
+.screen:not(.dark) .pg-home .hp-next{margin-top:0;padding:0;min-height:44px;background:transparent;border-bottom:0}
+.pg-home .hp-next span{display:flex;align-items:baseline;gap:8px}
+.pg-home{padding-bottom:14px}
+.pg-home ~ .cats{padding-bottom:4px}
+.pg-home ~ .cats + .sec-title{margin-top:14px}
+/* owl at rest: a slim tab inside the 16px page margin, so it never covers a price. The button itself stays 24px wide
+   on screen for the finger; tap or focus slides the whole owl out (js/20-fab.js) */
+.owlfab.owlfab.tucked{background:transparent;box-shadow:none}
+.owlfab.tucked img{visibility:hidden}
+.owlfab.tucked::before{content:'';position:absolute;top:2px;bottom:2px;width:12px;background:var(--acc)}
+.owlfab[data-side="right"].tucked::before{left:12px;border-radius:8px 0 0 8px}
+.owlfab[data-side="left"].tucked::before{right:12px;border-radius:0 8px 8px 0}
+.screen .owlfab.tucked .fabtag{bottom:auto;top:15px;min-width:0;width:12px;padding:0;text-align:center;font-size:10px;background:none;border:0;box-shadow:none}
+.owlfab[data-side="right"].tucked .fabtag{left:12px;right:auto}
+.owlfab[data-side="left"].tucked .fabtag{right:12px;left:auto}
