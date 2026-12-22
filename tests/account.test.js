@@ -1,7 +1,7 @@
 /* One-account KYC walk-through, login PIN demo and basic asset allocation (js/35-account.js). Run: node tests/account.test.js */
 const vm = require('vm');
 const {load, check, done} = require('./_load');
-const c = load(['js/31-i18n.js', 'js/i18n-screens.js', 'js/09-data-funds.js', 'js/34-taxfund.js', 'js/35-account.js'], {IPOS:{}, LIVE:{th:{}, gold:{barBuy:40000}}, pageTop:(a, b) => '<h2>' + a + '</h2>' + (b || '')});
+const c = load(['js/31-i18n.js', 'js/i18n-screens.js', 'js/09-data-funds.js', 'js/32-genz.js', 'js/34-taxfund.js', 'js/35-account.js'], {IPOS:{}, LIVE:{th:{}, gold:{barBuy:40000}}, pageTop:(a, b) => '<h2>' + a + '</h2>' + (b || '')});
 const V = name => vm.runInContext(name, c);
 
 /* customer risk score (BPMN: high risk -> EDD + senior approval) */
@@ -20,12 +20,31 @@ check('7 steps: consent, identity, screening, CDD, suitability, bank, open', ste
 c.kycReset();
 check('cannot pass consent without the required box', V('kycDone')('consent') === false);
 vm.runInContext("KYC.consent.req = true", c);
-check('required consent alone is enough (marketing is optional)', V('kycDone')('consent') === true && V('KYC').consent.mkt === false);
+check('cannot pass step 1 before choosing an age band', V('kycDone')('consent') === false);
+c.obSet({age:'20+'});
+check('required consent and age are enough (marketing is optional)', V('kycDone')('consent') === true && V('KYC').consent.mkt === false);
 c.kycLog('start'); c.kycLog('start');
 check('audit trail logs each step once', V('KYC').log.length === 1);
 vm.runInContext("state.kycS = 6; KYC.cdd = {job:'pep', src:'salary', inc:'15to50', ubo:'self'}", c);
 check('high risk ends at "waiting for EDD and approval"', c.kycScreen().includes('EDD') && c.kycScreen().includes('ผู้บริหารอาวุโส'));
 check('no ID number, photo or bank number field anywhere', !/type="text"|type="file"|accept="image|เลขบัตร.*<input/.test(c.kycScreen()));
+
+/* under 20: a parent or guardian has to agree */
+check('20 or older: no parent step', c.kycSteps().join() === steps.join());
+check('20 or older: no parent entry in the audit trail, even after switching age', (() => { c.kycLog('parent'); return !c.kycScreen().includes('ผู้ปกครอง'); })());
+c.obSet({age:'18-19'});
+check('18-19: 8 steps, parent consent right after identity', c.kycSteps().join() === 'consent,id,parent,screen,cdd,suit,bank,done');
+c.kycReset(); vm.runInContext("state.kycS = 2; KYC.id = true", c);
+const par = c.kycScreen();
+check('18-19: parent step is shown and Next stays off until it is done', par.includes('ขั้น 3 / 8') && par.includes('data-kycparent') && /data-kycgo="3" disabled/.test(par));
+vm.runInContext("KYC.parent = true", c);
+check('18-19: Next opens after the parent agrees', V('kycDone')('parent') === true && !/data-kycgo="3" disabled/.test(c.kycScreen()));
+check('parent step asks for no name, ID number or file', !/<input|<textarea/.test(c.kycScreen()));
+c.kycLog('parent'); vm.runInContext("state.kycS = 7; KYC.cdd = {job:'student', src:'parents', inc:'lt15', ubo:'self'}", c);
+check('18-19: last step opens the account and logs the parent consent', c.kycScreen().includes('TRN-DEMO-') && c.kycScreen().includes(c.t('ac.log.parent')));
+c.kycReset();
+check('starting again clears the parent consent', V('kycDone')('parent') === false);
+c.obSet({age:'20+'});
 
 /* PIN rules */
 check('6 digits only', c.pinWeak('12345') === 'len' && c.pinWeak('12a456') === 'len');
