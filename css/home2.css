@@ -4,10 +4,13 @@
 .hbal small{font-size:10px;color:var(--muted)}
 .hbal b{font-family:var(--display);font-size:13px;font-weight:600}
 .hbal:hover{background:var(--line-2)}
-/* "วิธีใช้": replays the welcome tour */
+/* "วิธีใช้": opens the welcome tour, shown until the visitor has seen it */
 .hhelp{justify-items:center;padding:2px 10px;white-space:nowrap}
-/* very narrow phones: the logo alone, so the profile button stays on screen */
-@media (max-width:349px){ .pg-home .bbrand .wordmark{display:none} }
+/* while that button shows, the app name gives way so the profile button stays whole. Sized by the header, not the
+   window: on a computer the phone frame is about 330px wide */
+.pg-home .bhead{container-type:inline-size}
+@container (max-width:330px){ .bbrand:has(+ .hright .hhelp) .wordmark{font-size:17px} }
+@container (max-width:312px){ .bbrand:has(+ .hright .hhelp) .wordmark{display:none} }
 .bhead .profbtn.hav{padding:2px;min-height:40px}
 .bhead .profbtn.hav .av{width:36px;height:36px}
 .bsearch .cats{padding:12px 0 2px;margin:0 -16px;padding-left:16px;padding-right:16px}

@@ -43,7 +43,8 @@ function tipsSave(o){ LS_.set(TIPS_KEY, JSON.stringify(o)); }
 const tipsOff = () => tipsState().off === true;
 
 function tourClose(how){
-  if (TOUR.kind === 'tour'){ LS_.set(TOUR_KEY, 'done'); if (how === 'skip') tipsSave({...tipsState(), off:true}); }
+  /* the "วิธีใช้" button on home is for first-time visitors only: it goes away with the tour (Profile keeps one) */
+  if (TOUR.kind === 'tour'){ const b = document.querySelector('.hhelp'); if (b) b.remove(); LS_.set(TOUR_KEY, 'done'); if (how === 'skip') tipsSave({...tipsState(), off:true}); }
   if (TOUR.kind === 'tip'){ const o = tipsState(); o.seen = {...(o.seen || {}), [TOUR.page]:1}; if (how === 'off') o.off = true; tipsSave(o); }
   if (TOUR.el){ TOUR.el.remove(); TOUR.el = null; }
   ['app', 'aibar'].forEach(id => { const e = document.getElementById(id); if (e) e.inert = false; });

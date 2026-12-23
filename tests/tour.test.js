@@ -29,5 +29,10 @@ function visit({screen = 'home', search = '', seen = false, fonts = Promise.reso
   check('opens when the visitor comes back to home', away.opened === 1);
   check('?notour stays closed after a redraw', off.opened === 0);
   check('a redraw does not open it twice', normal.opened === 1);
+  let removed = 0;
+  normal.document.querySelector = q => q === '.hhelp' ? {remove(){ removed++; }} : null;
+  normal.window.removeEventListener = () => {};
+  vm.runInContext("TOUR.kind = 'tour'; TOUR.el = {remove(){}}; tourClose('skip')", normal);
+  check('closing the tour removes the first-visit button and is remembered', removed === 1 && normal.localStorage.getItem('trinity.tour.v1') === 'done');
   done();
 })();
