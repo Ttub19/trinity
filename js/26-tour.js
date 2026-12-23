@@ -116,10 +116,15 @@ function tourOpen(kind, steps, page){
 }
 function tourStart(){ if (state.screen !== 'home') go({screen:'home'}); tourOpen('tour', TOUR_STEPS); }
 const NO_TOUR = /[?&]notour\b/.test(location.search);
+/* the welcome tour opens by itself only on home, once, with nothing else on top */
+const tourDue = () => !NO_TOUR && !tourSeen() && !TOUR.el && state.screen === 'home' && !document.querySelector('.sheet:not([hidden])');
+function tourAuto(){ if (tourDue()) tourStart(); }
 /* after each render: show this page's tips once, if the visitor has not turned tips off */
 let tipTimer = 0;
 function tipsCheck(){
   clearTimeout(tipTimer);
+  /* a new visitor who left home before the welcome tour opened gets it when they come back to home */
+  if (TOUR.ready && tourDue()){ tipTimer = setTimeout(tourAuto, 400); return; }
   if (NO_TOUR || TOUR.el || !tourSeen() || tipsOff()) return;
   const page = state.screen, cfg = PAGE_TIPS[page]; if (!cfg || (tipsState().seen || {})[page]) return;
   if (cfg.when && !cfg.when()) return;
@@ -130,10 +135,12 @@ function tipsCheck(){
   }, 450);
 }
 if (typeof rerender === 'function'){ const _rr = rerender; rerender = function(){ const r = _rr.apply(this, arguments); tipsCheck(); return r; }; }
-/* Profile > วิธีใช้แอป: tips back on, every page fresh, tour from the start */
+/* "วิธีใช้" on home and Profile > วิธีใช้แอป: tips back on, every page fresh, tour from the start */
 document.addEventListener('click', e => { if (e.target.closest('[data-tour]')){ e.preventDefault(); LS_.del(TIPS_KEY); tourStart(); } });
-/* first visit: wait for the home screen and fonts so the highlight lands in the right place */
+/* first visit: wait for the fonts so the highlight lands in the right place, but never longer than TOUR_FONT_WAIT:
+   on a slow network the fonts may not arrive at all */
+const TOUR_FONT_WAIT = 1500;
 if (!tourSeen() && !NO_TOUR){
-  const begin = () => setTimeout(() => { if (!tourSeen() && state.screen === 'home' && !document.querySelector('.sheet:not([hidden])')) tourStart(); }, 400);
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(begin); else begin();
+  const wait = new Promise(ok => setTimeout(ok, TOUR_FONT_WAIT));
+  Promise.race([document.fonts && document.fonts.ready ? document.fonts.ready : wait, wait]).then(() => setTimeout(() => { TOUR.ready = true; tourAuto(); }, 400));
 }

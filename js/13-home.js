@@ -14,6 +14,7 @@ function home(){
   return `<div class="pgband pg-home">
     <header class="bhead"><span class="bbrand"><img src="${MARK}" alt="" width="34" height="34"><b class="wordmark">Trinity 2.0</b></span>
       <span class="hright"><button class="hbal" type="button" data-goport="all" aria-label="${t('hm.balAria', {bal:nf(bal)})}"><small>${t('hm.bal')}</small><b class="num">฿${nf(bal)}</b></button>
+      <button class="hbal hhelp" type="button" data-tour aria-label="${t('pf.howTo')}"><b aria-hidden="true">?</b><small>${t('hm.help')}</small></button>
       <button class="profbtn hav" type="button" data-profile aria-label="${t('home.profile', {bal:nf(bal)})}"><span class="av" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 22 22"><circle cx="11" cy="7.5" r="3.6" fill="currentColor"/><path d="M3.8 19c.6-4 3.5-6 7.2-6s6.6 2 7.2 6" fill="currentColor"/></svg></span></button></span></header>
     <section class="hero bsearch" aria-label="ค้นหาหุ้นจากแบรนด์">
       <h1>${t('home.h1')}</h1>
