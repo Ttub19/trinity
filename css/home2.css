@@ -4,6 +4,10 @@
 .hbal small{font-size:10px;color:var(--muted)}
 .hbal b{font-family:var(--display);font-size:13px;font-weight:600}
 .hbal:hover{background:var(--line-2)}
+/* "วิธีใช้": replays the welcome tour */
+.hhelp{justify-items:center;padding:2px 10px;white-space:nowrap}
+/* very narrow phones: the logo alone, so the profile button stays on screen */
+@media (max-width:349px){ .pg-home .bbrand .wordmark{display:none} }
 .bhead .profbtn.hav{padding:2px;min-height:40px}
 .bhead .profbtn.hav .av{width:36px;height:36px}
 .bsearch .cats{padding:12px 0 2px;margin:0 -16px;padding-left:16px;padding-right:16px}
